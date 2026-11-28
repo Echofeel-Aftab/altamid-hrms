@@ -238,10 +238,10 @@ export function answerText(raw: string): string {
   }
 }
 
-export function highlight(text: string, terms: string[], max = 12000): Segment[] {
+export function highlight(text: string, terms: string[] | null | undefined, max = 12000): Segment[] {
   const body = String(text || '').slice(0, max);
   if (!body) return [];
-  const wanted = new Set(terms.map(stem));
+  const wanted = new Set((terms || []).map(stem));
   const out: Segment[] = [];
   let last = 0;
   for (const match of body.matchAll(/[A-Za-z0-9][A-Za-z0-9+#./-]*/g)) {

@@ -554,7 +554,11 @@ export class ApplicationComponent implements OnInit {
       this.draftNote = this.row.note || '';
     } catch (error) {
       this.row = null;
-      this.error = error instanceof Error ? error.message : 'Could not load that application.';
+      const text = error instanceof Error ? error.message : 'Could not load that application.';
+      // During Hostinger restarts the first try can be a short-lived 500 — say that clearly.
+      this.error = /reference [A-F0-9]{4,}/i.test(text) || /server hit a problem/i.test(text)
+        ? 'The server was restarting. Click Try again in a few seconds.'
+        : text;
     } finally {
       this.loading = false;
     }

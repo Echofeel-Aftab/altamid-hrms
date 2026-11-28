@@ -134,8 +134,9 @@ export class ApiService {
     for (let attempt = 0; ; attempt++) {
       try {
         const response = await fetch(path, init);
+        // Hostinger Nest restarts often return a JSON 500 with a short reference code — retry those too.
         const down = response.status === 502 || response.status === 503 || response.status === 504
-          || (response.status === 500 && !(response.headers.get('content-type') || '').includes('application/json'));
+          || response.status === 500;
         if (!down || attempt >= waits.length) return response;
       } catch {
         if (attempt >= waits.length) throw new ApiError(UNREACHABLE, 0);

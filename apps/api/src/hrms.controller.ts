@@ -400,7 +400,9 @@ export class HrmsController {
   @Get('hiring/applications/:id')
   async hiringApplication(@Req() request: RequestWithSession, @Param('id') id: string) {
     const view = await this.hiring.application(request.session, id);
-    return { ...view, ...(await this.forms.extras(request.session.companyId, id)) };
+    // File/tracking extras must not blank the whole applicant page if storage is mid-restart.
+    const extras = await this.forms.extras(request.session.companyId, id).catch(() => ({ files: [], tracking: [] }));
+    return { ...view, ...extras };
   }
 
   @Get('hiring/rules')
