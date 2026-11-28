@@ -63,14 +63,14 @@ const HISTORY_ICON: Record<string, string> = {
   template: `
     <a class="btn btn-ghost back-link" routerLink="/hiring/applications"><i class="bi bi-arrow-left"></i> All applications</a>
     @if (error) {
-      <p class="form-error">{{ error }}</p>
+      <p class="form-error" data-inline-message role="alert"><i class="bi bi-exclamation-octagon"></i> {{ error }}</p>
       <p class="muted"><button type="button" class="btn btn-secondary btn-sm" (click)="retry()">Try again</button></p>
     }
-    @if (loading && !row) { <p class="muted ad-loading"><i class="bi bi-arrow-repeat"></i> Loading the application…</p> }
+    @if (loading && !row) { <p class="muted appl-loading"><i class="bi bi-arrow-repeat"></i> Loading the application…</p> }
     @if (row; as row) {
-      <div class="page-head ad-head">
-        <div class="ad-who">
-          <span class="ad-avatar" aria-hidden="true">{{ initials(row.name) }}</span>
+      <div class="page-head appl-head">
+        <div class="appl-who">
+          <span class="appl-avatar" aria-hidden="true">{{ initials(row.name) }}</span>
           <div>
             <p class="eyebrow">Application</p>
             <h1>{{ row.name }}</h1>
@@ -80,7 +80,7 @@ const HISTORY_ICON: Record<string, string> = {
             </p>
           </div>
         </div>
-        <div class="ad-head-side">
+        <div class="appl-heappl-side">
           <span [class]="'pill ' + tone(row.status)">{{ statusLabel(row.status) }}</span>
           <div class="actions">
             @if (row.email) { <a class="btn btn-ghost btn-sm" [href]="'mailto:' + row.email"><i class="bi bi-envelope"></i> Email</a> }
@@ -90,20 +90,20 @@ const HISTORY_ICON: Record<string, string> = {
       </div>
 
       @if (row.coolingUntil || row.cooling || row.repeat.applications.length || row.repeat.employees.length) {
-        <div class="ad-flags">
+        <div class="appl-flags">
           @if (row.coolingUntil) {
-            <div class="ad-flag is-warn">
+            <div class="appl-flag is-warn">
               <i class="bi bi-hourglass-split"></i>
               <div><strong>Received inside the reapply gap</strong><span>{{ row.coolingNote }}. They could apply again from {{ day(row.coolingUntil) }}.</span></div>
             </div>
           } @else if (row.cooling) {
-            <div class="ad-flag is-warn">
+            <div class="appl-flag is-warn">
               <i class="bi bi-hourglass-split"></i>
               <div><strong>Inside the reapply gap until {{ row.cooling.untilLabel }}</strong><span>{{ row.cooling.reason }}.</span></div>
             </div>
           }
           @if (row.repeat.applications.length) {
-            <div class="ad-flag is-info">
+            <div class="appl-flag is-info">
               <i class="bi bi-arrow-repeat"></i>
               <div>
                 <strong>Repeat applicant · {{ row.repeat.applications.length + 1 }} applications</strong>
@@ -112,7 +112,7 @@ const HISTORY_ICON: Record<string, string> = {
             </div>
           }
           @for (person of row.repeat.employees; track person.id) {
-            <div class="ad-flag" [class.is-bad]="person.status === 'exited'" [class.is-info]="person.status !== 'exited'">
+            <div class="appl-flag" [class.is-bad]="person.status === 'exited'" [class.is-info]="person.status !== 'exited'">
               <i class="bi" [class]="person.status === 'exited' ? 'bi-box-arrow-right' : 'bi-person-badge'"></i>
               <div>
                 <strong>{{ person.status === 'exited' ? 'Former employee' : 'Already works here' }} · {{ person.code }}</strong>
@@ -123,30 +123,30 @@ const HISTORY_ICON: Record<string, string> = {
         </div>
       }
 
-      <div class="ad-grid">
-        <div class="ad-main">
-          <section class="card ad-match">
-            <div class="ad-card-head">
+      <div class="appl-grid">
+        <div class="appl-main">
+          <section class="card appl-match">
+            <div class="appl-card-head">
               <h2><i class="bi bi-bullseye"></i> Match with the job description</h2>
               @if (row.opening) { <a class="btn btn-ghost btn-sm" [routerLink]="'/hiring/' + row.opening.id"><i class="bi bi-briefcase"></i> View job</a> }
             </div>
             @if (row.match.score === null) {
-              <div class="ad-empty">
+              <div class="appl-empty">
                 <i class="bi bi-file-earmark-text"></i>
                 <p>{{ row.match.reason }}</p>
                 @if (row.opening) { <button type="button" class="btn btn-primary btn-sm" (click)="openResume()"><i class="bi bi-clipboard-plus"></i> Paste resume text</button> }
               </div>
             } @else {
-              <div class="ad-score">
-                <div class="ad-ring" [class]="'ad-ring is-' + band(row.match.score)" [style.--p]="row.match.score">
+              <div class="appl-score">
+                <div class="appl-ring" [class]="'appl-ring is-' + band(row.match.score)" [style.--p]="row.match.score">
                   <strong>{{ row.match.score }}<small>%</small></strong>
                   <span>{{ verdict(row.match.score) }}</span>
                 </div>
-                <div class="ad-parts">
+                <div class="appl-parts">
                   @for (part of row.match.components; track part.key) {
-                    <div class="ad-part">
-                      <div class="ad-part-top"><span>{{ part.label }}</span><strong>{{ part.value }}%</strong></div>
-                      <div class="ad-bar"><span [style.width.%]="part.value" [class]="'is-' + band(part.value)"></span></div>
+                    <div class="appl-part">
+                      <div class="appl-part-top"><span>{{ part.label }}</span><strong>{{ part.value }}%</strong></div>
+                      <div class="appl-bar"><span [style.width.%]="part.value" [class]="'is-' + band(part.value)"></span></div>
                       <small class="muted">{{ part.note }}</small>
                     </div>
                   }
@@ -154,15 +154,15 @@ const HISTORY_ICON: Record<string, string> = {
               </div>
             }
             @if (row.match.points.length) {
-              <h3 class="ad-h3">Job description points</h3>
-              <ul class="ad-points">
+              <h3 class="appl-h3">Job description points</h3>
+              <ul class="appl-points">
                 @for (point of row.match.points; track $index) {
                   <li [class]="'is-' + point.status">
                     <i class="bi" [class]="pointIcon(point.status)"></i>
                     <div>
                       <span>{{ point.text }}</span>
                       @if (point.hits.length) {
-                        <div class="chip-row">@for (word of point.hits; track word) { <span class="chip ad-hit">{{ word }}</span> }</div>
+                        <div class="chip-row">@for (word of point.hits; track word) { <span class="chip appl-hit">{{ word }}</span> }</div>
                       }
                     </div>
                   </li>
@@ -170,14 +170,14 @@ const HISTORY_ICON: Record<string, string> = {
               </ul>
             }
             @if (row.match.missing.length) {
-              <h3 class="ad-h3">Not found in what they sent</h3>
+              <h3 class="appl-h3">Not found in what they sent</h3>
               <div class="chip-row">@for (word of row.match.missing; track word) { <span class="chip">{{ word }}</span> }</div>
             }
-            <p class="muted ad-fine">This is a word match between the job description and what the applicant sent: the resume text, cover note and form answers. It helps you sort, it does not decide. Read the resume before you decide.</p>
+            <p class="muted appl-fine">This is a word match between the job description and what the applicant sent: the resume text, cover note and form answers. It helps you sort, it does not decide. Read the resume before you decide.</p>
           </section>
 
           <section class="card">
-            <div class="ad-card-head">
+            <div class="appl-card-head">
               <h2><i class="bi bi-file-earmark-person"></i> Resume</h2>
               <div class="actions">
                 @if (resumeLink(row)) { <a class="btn btn-ghost btn-sm" [href]="resumeLink(row)" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> Open resume link</a> }
@@ -185,8 +185,8 @@ const HISTORY_ICON: Record<string, string> = {
               </div>
             </div>
             @if (row.resumeText) {
-              <div class="ad-text">@for (seg of row.highlights.resume; track $index) {@if (seg.hit) {<mark>{{ seg.t }}</mark>} @else {<span>{{ seg.t }}</span>}}</div>
-              <p class="muted ad-fine"><mark class="ad-key">Highlighted</mark> words also appear in the job description.</p>
+              <div class="appl-text">@for (seg of row.highlights.resume; track $index) {@if (seg.hit) {<mark>{{ seg.t }}</mark>} @else {<span>{{ seg.t }}</span>}}</div>
+              <p class="muted appl-fine"><mark class="appl-key">Highlighted</mark> words also appear in the job description.</p>
             } @else {
               <p class="muted">@if (resumeLink(row)) { The applicant sent a link. } @else { No resume was sent. } Paste the text from the resume to see it here with the job description words highlighted and to score the match.</p>
             }
@@ -194,13 +194,13 @@ const HISTORY_ICON: Record<string, string> = {
 
           @if (row.message || row.answers.length) {
             <section class="card">
-              <div class="ad-card-head"><h2><i class="bi bi-chat-square-text"></i> What they told us</h2>@if (row.formName) { <span class="chip">{{ row.formName }}</span> }</div>
+              <div class="appl-card-head"><h2><i class="bi bi-chat-square-text"></i> What they told us</h2>@if (row.formName) { <span class="chip">{{ row.formName }}</span> }</div>
               @if (row.message) {
-                <h3 class="ad-h3">Cover note</h3>
-                <div class="ad-text">@for (seg of row.highlights.message; track $index) {@if (seg.hit) {<mark>{{ seg.t }}</mark>} @else {<span>{{ seg.t }}</span>}}</div>
+                <h3 class="appl-h3">Cover note</h3>
+                <div class="appl-text">@for (seg of row.highlights.message; track $index) {@if (seg.hit) {<mark>{{ seg.t }}</mark>} @else {<span>{{ seg.t }}</span>}}</div>
               }
               @if (row.answers.length) {
-                <dl class="kv ad-answers">
+                <dl class="kv appl-answers">
                   @for (item of row.answers; track $index) { <div><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div> }
                 </dl>
               }
@@ -209,9 +209,9 @@ const HISTORY_ICON: Record<string, string> = {
 
           @if (row.files?.length || row.tracking?.length) {
             <section class="card">
-              <div class="ad-card-head"><h2><i class="bi bi-paperclip"></i> Files and source</h2></div>
+              <div class="appl-card-head"><h2><i class="bi bi-paperclip"></i> Files and source</h2></div>
               @if (row.files?.length) {
-                <ul class="ad-files">
+                <ul class="appl-files">
                   @for (file of row.files; track file.id) {
                     <li>
                       <i class="bi" [class]="fileIcon(file.type)"></i>
@@ -222,7 +222,7 @@ const HISTORY_ICON: Record<string, string> = {
                 </ul>
               }
               @if (row.tracking?.length) {
-                <dl class="kv ad-answers">
+                <dl class="kv appl-answers">
                   @for (item of row.tracking; track item.label) { <div><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div> }
                 </dl>
               }
@@ -230,36 +230,36 @@ const HISTORY_ICON: Record<string, string> = {
           }
         </div>
 
-        <aside class="ad-side">
+        <aside class="appl-side">
           <section class="card">
-            <h2 class="ad-side-h"><i class="bi bi-pencil-square"></i> Review</h2>
+            <h2 class="appl-side-h"><i class="bi bi-pencil-square"></i> Review</h2>
             <form (ngSubmit)="save()">
-              <label for="ad-status">Status</label>
-              <select id="ad-status" name="status" [(ngModel)]="draftStatus">
+              <label for="appl-status">Status</label>
+              <select id="appl-status" name="status" [(ngModel)]="draftStatus">
                 @for (status of statuses; track status.key) { <option [value]="status.key">{{ status.label }}</option> }
               </select>
-              <label for="ad-note">Note for HR</label>
-              <textarea id="ad-note" name="note" rows="3" maxlength="1000" [(ngModel)]="draftNote" placeholder="Called on Monday, interview on Thursday"></textarea>
-              <div class="actions ad-save">
+              <label for="appl-note">Note for HR</label>
+              <textarea id="appl-note" name="note" rows="3" maxlength="1000" [(ngModel)]="draftNote" placeholder="Called on Monday, interview on Thursday"></textarea>
+              <div class="actions appl-save">
                 <button type="submit" class="btn btn-primary" [disabled]="saving || !changed()"><i class="bi bi-check2"></i> {{ saving ? 'Saving…' : 'Save' }}</button>
                 @if (row.status !== 'shortlisted' && row.status !== 'hired') { <button type="button" class="btn btn-ghost" [disabled]="saving" (click)="quick('shortlisted')"><i class="bi bi-star"></i> Shortlist</button> }
                 @if (row.status !== 'rejected') { <button type="button" class="btn btn-ghost btn-danger" [disabled]="saving" (click)="quick('rejected')"><i class="bi bi-x-circle"></i> Reject</button> }
               </div>
             </form>
             @if (row.status === 'hired' && canAddPeople && !row.repeat.employees.length) {
-              <div class="actions ad-save">
+              <div class="actions appl-save">
                 <a class="btn btn-gold" routerLink="/people/new" [queryParams]="{ application: row.id }"><i class="bi bi-person-plus"></i> Add as employee</a>
                 <button type="button" class="btn btn-ghost" [disabled]="saving" (click)="addNow()"><i class="bi bi-lightning-charge"></i> Add now</button>
               </div>
-              <p class="muted ad-fine">Add as employee opens the form with the name, contact, role and personal details filled, so you can check the joining date and manager first. Add now saves it straight away with today as the joining date. Neither gives them a sign-in or pay details.</p>
+              <p class="muted appl-fine">Add as employee opens the form with the name, contact, role and personal details filled, so you can check the joining date and manager first. Add now saves it straight away with today as the joining date. Neither gives them a sign-in or pay details.</p>
             } @else {
-              <p class="muted ad-fine">Hired people are not added to People automatically. Mark the application hired to add them from here.</p>
+              <p class="muted appl-fine">Hired people are not added to People automatically. Mark the application hired to add them from here.</p>
             }
           </section>
 
           <section class="card">
-            <h2 class="ad-side-h"><i class="bi bi-person-lines-fill"></i> Contact</h2>
-            <dl class="ad-kv">
+            <h2 class="appl-side-h"><i class="bi bi-person-lines-fill"></i> Contact</h2>
+            <dl class="appl-kv">
               <div><dt>Email</dt><dd>@if (row.email) { <a [href]="'mailto:' + row.email">{{ row.email }}</a> } @else { — }</dd></div>
               <div><dt>Mobile</dt><dd>@if (row.phone) { <a [href]="'tel:' + row.phone">{{ row.phone }}</a> } @else { — }</dd></div>
               <div><dt>City</dt><dd>{{ row.city || '—' }}</dd></div>
@@ -270,12 +270,12 @@ const HISTORY_ICON: Record<string, string> = {
           </section>
 
           <section class="card">
-            <h2 class="ad-side-h"><i class="bi bi-people"></i> Seen before</h2>
+            <h2 class="appl-side-h"><i class="bi bi-people"></i> Seen before</h2>
             @if (!row.repeat.applications.length && !row.repeat.employees.length) {
               <p class="muted">First time. No other application or employee record has this email or mobile number.</p>
             }
             @if (row.repeat.applications.length) {
-              <ul class="ad-seen">
+              <ul class="appl-seen">
                 @for (item of row.repeat.applications; track item.id) {
                   <li>
                     <a [routerLink]="'/hiring/applications/' + item.id">
@@ -287,16 +287,16 @@ const HISTORY_ICON: Record<string, string> = {
                 }
               </ul>
             }
-            @if (onlyName(row)) { <p class="muted ad-fine">Matches on name alone may be a different person with the same name.</p> }
-            <p class="muted ad-fine">Reapply gap: @if (row.rules.rejectDays || row.rules.exitDays) { {{ row.rules.rejectDays }} days after a rejection, {{ row.rules.exitDays }} days after leaving. } @else { not set. } <a routerLink="/hiring/applications">Change on Applications</a></p>
+            @if (onlyName(row)) { <p class="muted appl-fine">Matches on name alone may be a different person with the same name.</p> }
+            <p class="muted appl-fine">Reapply gap: @if (row.rules.rejectDays || row.rules.exitDays) { {{ row.rules.rejectDays }} days after a rejection, {{ row.rules.exitDays }} days after leaving. } @else { not set. } <a routerLink="/hiring/applications">Change on Applications</a></p>
           </section>
 
           <section class="card">
-            <h2 class="ad-side-h"><i class="bi bi-clock-history"></i> Applicant history</h2>
-            <ol class="ad-history">
+            <h2 class="appl-side-h"><i class="bi bi-clock-history"></i> Applicant history</h2>
+            <ol class="appl-history">
               @for (item of row.history; track $index) {
                 <li [class.is-other]="!item.current && item.applicationId">
-                  <span class="ad-dot"><i class="bi" [class]="historyIcon(item.kind)"></i></span>
+                  <span class="appl-dot"><i class="bi" [class]="historyIcon(item.kind)"></i></span>
                   <div>
                     <strong>{{ item.detail }}</strong>
                     <small class="muted">{{ when(item.at) }}@if (item.by) { · {{ item.by }} }@if (!item.current && item.job) { · {{ item.job }} }</small>
@@ -309,8 +309,8 @@ const HISTORY_ICON: Record<string, string> = {
       </div>
 
       <app-modal [open]="resumeOpen" size="xl" icon="bi-file-earmark-text" title="Resume text" [subtitle]="row.name + ' · ' + (row.jobTitle || 'General form')" (closed)="resumeOpen = false">
-        <p class="muted ad-modal-hint">Open the resume, select all the text, copy it and paste it here. The file itself is not stored. Only this text is kept, for HR.</p>
-        <textarea class="ad-paste" rows="16" maxlength="20000" [(ngModel)]="draftResume" aria-label="Resume text" placeholder="Paste the resume text here"></textarea>
+        <p class="muted appl-modal-hint">Open the resume, select all the text, copy it and paste it here. The file itself is not stored. Only this text is kept, for HR.</p>
+        <textarea class="appl-paste" rows="16" maxlength="20000" [(ngModel)]="draftResume" aria-label="Resume text" placeholder="Paste the resume text here"></textarea>
         <small class="muted">{{ draftResume.length.toLocaleString('en-IN') }} / 20,000 characters</small>
         <footer modalFooter class="md-foot">
           @if (resumeLink(row)) { <a class="btn btn-ghost md-foot-note" [href]="resumeLink(row)" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> Open resume link</a> }
