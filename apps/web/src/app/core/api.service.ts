@@ -1,4 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { isAuthRoute, loginTree } from './auth-nav';
+import { SessionStore } from './session.store';
 
 const TOKEN_KEY = 'altamid_hrms_token';
 const OUTLET_KEY = 'altamid_hrms_outlet';
@@ -29,6 +32,9 @@ export class ApiService {
   onAuthChange: ((token: string) => void) | null = null;
   private readonly inflight = new Map<string, Promise<unknown>>();
   private readonly recent = new Map<string, { at: number; data: unknown }>();
+  private readonly router = inject(Router);
+  private readonly store = inject(SessionStore);
+  private kicking = false;
 
   constructor() {
     this.token = typeof localStorage === 'undefined' ? '' : localStorage.getItem(TOKEN_KEY) || '';
@@ -99,6 +105,7 @@ export class ApiService {
     const response = await this.reach('GET', path, { headers });
     if (!response.ok) {
       const reason = await response.json().then((body: { message?: unknown }) => (typeof body?.message === 'string' ? body.message : ''), () => '');
+      if (response.status === 401) this.expireSession();
       throw new ApiError(reason || 'Could not load that file.', response.status);
     }
     return response.blob();
@@ -122,10 +129,22 @@ export class ApiService {
         ? `The server could not finish that (error ${response.status}). Try again. If it keeps happening, tell your admin.`
         : 'That did not work. Check the details and try again.';
       const message = typeof data.message === 'string' ? data.message : fallback;
-      if (response.status === 401 && !PUBLIC_AUTH.has(path)) this.setToken('');
+      if (response.status === 401 && !PUBLIC_AUTH.has(path)) this.expireSession();
       throw new ApiError(message, response.status);
     }
     return data as T;
+  }
+
+  /** Clears the session and opens login, remembering the page so sign-in can return there. */
+  expireSession(reason = 'expired'): void {
+    const here = this.router.url || '/';
+    this.setToken('');
+    this.store.clear();
+    if (this.kicking || isAuthRoute(here)) return;
+    this.kicking = true;
+    void this.router.navigateByUrl(loginTree(this.router, { reason, returnUrl: here }).toString()).finally(() => {
+      this.kicking = false;
+    });
   }
 
   /** Reads are retried while the server restarts. Writes are sent once, so nothing is saved twice. */

@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
+import { safeReturnUrl } from '../core/auth-nav';
 import { PasswordToggleDirective } from '../shared/password-toggle.directive';
 
 type Mode = 'password' | 'otp';
@@ -191,8 +192,11 @@ export class LoginComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    if (this.route.snapshot.queryParamMap.get('reason') === 'idle') {
-      this.notice = 'You were signed out after 2 hours without activity.';
+    const reason = this.route.snapshot.queryParamMap.get('reason');
+    if (reason === 'idle') {
+      this.notice = 'You were signed out after 2 hours without activity. Sign in to pick up where you left off.';
+    } else if (reason === 'expired') {
+      this.notice = 'Your session ended. Sign in to continue where you left off.';
     }
   }
 
@@ -247,7 +251,8 @@ export class LoginComponent implements OnInit {
     this.api.setToken(result.token);
     void this.api.get('/v1/me');
     void this.api.get('/v1/home');
-    await this.router.navigateByUrl('/');
+    const back = safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
+    await this.router.navigateByUrl(back || '/');
   }
 }
 

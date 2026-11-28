@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiService } from './api.service';
+import { isAuthRoute, loginTree } from './auth-nav';
 import { Me } from './models';
 import { SessionStore } from './session.store';
 
@@ -96,10 +97,11 @@ export class SessionIdleService {
 
   private remoteLogout(): void {
     if (!this.api.token && !this.store.me) return;
+    const here = this.router.url || '/';
     this.api.applyRemoteToken('');
     this.store.clear();
-    if (!this.router.url.startsWith('/login')) {
-      void this.router.navigateByUrl('/login?reason=idle');
+    if (!isAuthRoute(here)) {
+      void this.router.navigateByUrl(loginTree(this.router, { reason: 'idle', returnUrl: here }).toString());
     }
   }
 
@@ -126,11 +128,12 @@ export class SessionIdleService {
   }
 
   private async idleOut(): Promise<void> {
+    const here = this.router.url || '/';
     try {
       await this.api.post('/v1/auth/logout', {});
     } catch { /* ignore */ }
     this.api.setToken('');
     this.store.clear();
-    void this.router.navigateByUrl('/login?reason=idle');
+    void this.router.navigateByUrl(loginTree(this.router, { reason: 'idle', returnUrl: here }).toString());
   }
 }
