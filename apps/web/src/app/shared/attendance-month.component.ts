@@ -75,7 +75,7 @@ const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
                 (focusout)="hideTip(day.day)">
                 <button
                   type="button"
-                  [class]="'cal-day is-' + day.status + (isPicked(day.day) ? ' is-selected' : '') + (day.day === calendar.today ? ' is-today' : '')"
+                  [class]="dayClass(day)"
                   [attr.aria-pressed]="isPicked(day.day)"
                   [attr.aria-describedby]="tipDay === day.day ? tipId(day.day) : null"
                   (click)="choose(day)">
@@ -83,7 +83,13 @@ const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
                   @if (compact) { <i></i> } @else { <small>{{ day.label }}</small> }
                 </button>
                 @if (tipDay === day.day) {
-                  <div class="cal-day-tip" [class.is-above]="tipAbove" role="tooltip" [id]="tipId(day.day)">
+                  <div
+                    class="cal-day-tip"
+                    [class.is-above]="tipAbove"
+                    [class.is-start]="tipAlign === 'start'"
+                    [class.is-end]="tipAlign === 'end'"
+                    role="tooltip"
+                    [id]="tipId(day.day)">
                     <strong>{{ day.label || day.day }}</strong>
                     <dl>
                       @for (row of tipRows(day); track row.label) {
@@ -102,6 +108,7 @@ const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
             <li><i class="is-leave"></i> Leave</li>
             <li><i class="is-holiday"></i> Holiday</li>
             <li><i class="is-pending"></i> Waiting</li>
+            <li><i class="is-regpending"></i> Reg applied</li>
             <li><i class="is-wfh"></i> WFH</li>
             @if (!compact) {
               <li><i class="is-missed"></i> Missed</li>
@@ -277,6 +284,7 @@ export class AttendanceMonthComponent implements OnInit {
   ok = '';
   tipDay = '';
   tipAbove = false;
+  tipAlign: 'center' | 'start' | 'end' = 'center';
 
   get linked(): boolean {
     return !!this.store.me?.employeeId;
@@ -340,10 +348,20 @@ export class AttendanceMonthComponent implements OnInit {
     return 'cal-tip-' + day;
   }
 
+  dayClass(day: CalDay): string {
+    const bits = ['cal-day', 'is-' + day.status];
+    if (this.isPicked(day.day)) bits.push('is-selected');
+    if (this.calendar && day.day === this.calendar.today) bits.push('is-today');
+    if (day.regularized && day.status === 'present') bits.push('is-regularized');
+    if (day.status === 'holiday' && this.calendar && day.day >= this.calendar.today) bits.push('is-holiday-upcoming');
+    return bits.join(' ');
+  }
+
   showTip(day: CalDay, index: number): void {
     this.tipDay = day.day;
-    // Flip tip above for the last two calendar rows so it stays on screen.
+    const col = (this.blanks.length + index) % 7;
     this.tipAbove = index >= 21;
+    this.tipAlign = col <= 1 ? 'start' : col >= 5 ? 'end' : 'center';
   }
 
   hideTip(day: string): void {
@@ -371,6 +389,12 @@ export class AttendanceMonthComponent implements OnInit {
           ? 'Pending'
           : day.leave.status
       : none;
+    const regLabel =
+      day.status === 'regpending' || (day.request?.kind === 'regularization' && day.request.status === 'pending')
+        ? 'Pending approval'
+        : day.regularized
+          ? 'Yes'
+          : none;
     const swipes = day.punches?.length
       ? day.punches.map((row) => row.at + (row.kind === 'out' ? ' out' : ' in')).join(', ')
       : none;
@@ -378,7 +402,7 @@ export class AttendanceMonthComponent implements OnInit {
       { label: 'Day type', value: day.label || day.status || none },
       { label: 'Shift', value: shift },
       { label: 'Actual', value: actual },
-      { label: 'Regularized', value: day.regularized ? 'Yes' : none },
+      { label: 'Regularized', value: regLabel },
       { label: 'Hours', value: day.hours || none },
       { label: 'Reason', value: reason },
       { label: 'Leave status', value: leaveStatus },

@@ -1387,6 +1387,10 @@ export class WorkplaceService {
     } else if (request?.kind === 'onduty' && request.status === 'approved') {
       status = 'onduty';
       label = 'On duty';
+    } else if (request?.kind === 'regularization' && request.status === 'pending') {
+      // Keep pending regularization visible even when the day would otherwise look absent/missed.
+      status = 'regpending';
+      label = 'Regularization pending';
     } else if (hasIn && hasOut) {
       status = 'present';
       label = 'Present';
