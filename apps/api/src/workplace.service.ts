@@ -1357,12 +1357,33 @@ export class WorkplaceService {
     const off = !!holiday || weekOff.includes(weekdayOf(day));
     const hasIn = mine.some((row) => row.kind === 'in');
     const hasOut = mine.some((row) => row.kind === 'out');
+    const punchTimes = mine.map((row) => ({
+      kind: row.kind,
+      note: row.note || '',
+      at: new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(row.punchedAt),
+      ms: row.punchedAt.getTime(),
+    }));
+    const firstInRow = punchTimes.filter((row) => row.kind === 'in').sort((a, b) => a.ms - b.ms)[0] || null;
+    const lastOutRow = punchTimes.filter((row) => row.kind === 'out').sort((a, b) => b.ms - a.ms)[0] || null;
+    const firstIn = firstInRow?.at || '';
+    const lastOut = lastOutRow?.at || '';
+    let hours = '';
+    if (firstInRow && lastOutRow && lastOutRow.ms > firstInRow.ms) {
+      const mins = Math.round((lastOutRow.ms - firstInRow.ms) / 60000);
+      hours = `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+    }
+    const regularized =
+      punchTimes.some((row) => /regulariz/i.test(row.note)) ||
+      (request?.kind === 'regularization' && request.status === 'approved');
     let status = 'future';
     let label = '';
     const half = leave?.portion === 'half' ? ' · half' : '';
     if (leave?.status === 'approved' && !off) {
       status = 'leave';
       label = leave.leaveType.name + half;
+    } else if (request?.kind === 'wfh' && request.status === 'approved') {
+      status = 'wfh';
+      label = 'Work from home';
     } else if (request?.kind === 'onduty' && request.status === 'approved') {
       status = 'onduty';
       label = 'On duty';
@@ -1372,9 +1393,6 @@ export class WorkplaceService {
     } else if (hasIn) {
       status = day < today ? 'missed' : 'present';
       label = day < today ? 'Missed check-out' : 'In';
-    } else if (request?.kind === 'wfh' && request.status === 'approved') {
-      status = 'onduty';
-      label = 'Work from home';
     } else if (request?.status === 'pending' && request.kind !== 'extratime') {
       status = 'pending';
       label = request.kind === 'onduty' ? 'On duty pending' : request.kind === 'wfh' ? 'Work from home pending' : 'Regularization pending';
@@ -1398,12 +1416,26 @@ export class WorkplaceService {
       day,
       status,
       label,
-      punches: mine.map((row) => ({
-        kind: row.kind,
-        note: row.note,
-        at: new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(row.punchedAt),
-      })),
-      request: request ? { id: request.id, kind: request.kind, status: request.status, inTime: request.inTime, outTime: request.outTime, hours: request.hours || '', place: request.place, reason: request.reason } : null,
+      firstIn,
+      lastOut,
+      hours,
+      regularized,
+      leave: leave
+        ? { name: leave.leaveType.name, status: leave.status, portion: leave.portion || 'full' }
+        : null,
+      punches: punchTimes.map(({ kind, note, at }) => ({ kind, note, at })),
+      request: request
+        ? {
+            id: request.id,
+            kind: request.kind,
+            status: request.status,
+            inTime: request.inTime,
+            outTime: request.outTime,
+            hours: request.hours || '',
+            place: request.place,
+            reason: request.reason,
+          }
+        : null,
     };
   }
 

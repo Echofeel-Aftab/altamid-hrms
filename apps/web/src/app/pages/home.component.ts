@@ -152,7 +152,7 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
             @if (data.attendance) {
               <a routerLink="/attendance">
                 <i class="bi bi-calendar-check"></i>
-                <strong>{{ tally('present') + tally('onduty') }}</strong><span>{{ i18n.t('Present in') }} {{ monthShort() }}</span>
+                <strong>{{ tally('present') + tally('onduty') + tally('wfh') }}</strong><span>{{ i18n.t('Present in') }} {{ monthShort() }}</span>
               </a>
             }
             @if (leaveLeft() !== null) {
@@ -365,7 +365,7 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                         </div>
                       </div>
                       <div class="home-panel-hero">
-                        <strong>{{ tally('present') + tally('onduty') }}<em> {{ i18n.t('present') }}</em></strong>
+                        <strong>{{ tally('present') + tally('onduty') + tally('wfh') }}<em> {{ i18n.t('present') }}</em></strong>
                         <p>{{ monthDaysLogged() }} of {{ data.days.length }} {{ i18n.t('working days logged') }}</p>
                       </div>
                       <div class="home-panel-mix" role="img" [attr.aria-label]="monthMixLabel()">
@@ -375,7 +375,7 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                         @if (monthShare('missed')) { <span class="is-missed" [style.flex-grow]="monthShare('missed')"></span> }
                       </div>
                       <div class="home-panel-foot is-grid">
-                        <span><b>{{ tally('present') + tally('onduty') }}</b> {{ i18n.t('present') }}</span>
+                        <span><b>{{ tally('present') + tally('onduty') + tally('wfh') }}</b> {{ i18n.t('present') }}</span>
                         <span><b>{{ tally('leave') }}</b> {{ i18n.t('leave') }}</span>
                         <span><b>{{ tally('absent') }}</b> {{ i18n.t('absent') }}</span>
                         <span><b>{{ tally('missed') }}</b> {{ i18n.t('missed') }}</span>
@@ -1266,7 +1266,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   monthShare(status: string): number {
-    if (status === 'present') return this.tally('present') + this.tally('onduty');
+    if (status === 'present') return this.tally('present') + this.tally('onduty') + this.tally('wfh');
     return this.tally(status);
   }
 

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnInit, Output, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../core/api.service';
 import { SessionStore } from '../core/session.store';
@@ -10,8 +10,18 @@ interface CalDay {
   day: string;
   status: string;
   label: string;
+  firstIn?: string;
+  lastOut?: string;
+  hours?: string;
+  regularized?: boolean;
+  leave?: { name: string; status: string; portion: string } | null;
   punches: Array<{ kind: string; note: string; at: string }>;
   request: { id: string; kind: string; status: string; inTime: string; outTime: string; hours?: string; place: string; reason: string } | null;
+}
+
+interface TipRow {
+  label: string;
+  value: string;
 }
 
 interface CalendarView {
@@ -56,16 +66,34 @@ const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
           <div class="cal-grid" [class.home-cal]="compact" aria-label="Attendance calendar">
             @for (name of dow; track name) { <div class="cal-dow">{{ name }}</div> }
             @for (blank of blanks; track blank) { <div class="cal-day is-pad"></div> }
-            @for (day of calendar.days; track day.day) {
-              <button
-                type="button"
-                [class]="'cal-day is-' + day.status + (isPicked(day.day) ? ' is-selected' : '') + (day.day === calendar.today ? ' is-today' : '')"
-                [attr.aria-pressed]="isPicked(day.day)"
-                [attr.title]="day.label || day.day"
-                (click)="choose(day)">
-                <strong>{{ dateNumber(day.day) }}</strong>
-                @if (compact) { <i></i> } @else { <small>{{ day.label }}</small> }
-              </button>
+            @for (day of calendar.days; track day.day; let index = $index) {
+              <div
+                class="cal-day-wrap"
+                (mouseenter)="showTip(day, index)"
+                (mouseleave)="hideTip(day.day)"
+                (focusin)="showTip(day, index)"
+                (focusout)="hideTip(day.day)">
+                <button
+                  type="button"
+                  [class]="'cal-day is-' + day.status + (isPicked(day.day) ? ' is-selected' : '') + (day.day === calendar.today ? ' is-today' : '')"
+                  [attr.aria-pressed]="isPicked(day.day)"
+                  [attr.aria-describedby]="tipDay === day.day ? tipId(day.day) : null"
+                  (click)="choose(day)">
+                  <strong>{{ dateNumber(day.day) }}</strong>
+                  @if (compact) { <i></i> } @else { <small>{{ day.label }}</small> }
+                </button>
+                @if (tipDay === day.day) {
+                  <div class="cal-day-tip" [class.is-above]="tipAbove" role="tooltip" [id]="tipId(day.day)">
+                    <strong>{{ day.label || day.day }}</strong>
+                    <dl>
+                      @for (row of tipRows(day); track row.label) {
+                        <dt>{{ row.label }}</dt>
+                        <dd>{{ row.value }}</dd>
+                      }
+                    </dl>
+                  </div>
+                }
+              </div>
             }
           </div>
           <ul class="cal-legend">
@@ -74,8 +102,11 @@ const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
             <li><i class="is-leave"></i> Leave</li>
             <li><i class="is-holiday"></i> Holiday</li>
             <li><i class="is-pending"></i> Waiting</li>
+            <li><i class="is-wfh"></i> WFH</li>
             @if (!compact) {
               <li><i class="is-missed"></i> Missed</li>
+              <li><i class="is-onduty"></i> On duty</li>
+            } @else {
               <li><i class="is-onduty"></i> On duty</li>
             }
           </ul>
@@ -244,6 +275,8 @@ export class AttendanceMonthComponent implements OnInit {
   busy = false;
   error = '';
   ok = '';
+  tipDay = '';
+  tipAbove = false;
 
   get linked(): boolean {
     return !!this.store.me?.employeeId;
@@ -296,6 +329,70 @@ export class AttendanceMonthComponent implements OnInit {
     }
     this.place = this.store.me?.workplace?.location || this.store.me?.company.city || '';
     await this.load();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.tipDay = '';
+  }
+
+  tipId(day: string): string {
+    return 'cal-tip-' + day;
+  }
+
+  showTip(day: CalDay, index: number): void {
+    this.tipDay = day.day;
+    // Flip tip above for the last two calendar rows so it stays on screen.
+    this.tipAbove = index >= 21;
+  }
+
+  hideTip(day: string): void {
+    if (this.tipDay === day) this.tipDay = '';
+  }
+
+  tipRows(day: CalDay): TipRow[] {
+    const cal = this.calendar;
+    const none = 'None';
+    const shift = cal?.shiftStart && cal?.shiftEnd ? `${cal.shiftStart}–${cal.shiftEnd}` : none;
+    const actual = day.firstIn || day.lastOut
+      ? `${day.firstIn || '—'} to ${day.lastOut || '—'}`
+      : none;
+    const app = day.request
+      ? `${this.requestKindLabel(day.request.kind)} · ${day.request.status}`
+      : none;
+    const reason =
+      (day.request?.reason || '').trim() ||
+      (day.leave ? day.leave.name + (day.leave.portion === 'half' ? ' · half' : '') : '') ||
+      none;
+    const leaveStatus = day.leave?.status
+      ? day.leave.status === 'approved'
+        ? 'Approved'
+        : day.leave.status === 'pending'
+          ? 'Pending'
+          : day.leave.status
+      : none;
+    const swipes = day.punches?.length
+      ? day.punches.map((row) => row.at + (row.kind === 'out' ? ' out' : ' in')).join(', ')
+      : none;
+    return [
+      { label: 'Day type', value: day.label || day.status || none },
+      { label: 'Shift', value: shift },
+      { label: 'Actual', value: actual },
+      { label: 'Regularized', value: day.regularized ? 'Yes' : none },
+      { label: 'Hours', value: day.hours || none },
+      { label: 'Reason', value: reason },
+      { label: 'Leave status', value: leaveStatus },
+      { label: 'Application', value: app },
+      { label: 'Raw swipes', value: swipes },
+    ];
+  }
+
+  private requestKindLabel(kind: string): string {
+    if (kind === 'wfh') return 'Work from home';
+    if (kind === 'onduty') return 'On duty';
+    if (kind === 'extratime') return 'Extra time';
+    if (kind === 'regularization') return 'Regularization';
+    return kind;
   }
 
   isPicked(day: string): boolean {
