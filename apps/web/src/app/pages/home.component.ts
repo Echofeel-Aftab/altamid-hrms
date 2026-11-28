@@ -598,9 +598,18 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                   @case ('holidays') {
                     <section class="card dash-card">
                       <div class="card-head"><h2><i class="bi bi-balloon"></i> Upcoming holidays</h2><a routerLink="/attendance">Calendar</a></div>
-                      <div class="dash-body">
+                      <div class="dash-body holiday-list">
                       @for (item of data.holidays; track item.day) {
-                        <div class="job-line"><strong>{{ item.name }}</strong><small>{{ holidayLabel(item.day) }}</small></div>
+                        <a class="holiday-line" routerLink="/attendance" [attr.aria-label]="item.name + ', ' + holidayLabel(item.day)">
+                          <span class="holiday-date" aria-hidden="true">
+                            <strong>{{ holidayDay(item.day) }}</strong>
+                            <small>{{ holidayMonth(item.day) }}</small>
+                          </span>
+                          <span class="holiday-copy">
+                            <strong>{{ item.name }}</strong>
+                            <small>{{ holidayWeekday(item.day) }}</small>
+                          </span>
+                        </a>
                       }
                       </div>
                     </section>
@@ -1320,6 +1329,24 @@ export class HomeComponent implements OnInit, OnDestroy {
     const date = new Date(day + 'T12:00:00+05:30');
     if (Number.isNaN(date.getTime())) return day;
     return new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(date);
+  }
+
+  holidayDay(day: string): string {
+    const date = new Date(day + 'T12:00:00+05:30');
+    if (Number.isNaN(date.getTime())) return day.slice(8);
+    return new Intl.DateTimeFormat('en-IN', { day: 'numeric', timeZone: 'Asia/Kolkata' }).format(date);
+  }
+
+  holidayMonth(day: string): string {
+    const date = new Date(day + 'T12:00:00+05:30');
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat('en-IN', { month: 'short', timeZone: 'Asia/Kolkata' }).format(date);
+  }
+
+  holidayWeekday(day: string): string {
+    const date = new Date(day + 'T12:00:00+05:30');
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat('en-IN', { weekday: 'long', timeZone: 'Asia/Kolkata' }).format(date);
   }
 
   stateClass(state: string): string {

@@ -1352,7 +1352,10 @@ export class WorkplaceService {
   ) {
     const mine = punches.filter((row) => this.kolkataDay(row.punchedAt) === day);
     const leave = leaves.find((row) => row.startsOn <= day && row.endsOn >= day) || null;
-    const request = requests.find((row) => row.day <= day && (row.endsOn || row.day) >= day) || null;
+    const covers = (row: { day: string; endsOn?: string }) => row.day <= day && (row.endsOn || row.day) >= day;
+    const pendingReg = requests.find((row) => row.kind === 'regularization' && row.status === 'pending' && covers(row)) || null;
+    // Prefer pending regularization for the day tip/status so it never hides behind a newer on-duty/WFH request.
+    const request = pendingReg || requests.find((row) => covers(row)) || null;
     const holiday = holidayName.get(day) || '';
     const off = !!holiday || weekOff.includes(weekdayOf(day));
     const hasIn = mine.some((row) => row.kind === 'in');
@@ -1387,7 +1390,7 @@ export class WorkplaceService {
     } else if (request?.kind === 'onduty' && request.status === 'approved') {
       status = 'onduty';
       label = 'On duty';
-    } else if (request?.kind === 'regularization' && request.status === 'pending') {
+    } else if (pendingReg) {
       // Keep pending regularization visible even when the day would otherwise look absent/missed.
       status = 'regpending';
       label = 'Regularization pending';
