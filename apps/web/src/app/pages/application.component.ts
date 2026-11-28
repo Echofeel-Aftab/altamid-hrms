@@ -62,7 +62,11 @@ const HISTORY_ICON: Record<string, string> = {
   imports: [RouterLink, FormsModule, ModalComponent],
   template: `
     <a class="btn btn-ghost back-link" routerLink="/hiring/applications"><i class="bi bi-arrow-left"></i> All applications</a>
-    @if (error) { <p class="form-error">{{ error }}</p> }
+    @if (error) {
+      <p class="form-error">{{ error }}</p>
+      <p class="muted"><button type="button" class="btn btn-secondary btn-sm" (click)="retry()">Try again</button></p>
+    }
+    @if (loading && !row) { <p class="muted ad-loading"><i class="bi bi-arrow-repeat"></i> Loading the application…</p> }
     @if (row; as row) {
       <div class="page-head ad-head">
         <div class="ad-who">
@@ -112,7 +116,7 @@ const HISTORY_ICON: Record<string, string> = {
               <i class="bi" [class]="person.status === 'exited' ? 'bi-box-arrow-right' : 'bi-person-badge'"></i>
               <div>
                 <strong>{{ person.status === 'exited' ? 'Former employee' : 'Already works here' }} · {{ person.code }}</strong>
-                <span>{{ person.name }}, joined {{ day(person.dateOfJoining) }}@if (person.dateOfExit) {, left {{ day(person.dateOfExit) }}}. Matched on {{ person.on.join(' and ') }}.</span>
+                <span>{{ person.name }}, joined {{ day(person.dateOfJoining) }}@if (person.dateOfExit) {, left {{ day(person.dateOfExit) }}}. Matched on {{ joinOn(person.on) }}.</span>
               </div>
             </div>
           }
@@ -210,7 +214,7 @@ const HISTORY_ICON: Record<string, string> = {
                 <ul class="ad-files">
                   @for (file of row.files; track file.id) {
                     <li>
-                      <i class="bi" [class.bi-file-earmark-pdf]="file.type === 'application/pdf'" [class.bi-file-earmark-image]="file.type.startsWith('image/')" [class.bi-file-earmark-word]="file.type.includes('word')"></i>
+                      <i class="bi" [class]="fileIcon(file.type)"></i>
                       <span><strong>{{ file.name }}</strong><small>{{ size(file.size) }}</small></span>
                       <button type="button" class="btn btn-ghost btn-sm" (click)="openFile(file.id, file.name)">Open</button>
                     </li>
@@ -276,7 +280,7 @@ const HISTORY_ICON: Record<string, string> = {
                   <li>
                     <a [routerLink]="'/hiring/applications/' + item.id">
                       <strong>{{ item.jobTitle }}</strong>
-                      <small class="muted">{{ when(item.createdAt) }} · matched on {{ item.on.join(', ') }}</small>
+                      <small class="muted">{{ when(item.createdAt) }} · matched on {{ joinOn(item.on) }}</small>
                     </a>
                     <span [class]="'pill ' + tone(item.status)">{{ item.statusLabel }}</span>
                   </li>
@@ -314,8 +318,6 @@ const HISTORY_ICON: Record<string, string> = {
           <button type="button" class="btn btn-primary" [disabled]="saving || draftResume.trim() === row.resumeText" (click)="saveResume()"><i class="bi bi-check2"></i> {{ saving ? 'Saving…' : 'Save and score' }}</button>
         </footer>
       </app-modal>
-    } @else if (!error) {
-      <p class="muted">Loading the application…</p>
     }
   `,
 })
@@ -329,6 +331,7 @@ export class ApplicationComponent implements OnInit {
   readonly statuses = APPLICATION_STATUSES;
   row: Detail | null = null;
   error = '';
+  loading = false;
   draftStatus = 'new';
   draftNote = '';
   draftResume = '';
@@ -338,6 +341,22 @@ export class ApplicationComponent implements OnInit {
   ngOnInit(): void {
     const sub = this.route.paramMap.subscribe((params) => void this.load(params.get('id') || ''));
     this.destroyRef.onDestroy(() => sub.unsubscribe());
+  }
+
+  retry(): void {
+    void this.load(this.route.snapshot.paramMap.get('id') || this.row?.id || '');
+  }
+
+  fileIcon(type: string | null | undefined): string {
+    const kind = String(type || '').toLowerCase();
+    if (kind === 'application/pdf') return 'bi bi-file-earmark-pdf';
+    if (kind.startsWith('image/')) return 'bi bi-file-earmark-image';
+    if (kind.includes('word')) return 'bi bi-file-earmark-word';
+    return 'bi bi-file-earmark';
+  }
+
+  joinOn(parts: string[] | null | undefined): string {
+    return (parts || []).filter(Boolean).join(', ') || 'contact details';
   }
 
   async openFile(fileId: string, name: string): Promise<void> {
@@ -500,24 +519,35 @@ export class ApplicationComponent implements OnInit {
   private async load(id: string): Promise<void> {
     if (!id) {
       this.row = null;
+      this.loading = false;
       this.error = 'That application link is missing an id.';
       return;
     }
     this.error = '';
-    this.row = null;
+    this.loading = true;
+    // Keep the previous row on screen while a new id loads so the page never goes blank.
+    if (this.row?.id !== id) this.row = null;
     try {
       const row = await this.api.get<Detail>('/v1/hiring/applications/' + encodeURIComponent(id));
       row.repeat = row.repeat || { applications: [], employees: [] };
       row.repeat.applications = row.repeat.applications || [];
       row.repeat.employees = row.repeat.employees || [];
+      for (const item of row.repeat.applications) item.on = item.on || [];
+      for (const item of row.repeat.employees) item.on = item.on || [];
       row.match = row.match || { score: null, reason: '', components: [], points: [], matched: [], missing: [] };
       row.match.components = row.match.components || [];
-      row.match.points = row.match.points || [];
+      row.match.points = (row.match.points || []).map((point) => ({
+        ...point,
+        hits: point.hits || [],
+        miss: point.miss || [],
+      }));
       row.highlights = row.highlights || { resume: [], message: [] };
       row.highlights.resume = row.highlights.resume || [];
       row.highlights.message = row.highlights.message || [];
       row.history = row.history || [];
       row.answers = row.answers || [];
+      row.files = (row.files || []).map((file) => ({ ...file, type: file.type || '', name: file.name || 'File' }));
+      row.tracking = row.tracking || [];
       row.rules = row.rules || { rejectDays: 0, exitDays: 0 };
       this.row = row;
       this.draftStatus = this.row.status;
@@ -525,6 +555,8 @@ export class ApplicationComponent implements OnInit {
     } catch (error) {
       this.row = null;
       this.error = error instanceof Error ? error.message : 'Could not load that application.';
+    } finally {
+      this.loading = false;
     }
   }
 }

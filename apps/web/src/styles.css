@@ -4344,6 +4344,9 @@ html.theme-dark .sw-points li i { color: var(--gold-400); }
 
 /* Application details */
 .back-link { margin-bottom: 16px; }
+.ad-loading { display: inline-flex; align-items: center; gap: 8px; margin: 8px 0 0; font-weight: 650; }
+.ad-loading > i { color: var(--navy-800); }
+html.theme-dark .ad-loading > i { color: var(--gold-400); }
 .ad-head { align-items: flex-start; }
 .ad-who { display: flex; gap: 14px; align-items: center; min-width: 0; }
 .ad-who h1 { margin: 0; }
