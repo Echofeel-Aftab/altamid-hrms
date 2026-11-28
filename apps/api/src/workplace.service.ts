@@ -861,10 +861,20 @@ export class WorkplaceService {
       const blocked = days.filter((day) => countedDays(day, day, rules.weekOff, holidays) < 1);
       if (blocked.length) fail(400, blocked[0] + ' is a weekly off or a holiday, so it cannot be work from home.');
     }
-    const open = await this.prisma.attendanceRequest.findFirst({
-      where: { employeeId: session.employeeId, kind, status: 'pending', day: { in: days } },
-    });
-    if (open) fail(409, 'You already have a pending request starting ' + open.day + '.');
+    // One pending attendance ask per person per day for regularization — cancel first or pick another date.
+    if (kind === 'regularization') {
+      await this.assertNoPendingRegularization(session.companyId, session.employeeId, days);
+      await this.assertNoPendingTimeAsk(session.companyId, session.employeeId, days, ['onduty', 'wfh'], 'regularization');
+    } else {
+      const open = await this.prisma.attendanceRequest.findFirst({
+        where: { companyId: session.companyId, employeeId: session.employeeId, kind, status: 'pending', day: { in: days } },
+      });
+      if (open) fail(409, 'You already have a pending request starting ' + open.day + '.');
+      // On duty / WFH must not stack on a day that already has regularization waiting.
+      if (kind === 'onduty' || kind === 'wfh') {
+        await this.assertNoPendingRegularization(session.companyId, session.employeeId, days);
+      }
+    }
     const needsClock = kind === 'regularization' || kind === 'wfh';
     const inTime = needsClock ? this.clockOf(input.inTime, 'In time') : '';
     const outTime = needsClock ? this.clockOf(input.outTime, 'Out time') : '';
@@ -1591,10 +1601,7 @@ export class WorkplaceService {
     }
     const person = await this.prisma.employee.findFirst({ where: { id: personId, companyId: session.companyId }, select: { id: true, status: true } });
     if (!person || person.status === 'exited') fail(404, 'That person was not found.');
-    const open = await this.prisma.attendanceRequest.findFirst({
-      where: { companyId: session.companyId, employeeId: personId, kind: 'regularization', status: 'pending', day },
-    });
-    if (open) fail(409, 'A regularization for ' + day + ' is already waiting for a decision.');
+    await this.assertNoPendingRegularization(session.companyId, personId, [day]);
     const rules = await this.timeRules(session.companyId);
     const range = kolkataDayRange(day);
     const punches = await this.prisma.punch.findMany({
@@ -1712,6 +1719,43 @@ export class WorkplaceService {
     if (days.length > 31) fail(400, 'Choose up to 31 days at a time.');
     if (days.some((day) => !/^\d{4}-\d{2}-\d{2}$/.test(day))) fail(400, 'Choose a real date.');
     return days;
+  }
+
+  /** Pending regularization already covering any of these days — cancel it first or pick another date. */
+  private async assertNoPendingRegularization(companyId: string, employeeId: string, days: string[]): Promise<void> {
+    await this.assertNoPendingTimeAsk(companyId, employeeId, days, ['regularization'], 'regularization');
+  }
+
+  private async assertNoPendingTimeAsk(
+    companyId: string,
+    employeeId: string,
+    days: string[],
+    kinds: string[],
+    forKind: string,
+  ): Promise<void> {
+    if (!days.length || !kinds.length) return;
+    const pending = await this.prisma.attendanceRequest.findMany({
+      where: { companyId, employeeId, kind: { in: kinds }, status: 'pending' },
+      select: { day: true, endsOn: true, kind: true },
+      take: 120,
+    });
+    const covers = (row: { day: string; endsOn: string }, day: string) =>
+      row.day <= day && (row.endsOn || row.day) >= day;
+    const hit = days
+      .map((day) => {
+        const row = pending.find((item) => covers(item, day));
+        return row ? { day, kind: row.kind } : null;
+      })
+      .find(Boolean);
+    if (!hit) return;
+    const label = this.timeKindLabel(hit.kind);
+    if (forKind === 'regularization' && hit.kind === 'regularization') {
+      fail(409, 'A regularization for ' + hit.day + ' is already waiting. Cancel it before approval, or choose another date.');
+    }
+    if (forKind === 'regularization') {
+      fail(409, label + ' for ' + hit.day + ' is already waiting. Cancel it first, or regularize a different date.');
+    }
+    fail(409, 'A regularization for ' + hit.day + ' is already waiting. Cancel it before approval, or choose another date.');
   }
 
   private hoursOf(value: unknown): string {
