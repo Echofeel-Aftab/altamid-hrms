@@ -895,10 +895,10 @@ export const MANUAL: ManualSection[] = [
         title: 'Create and open a job',
         steps: [
           'Choose New job.',
-          'Fill The job: title, Openings, department, location, Workplace, Employment, Description and Requirements.',
+          'Fill the job: title, Openings, department, location, Workplace, Employment, Description and Requirements.',
           'Tick Employees can apply or Employees can refer someone to show it on Jobs.',
-          'Choose Save, then Open this job to start taking applications.',
-          'Choose Close applications when you are done. Existing applications stay.',
+          'Choose Save draft, or Save and open to start taking applications.',
+          'An open job shows as a readable listing. Choose Edit opening to change it. Close applications stops new candidates; existing ones stay. Reopen this job brings a closed listing back.',
         ],
       },
       {

@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
 import { SessionStore } from '../core/session.store';
-import { RichEditorComponent } from '../shared/rich-editor.component';
+import { RichEditorComponent, RichViewComponent } from '../shared/rich-editor.component';
 import { Sweet } from '../shared/sweet';
 
 interface PortalChoice {
@@ -56,17 +56,42 @@ const PORTALS: PortalChoice[] = [
   { id: 'cutshort', label: 'Cutshort' },
 ];
 
+const WORKPLACE: Record<string, string> = {
+  office: 'Office',
+  hybrid: 'Hybrid',
+  remote: 'Remote',
+};
+
+const EMPLOYMENT: Record<string, string> = {
+  'full-time': 'Full-time',
+  'part-time': 'Part-time',
+  contract: 'Contract',
+  intern: 'Intern',
+};
+
 @Component({
   selector: 'app-opening',
-  imports: [FormsModule, RouterLink, RichEditorComponent],
+  imports: [FormsModule, RouterLink, RichEditorComponent, RichViewComponent],
   template: `
     <div class="page-head">
       <div>
         <span class="page-mark" aria-hidden="true"><i class="bi bi-briefcase"></i></span>
         <p class="eyebrow">Hiring</p>
-        <h1>{{ job?.code || 'New job' }}</h1>
+        <h1>{{ job?.title || (isNew ? 'New job' : (job?.code || 'Job')) }}</h1>
+        @if (job) {
+          <p class="lede opening-lede">
+            <span class="pill" [class.ok]="job.status === 'open'" [class.warn]="job.status === 'draft'" [class.bad]="job.status === 'closed'">{{ statusLabel(job.status) }}</span>
+            <span class="muted">{{ job.code }}</span>
+            @if (job.applications) { <span class="muted">· {{ job.applications }} application{{ job.applications === 1 ? '' : 's' }}</span> }
+          </p>
+        }
       </div>
-      <a class="btn btn-ghost" routerLink="/hiring"><i class="bi bi-arrow-left"></i> All jobs</a>
+      <div class="actions">
+        <a class="btn btn-ghost" routerLink="/hiring"><i class="bi bi-arrow-left"></i> All jobs</a>
+        @if (job && !editing && tab === 'details') {
+          <button type="button" class="btn btn-ghost" (click)="startEdit()"><i class="bi bi-pencil"></i> Edit</button>
+        }
+      </div>
     </div>
     @if (error) { <p class="form-error">{{ error }}</p> }
     @if (ok) { <p class="form-ok">{{ ok }}</p> }
@@ -88,80 +113,177 @@ const PORTALS: PortalChoice[] = [
     </div>
 
     @if (tab === 'details') {
-    <form class="card" (ngSubmit)="save(job?.status || 'draft')">
-      <h2><i class="bi bi-briefcase"></i> The job</h2>
-      <div class="split">
-        <div>
-          <label for="job-title">Job title</label>
-          <input id="job-title" name="title" [(ngModel)]="title" maxlength="120" required>
-        </div>
-        <div>
-          <label for="job-seats">Openings</label>
-          <input id="job-seats" name="seats" type="number" min="1" max="50" [(ngModel)]="seats">
-        </div>
-      </div>
-      <div class="split">
-        <div>
-          <label for="job-department">Department</label>
-          <input id="job-department" name="department" [(ngModel)]="department" maxlength="80">
-        </div>
-        <div>
-          <label for="job-location">Location</label>
-          <input id="job-location" name="location" [(ngModel)]="location" maxlength="80" placeholder="Kochi, or Remote">
-        </div>
-      </div>
-      <div class="split">
-        <div>
-          <label for="job-workplace">Workplace</label>
-          <select id="job-workplace" name="workplace" [(ngModel)]="workplace">
-            <option value="office">Office</option>
-            <option value="hybrid">Hybrid</option>
-            <option value="remote">Remote</option>
-          </select>
-        </div>
-        <div>
-          <label for="job-employment">Employment</label>
-          <select id="job-employment" name="employment" [(ngModel)]="employment">
-            <option value="full-time">Full-time</option>
-            <option value="part-time">Part-time</option>
-            <option value="contract">Contract</option>
-            <option value="intern">Intern</option>
-          </select>
-        </div>
-      </div>
-      @if (agencies.length) {
-        <label for="job-agency">Hiring through agency</label>
-        <select id="job-agency" name="agency" [(ngModel)]="agencyId">
-          <option value="">No agency</option>
-          @for (item of agencies; track item.id) { <option [value]="item.id">{{ item.name }}</option> }
-        </select>
+      @if (!editing && job) {
+        <section class="card opening-view">
+          <div class="row-detail-head">
+            <span class="row-detail-ico" aria-hidden="true"><i class="bi bi-briefcase"></i></span>
+            <div>
+              <h2>{{ job.title }}</h2>
+              <p class="muted">{{ job.code }} · {{ employmentLabel(job.employment) }} · {{ workplaceLabel(job.workplace) }}</p>
+            </div>
+            <span class="pill" [class.ok]="job.status === 'open'" [class.warn]="job.status === 'draft'" [class.bad]="job.status === 'closed'">{{ statusLabel(job.status) }}</span>
+          </div>
+
+          <dl class="row-detail-kv opening-kv">
+            <div>
+              <dt>Department</dt>
+              <dd>{{ job.department || '—' }}</dd>
+            </div>
+            <div>
+              <dt>Location</dt>
+              <dd>{{ job.location || '—' }}</dd>
+            </div>
+            <div>
+              <dt>Workplace</dt>
+              <dd>{{ workplaceLabel(job.workplace) }}</dd>
+            </div>
+            <div>
+              <dt>Employment</dt>
+              <dd>{{ employmentLabel(job.employment) }}</dd>
+            </div>
+            <div>
+              <dt>Openings</dt>
+              <dd>{{ job.seats }}</dd>
+            </div>
+            @if (agencyName) {
+              <div>
+                <dt>Hiring agency</dt>
+                <dd>{{ agencyName }}</dd>
+              </div>
+            }
+          </dl>
+
+          <div class="opening-flags">
+            <span class="pill" [class.ok]="job.internal" [class.warn]="!job.internal">{{ job.internal ? 'Employees can apply' : 'Employees cannot apply' }}</span>
+            <span class="pill" [class.ok]="job.referral" [class.warn]="!job.referral">{{ job.referral ? 'Referrals open' : 'Referrals closed' }}</span>
+            @if (chosen.size) {
+              <span class="pill gold">{{ chosen.size }} portal{{ chosen.size === 1 ? '' : 's' }} ticked</span>
+            }
+          </div>
+
+          <div class="opening-block">
+            <h3 class="opening-h3"><i class="bi bi-file-text"></i> Description</h3>
+            @if (job.description) {
+              <app-rich-view class="career-copy" [value]="job.description" />
+            } @else {
+              <p class="muted">No description yet.</p>
+            }
+          </div>
+
+          <div class="opening-block">
+            <h3 class="opening-h3"><i class="bi bi-list-check"></i> Requirements</h3>
+            @if (job.requirements) {
+              <app-rich-view class="career-copy" [value]="job.requirements" />
+            } @else {
+              <p class="muted">No requirements listed yet.</p>
+            }
+          </div>
+
+          @if (job.salaryNote) {
+            <div class="opening-block">
+              <h3 class="opening-h3"><i class="bi bi-cash-stack"></i> Pay note for candidates</h3>
+              <p>{{ job.salaryNote }}</p>
+            </div>
+          }
+
+          <div class="actions opening-actions">
+            <button type="button" class="btn btn-ghost" (click)="startEdit()" [disabled]="busy"><i class="bi bi-pencil"></i> Edit opening</button>
+            @if (job.status === 'draft' || job.status === 'closed') {
+              <button type="button" class="btn btn-primary" (click)="save('open')" [disabled]="busy">
+                {{ job.status === 'closed' ? 'Reopen this job' : 'Open this job' }}
+              </button>
+            }
+            @if (job.status === 'open') {
+              <button type="button" class="btn btn-ghost" (click)="save('closed')" [disabled]="busy">Close applications</button>
+            }
+            @if (job.status === 'draft') {
+              <button type="button" class="btn btn-ghost" (click)="remove()" [disabled]="busy">Delete draft</button>
+            }
+          </div>
+        </section>
+      } @else {
+        <form class="card" (ngSubmit)="save(job?.status || 'draft')">
+          <h2><i class="bi bi-pencil-square"></i> {{ isNew ? 'Create the job' : 'Edit opening' }}</h2>
+          <div class="split">
+            <div>
+              <label for="job-title">Job title</label>
+              <input id="job-title" name="title" [(ngModel)]="title" maxlength="120" required>
+            </div>
+            <div>
+              <label for="job-seats">Openings</label>
+              <input id="job-seats" name="seats" type="number" min="1" max="50" [(ngModel)]="seats">
+            </div>
+          </div>
+          <div class="split">
+            <div>
+              <label for="job-department">Department</label>
+              <input id="job-department" name="department" [(ngModel)]="department" maxlength="80">
+            </div>
+            <div>
+              <label for="job-location">Location</label>
+              <input id="job-location" name="location" [(ngModel)]="location" maxlength="80" placeholder="Kochi, or Remote">
+            </div>
+          </div>
+          <div class="split">
+            <div>
+              <label for="job-workplace">Workplace</label>
+              <select id="job-workplace" name="workplace" [(ngModel)]="workplace">
+                <option value="office">Office</option>
+                <option value="hybrid">Hybrid</option>
+                <option value="remote">Remote</option>
+              </select>
+            </div>
+            <div>
+              <label for="job-employment">Employment</label>
+              <select id="job-employment" name="employment" [(ngModel)]="employment">
+                <option value="full-time">Full-time</option>
+                <option value="part-time">Part-time</option>
+                <option value="contract">Contract</option>
+                <option value="intern">Intern</option>
+              </select>
+            </div>
+          </div>
+          @if (agencies.length) {
+            <label for="job-agency">Hiring through agency</label>
+            <select id="job-agency" name="agency" [(ngModel)]="agencyId">
+              <option value="">No agency</option>
+              @for (item of agencies; track item.id) { <option [value]="item.id">{{ item.name }}</option> }
+            </select>
+          }
+          <label for="job-description">Description</label>
+          <app-rich-editor inputId="job-description" name="description" label="Description" placeholder="What the role is, the team, and a typical week." [max]="8000" [minHeight]="180" [(ngModel)]="description" />
+          <label for="job-requirements">Requirements</label>
+          <app-rich-editor inputId="job-requirements" name="requirements" label="Requirements" placeholder="Skills, experience, and must-haves. A bullet list works well." [max]="4000" [(ngModel)]="requirements" />
+          <label for="job-salary">What candidates should know about pay</label>
+          <input id="job-salary" name="salaryNote" [(ngModel)]="salaryNote" maxlength="160" placeholder="Optional. Leave blank if you do not want it on the listing.">
+          <label class="check"><input type="checkbox" name="internal" [(ngModel)]="internal"> Employees can apply</label>
+          <label class="check"><input type="checkbox" name="referral" [(ngModel)]="referral"> Employees can refer someone</label>
+          <div class="actions opening-actions">
+            <button class="btn btn-primary" type="submit" [disabled]="busy">{{ isNew ? 'Save draft' : 'Save changes' }}</button>
+            @if (isNew || job?.status === 'draft' || job?.status === 'closed') {
+              <button class="btn btn-ghost" type="button" (click)="save('open')" [disabled]="busy">
+                {{ job?.status === 'closed' ? 'Save and reopen' : 'Save and open' }}
+              </button>
+            }
+            @if (job?.status === 'open') {
+              <button class="btn btn-ghost" type="button" (click)="save('closed')" [disabled]="busy">Save and close applications</button>
+            }
+            @if (!isNew) {
+              <button class="btn btn-ghost" type="button" (click)="cancelEdit()" [disabled]="busy">Cancel</button>
+            }
+            @if (job?.status === 'draft') {
+              <button class="btn btn-ghost" type="button" (click)="remove()" [disabled]="busy">Delete draft</button>
+            }
+          </div>
+        </form>
       }
-      <label for="job-description">Description</label>
-      <app-rich-editor inputId="job-description" name="description" label="Description" placeholder="What the role is, the team, and a typical week." [max]="8000" [minHeight]="180" [(ngModel)]="description" />
-      <label for="job-requirements">Requirements</label>
-      <app-rich-editor inputId="job-requirements" name="requirements" label="Requirements" placeholder="Skills, experience, and must-haves. A bullet list works well." [max]="4000" [(ngModel)]="requirements" />
-      <label for="job-salary">What candidates should know about pay</label>
-      <input id="job-salary" name="salaryNote" [(ngModel)]="salaryNote" maxlength="160" placeholder="Optional. Leave blank if you do not want it on the listing.">
-      <label class="check"><input type="checkbox" name="internal" [(ngModel)]="internal"> Employees can apply</label>
-      <label class="check"><input type="checkbox" name="referral" [(ngModel)]="referral"> Employees can refer someone</label>
-      <div class="actions">
-        <button class="btn btn-ghost" type="submit" [disabled]="busy">Save</button>
-        <button class="btn btn-primary" type="button" (click)="save('open')" [disabled]="busy">Open this job</button>
-        @if (job?.status === 'open') {
-          <button class="btn btn-ghost" type="button" (click)="save('closed')" [disabled]="busy">Close applications</button>
-        }
-        @if (job?.status === 'draft') {
-          <button class="btn btn-ghost" type="button" (click)="remove()" [disabled]="busy">Delete draft</button>
-        }
-      </div>
-    </form>
     }
 
     @if (tab === 'portals' && job) {
       <section class="card">
         <h2><i class="bi bi-globe2"></i> Where this job is posted</h2>
         <p class="muted">The company website takes applications whenever the job is open. Tick a portal to include the job on that portal's feed and to give you an apply address tagged for it.</p>
-        <p>Status: <span class="pill">{{ job.status }}</span></p>
+        <p>Status: <span class="pill" [class.ok]="job.status === 'open'" [class.warn]="job.status === 'draft'" [class.bad]="job.status === 'closed'">{{ statusLabel(job.status) }}</span></p>
         <article class="portal-card">
           <strong>Company website</strong>
           <p>Candidates can apply here while the job is open.</p>
@@ -194,6 +316,9 @@ const PORTALS: PortalChoice[] = [
             </article>
           }
         </div>
+        <div class="actions portal-actions">
+          <button type="button" class="btn btn-primary" (click)="savePortals()" [disabled]="busy">Save portals</button>
+        </div>
       </section>
     }
 
@@ -224,6 +349,8 @@ export class OpeningComponent implements OnInit {
   tab: OpeningTab = 'details';
   readonly portals = PORTALS;
   job: Opening | null = null;
+  editing = false;
+  isNew = false;
   title = '';
   department = '';
   location = '';
@@ -241,6 +368,11 @@ export class OpeningComponent implements OnInit {
   error = '';
   ok = '';
   busy = false;
+
+  get agencyName(): string {
+    if (!this.agencyId) return '';
+    return this.agencies.find((item) => item.id === this.agencyId)?.name || '';
+  }
 
   setTab(tab: OpeningTab): void {
     this.tab = tab;
@@ -260,12 +392,43 @@ export class OpeningComponent implements OnInit {
     }
     const id = this.route.snapshot.paramMap.get('id') || '';
     if (!id || id === 'new') {
+      this.isNew = true;
+      this.editing = true;
       this.department = this.store.me?.workplace?.department || '';
       this.location = this.store.me?.workplace?.location || this.store.me?.company.city || '';
       if (this.tab !== 'details') this.setTab('details');
       return;
     }
     await this.load(id);
+  }
+
+  statusLabel(status: string): string {
+    if (status === 'open') return 'Open';
+    if (status === 'closed') return 'Closed';
+    return 'Draft';
+  }
+
+  workplaceLabel(value: string): string {
+    return WORKPLACE[value] || value;
+  }
+
+  employmentLabel(value: string): string {
+    return EMPLOYMENT[value] || value;
+  }
+
+  startEdit(): void {
+    this.editing = true;
+    this.error = '';
+    this.ok = '';
+    this.setTab('details');
+  }
+
+  cancelEdit(): void {
+    if (!this.job) return;
+    this.applyJob(this.job);
+    this.editing = false;
+    this.error = '';
+    this.ok = '';
   }
 
   toggle(id: string, on: boolean): void {
@@ -292,7 +455,12 @@ export class OpeningComponent implements OnInit {
     }
   }
 
-  async save(status: string): Promise<void> {
+  async savePortals(): Promise<void> {
+    if (!this.job) return;
+    await this.save(this.job.status, true);
+  }
+
+  async save(status: string, portalsOnly = false): Promise<void> {
     this.busy = true;
     this.error = '';
     this.ok = '';
@@ -317,9 +485,16 @@ export class OpeningComponent implements OnInit {
         ? await this.api.patch<Opening>('/v1/hiring/' + this.job.id, body)
         : await this.api.post<Opening>('/v1/hiring', body);
       if (!this.job && status !== 'draft') saved = await this.api.patch<Opening>('/v1/hiring/' + saved.id, body);
-      if (!this.job) await this.router.navigateByUrl('/hiring/' + saved.id);
+      if (!this.job) {
+        this.isNew = false;
+        await this.router.navigateByUrl('/hiring/' + saved.id);
+      }
       await this.load(saved.id);
-      this.ok = status === 'open' ? 'This job is open. Applications can land from the website and the portals you ticked.' : status === 'closed' ? 'Applications are closed. The ones already in are still here.' : 'Draft saved.';
+      this.editing = false;
+      if (portalsOnly) this.ok = 'Portal choices saved.';
+      else if (status === 'open') this.ok = 'This job is open. Applications can land from the website and the portals you ticked.';
+      else if (status === 'closed') this.ok = 'Applications are closed. The ones already in are still here.';
+      else this.ok = 'Draft saved.';
     } catch (error) {
       this.error = error instanceof Error ? error.message : 'Could not save this job.';
     } finally {
@@ -350,6 +525,11 @@ export class OpeningComponent implements OnInit {
   private async load(id: string): Promise<void> {
     const job = await this.api.get<Opening>('/v1/hiring/' + id);
     this.job = job;
+    this.isNew = false;
+    this.applyJob(job);
+  }
+
+  private applyJob(job: Opening): void {
     this.title = job.title;
     this.department = job.department;
     this.location = job.location;
