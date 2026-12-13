@@ -65,6 +65,47 @@ function tokens(text: string): string[] {
   return found.map((word) => word.replace(/[./-]+$/, '')).filter((word) => word.length >= 2 && !STOP.has(word) && !/^\d+$/.test(word));
 }
 
+/** Frequent resume tokens kept as key skills for chips and search (deterministic, no AI). */
+export function extractSkills(text: string, limit = 25): string[] {
+  const counts = new Map<string, number>();
+  for (const word of tokens(text)) {
+    if (word.length < 2 || word.length > 40) continue;
+    counts.set(word, (counts.get(word) || 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([word]) => word);
+}
+
+export function readSkillsJson(raw: string): string[] {
+  try {
+    const parsed = JSON.parse(raw || '[]') as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((item) => String(item || '').trim().toLowerCase()).filter(Boolean).slice(0, 40);
+  } catch {
+    return [];
+  }
+}
+
+export function matchPayload(match: {
+  score: number | null;
+  reason: string;
+  components: unknown;
+  points: unknown;
+  matched: string[];
+  missing: string[];
+}): string {
+  return JSON.stringify({
+    score: match.score,
+    reason: match.reason,
+    components: match.components,
+    points: match.points,
+    matched: match.matched,
+    missing: match.missing,
+  });
+}
+
 function stem(word: string): string {
   if (word.length > 4 && word.endsWith('ies')) return word.slice(0, -3) + 'y';
   if (word.length > 3 && word.endsWith('s') && !word.endsWith('ss')) return word.slice(0, -1);
@@ -172,6 +213,19 @@ export class ApplicantService {
     const told = [rules.tellApplicant ? 'shown the reply on the form' : '', mail.emailed ? 'emailed' : ''].filter(Boolean).join(' and ');
     await this.event(companyId, applicationId, 'cooling', 'Received inside the gap until ' + date + '. ' + cooling.reason + '.' + (told ? ' Applicant ' + told + '.' : ' Applicant was not told.'));
     return rules.tellApplicant ? message : '';
+  }
+
+  /** Recompute skills + JD score fields for a stored application row. */
+  scoreFields(opening: Opening | null, application: Applicant, message: string) {
+    const match = this.score(opening, application, message);
+    const skills = extractSkills([application.resumeText, message, answerText(application.answersJson)].filter(Boolean).join('\n'));
+    return {
+      match,
+      skills,
+      skillsJson: JSON.stringify(skills),
+      matchScore: match.score,
+      matchJson: matchPayload(match),
+    };
   }
 
   score(opening: Opening | null, application: Applicant, message: string) {

@@ -10,6 +10,7 @@ import { AccessService } from './access.service';
 import { ApplicantService } from './applicant.service';
 import { BrandService } from './brand.service';
 import { PrismaService } from './prisma.service';
+import { ResumeMatchService } from './resume-match.service';
 import { SessionUser } from './session';
 import { SettingsService } from './settings.service';
 
@@ -367,6 +368,7 @@ export class FormsService {
     private readonly applicants: ApplicantService,
     private readonly settings: SettingsService,
     private readonly brand: BrandService,
+    private readonly resumes: ResumeMatchService,
   ) {}
 
   templates() {
@@ -669,6 +671,10 @@ export class FormsService {
       await this.prisma.jobApplication.update({ where: { id: saved.id }, data: { filesJson: JSON.stringify(stored) } });
     }
     await this.applicants.event(form.companyId, saved.id, 'received', 'Sent the ' + form.name + ' form' + (opening ? ' for ' + opening.title : '') + (pending.length ? ' with ' + pending.reduce((sum, item) => sum + item.files.length, 0) + ' file(s)' : ''));
+    // Read the resume for JD match (and AI when configured) without blocking the thank-you response.
+    void this.resumes.ingest(form.companyId, saved.id, { runAi: true }).catch((error: unknown) =>
+      this.log.warn(`Resume parse ${saved.id}: ${error instanceof Error ? error.message : error}`),
+    );
     const reply = cooling ? await this.applicants.tell(form.companyId, saved.id, { name, email, phone }, saved.jobTitle, cooling) : '';
     void this.notify(form, settings, saved.id, name, saved.jobTitle);
     return { thanks: reply || form.thanks, redirectUrl: reply ? '' : settings.redirectUrl, cooling: Boolean(reply) };
@@ -679,7 +685,7 @@ export class FormsService {
     const origin = (process.env.WEB_ORIGIN || 'http://localhost:4400').replace(/\/$/, '');
     for (const to of settings.notify) {
       await this.settings
-        .sendSystemMail(form.companyId, to, `New application: ${name}${job ? ' for ' + job : ''}`, [`${name} sent the ${form.name} form${job ? ' for ' + job : ''}.`, 'Open it in Hiring to read the answers and the resume.'], { label: 'Open the application', url: `${origin}/hiring/applications/${id}` })
+        .sendSystemMail(form.companyId, to, `New application: ${name}${job ? ' for ' + job : ''}`, [`${name} sent the ${form.name} form${job ? ' for ' + job : ''}.`, 'Open it in Hiring to read the answers, the resume match against the job, and any AI notes.'], { label: 'Open the application', url: `${origin}/hiring/applications/${id}` })
         .catch((error: unknown) => this.log.warn(`Could not email ${to}: ${error instanceof Error ? error.message : error}`));
     }
   }

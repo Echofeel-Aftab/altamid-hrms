@@ -4416,6 +4416,9 @@ html.theme-dark .appl-card-head h2, html.theme-dark .appl-side-h { color: #fff; 
 .appl-card-head h2 i, .appl-side-h i { color: var(--gold-600, #c9a634); }
 .appl-h3 { margin: 18px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .appl-fine { font-size: 12.5px; margin: 14px 0 0; }
+.appl-ai { display: grid; gap: 10px; }
+.appl-ai > p { margin: 0; color: var(--text); }
+.appl-skills { margin-bottom: 12px; }
 .appl-empty { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 18px 12px; border: 1px dashed var(--border); border-radius: 12px; }
 .appl-empty > i { font-size: 26px; color: var(--gold-600, #c9a634); }
 .appl-empty p { margin: 0; color: var(--muted); max-width: 46ch; }

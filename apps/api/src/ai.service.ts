@@ -134,6 +134,145 @@ export class AiService {
     return pingAccount(provider);
   }
 
+  /**
+   * Suitability note for one hiring application vs its job description.
+   * Uses only the resume and JD supplied — do not invent employment history.
+   */
+  async analyzeHiringMatch(
+    companyId: string,
+    input: {
+      jobTitle: string;
+      jobCode: string;
+      description: string;
+      requirements: string;
+      resumeText: string;
+      matchScore: number | null;
+      matched: string[];
+      missing: string[];
+      components: Array<{ key: string; label: string; weight: number; value: number; note: string }>;
+    },
+  ): Promise<{
+    ok: boolean;
+    message: string;
+    data?: {
+      summary: string;
+      suitable: boolean | null;
+      whySuitable: string;
+      whyNot: string;
+      strengths: string[];
+      gaps: string[];
+      recommendation: string;
+      model: string;
+      at: string;
+    };
+  }> {
+    if (!(await this.licence.isEntitled(companyId, 'ai'))) {
+      return { ok: false, message: 'AI is not on this plan.' };
+    }
+    const cfg = await this.settings.aiConfig(companyId);
+    if (!cfg.enabled || !cfg.accounts.some(accountReady)) {
+      return { ok: false, message: 'AI is not ready. Enable it under Settings → AI and add a provider key.' };
+    }
+    const company = await this.prisma.company.findUnique({ where: { id: companyId }, select: { name: true } });
+    const system =
+      'You are an HR screening assistant for ' +
+      (company?.name || 'the company') +
+      '. Compare the candidate resume to the job description. ' +
+      'Use only facts present in the resume or JD. Never invent employers, degrees, or years. ' +
+      'Reply with JSON only (no markdown) using keys: summary (string), suitable (boolean|null), whySuitable (string), whyNot (string), ' +
+      'strengths (string[] max 6), gaps (string[] max 6), recommendation (string: interview|hold|reject|unclear).';
+    const user =
+      'Job: ' +
+      input.jobTitle +
+      (input.jobCode ? ' (' + input.jobCode + ')' : '') +
+      '\n\nRequirements:\n' +
+      String(input.requirements || '').slice(0, 4000) +
+      '\n\nDescription:\n' +
+      String(input.description || '').slice(0, 3000) +
+      '\n\nKeyword match score: ' +
+      (input.matchScore === null ? 'n/a' : input.matchScore + '%') +
+      '\nMatched terms: ' +
+      (input.matched.slice(0, 40).join(', ') || 'none') +
+      '\nMissing terms: ' +
+      (input.missing.slice(0, 40).join(', ') || 'none') +
+      '\nScore parts: ' +
+      input.components.map((row) => row.label + ' ' + row.value + '% (' + row.note + ')').join('; ') +
+      '\n\nResume text:\n' +
+      String(input.resumeText || '').slice(0, 12000);
+    const order = this.tryOrder(cfg);
+    let lastMessage = 'No AI account is ready.';
+    for (const id of order) {
+      const row = cfg.accounts.find((item) => item.id === id);
+      if (!row || !accountReady(row)) continue;
+      const provider: ProviderAccount = {
+        provider: row.provider,
+        model: row.model,
+        apiKey: openSecret(row.apiKeyEnc, this.settings.dataKeyBuffer()),
+        baseUrl: row.baseUrl,
+      };
+      const result = await chatAccount(provider, [
+        { role: 'system', content: system },
+        { role: 'user', content: user },
+      ]);
+      if (!result.ok) {
+        lastMessage = result.message || lastMessage;
+        if (!result.retryable) break;
+        continue;
+      }
+      const parsed = this.parseHiringJson(result.text);
+      if (!parsed) {
+        lastMessage = 'The AI reply was not usable JSON.';
+        continue;
+      }
+      return {
+        ok: true,
+        message: 'ok',
+        data: {
+          ...parsed,
+          model: row.model || row.provider,
+          at: new Date().toISOString(),
+        },
+      };
+    }
+    return { ok: false, message: lastMessage };
+  }
+
+  private parseHiringJson(raw: string): {
+    summary: string;
+    suitable: boolean | null;
+    whySuitable: string;
+    whyNot: string;
+    strengths: string[];
+    gaps: string[];
+    recommendation: string;
+  } | null {
+    const body = String(raw || '').trim();
+    const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(body);
+    const jsonText = (fenced ? fenced[1] : body).trim();
+    try {
+      const start = jsonText.indexOf('{');
+      const end = jsonText.lastIndexOf('}');
+      if (start < 0 || end <= start) return null;
+      const parsed = JSON.parse(jsonText.slice(start, end + 1)) as Record<string, unknown>;
+      const list = (value: unknown) =>
+        Array.isArray(value) ? value.map((item) => String(item || '').trim()).filter(Boolean).slice(0, 8) : [];
+      let suitable: boolean | null = null;
+      if (parsed.suitable === true || parsed.suitable === false) suitable = parsed.suitable;
+      const recommendation = String(parsed.recommendation || 'unclear').toLowerCase().slice(0, 40);
+      return {
+        summary: String(parsed.summary || '').trim().slice(0, 800),
+        suitable,
+        whySuitable: String(parsed.whySuitable || parsed.why_yes || '').trim().slice(0, 800),
+        whyNot: String(parsed.whyNot || parsed.why_not || '').trim().slice(0, 800),
+        strengths: list(parsed.strengths),
+        gaps: list(parsed.gaps),
+        recommendation: ['interview', 'hold', 'reject', 'unclear'].includes(recommendation) ? recommendation : 'unclear',
+      };
+    } catch {
+      return null;
+    }
+  }
+
   private async orchestrate(
     session: SessionUser,
     provider: ProviderAccount,

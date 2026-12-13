@@ -47,9 +47,10 @@ import { ExternalApiService } from './external-api.service';
 import { ExternalRoutesController, OpenApiController } from './external-api.controller';
 import { AiService } from './ai.service';
 import { AiToolsService } from './ai-tools';
+import { ResumeMatchService } from './resume-match.service';
 
 @Module({
   controllers: [PublicController, OpenApiController, ExternalRoutesController, HrmsController, ModulesController],
-  providers: [TransactionsService, ModuleConfigService, TaxService, SeparationService, PerformanceService, SurveyService, FlexService, RewardsService, SuccessionService, PrismaService, AuthService, LicenceService, OutletService, BrandService, SettingsService, ApplicantService, HiringService, VendorService, FormsService, DirectoryService, DeviceService, DeskService, LibraryService, NoticeService, PayService, RecognitionService, GrowthService, WorkplaceService, AccessService, SelfService, AssetService, AssetDetailsService, HomeLayoutService, HomeBoardService, SystemService, LeaveLedger, ReportsService, AutomationService, ManualService, AuthGuard, ApiKeyGuard, ExternalApiService, AiToolsService, AiService],
+  providers: [TransactionsService, ModuleConfigService, TaxService, SeparationService, PerformanceService, SurveyService, FlexService, RewardsService, SuccessionService, PrismaService, AuthService, LicenceService, OutletService, BrandService, SettingsService, ApplicantService, HiringService, VendorService, FormsService, DirectoryService, DeviceService, DeskService, LibraryService, NoticeService, PayService, RecognitionService, GrowthService, WorkplaceService, AccessService, SelfService, AssetService, AssetDetailsService, HomeLayoutService, HomeBoardService, SystemService, LeaveLedger, ReportsService, AutomationService, ManualService, AuthGuard, ApiKeyGuard, ExternalApiService, AiToolsService, AiService, ResumeMatchService],
 })
 export class AppModule {}

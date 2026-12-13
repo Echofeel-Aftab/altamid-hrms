@@ -601,19 +601,27 @@ model JobApplication {
   jobCode      String             @default("")
   answersJson  String             @default("{}")
   filesJson    String             @default("[]")
-  trackingJson String             @default("{}")
-  resumeText   String             @default("")
-  coolingUntil String             @default("")
-  coolingNote  String             @default("")
-  decidedAt    DateTime?
-  createdAt    DateTime           @default(now())
-  events       ApplicationEvent[]
+  trackingJson   String             @default("{}")
+  resumeText     String             @default("")
+  skillsJson     String             @default("[]")
+  matchScore     Int?
+  matchJson      String             @default("{}")
+  parseStatus    String             @default("empty")
+  parseError     String             @default("")
+  aiAnalysisJson String             @default("{}")
+  aiStatus       String             @default("idle")
+  coolingUntil   String             @default("")
+  coolingNote    String             @default("")
+  decidedAt      DateTime?
+  createdAt      DateTime           @default(now())
+  events         ApplicationEvent[]
 
   @@index([formId, createdAt])
   @@index([openingId, createdAt])
   @@index([companyId, createdAt])
   @@index([companyId, status])
   @@index([companyId, email])
+  @@index([companyId, matchScore])
   @@index([outletId])
 }
 

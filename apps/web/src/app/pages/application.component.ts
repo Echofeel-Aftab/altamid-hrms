@@ -12,6 +12,20 @@ interface Point { text: string; status: 'met' | 'partly' | 'missing' | 'unknown'
 interface Component_ { key: string; label: string; weight: number; value: number; note: string }
 interface HistoryRow { at: string; kind: string; detail: string; by: string; job: string; applicationId: string; current: boolean }
 
+interface AiAnalysis {
+  summary?: string;
+  suitable?: boolean | null;
+  whySuitable?: string;
+  whyNot?: string;
+  strengths?: string[];
+  gaps?: string[];
+  recommendation?: string;
+  model?: string;
+  at?: string;
+  error?: string;
+  note?: string;
+}
+
 interface Detail {
   id: string;
   name: string;
@@ -29,6 +43,11 @@ interface Detail {
   createdAt: string;
   decidedAt: string;
   resumeText: string;
+  skills: string[];
+  parseStatus: string;
+  parseError: string;
+  aiStatus: string;
+  aiAnalysis: AiAnalysis | null;
   coolingUntil: string;
   coolingNote: string;
   formName: string;
@@ -52,6 +71,9 @@ const HISTORY_ICON: Record<string, string> = {
   status: 'bi-arrow-left-right',
   note: 'bi-chat-left-text',
   resume: 'bi-file-earmark-text',
+  parsed: 'bi-file-earmark-check',
+  skills: 'bi-tags',
+  ai: 'bi-stars',
   cooling: 'bi-hourglass-split',
   joined: 'bi-person-check',
   left: 'bi-box-arrow-right',
@@ -133,8 +155,11 @@ const HISTORY_ICON: Record<string, string> = {
             @if (row.match.score === null) {
               <div class="appl-empty">
                 <i class="bi bi-file-earmark-text"></i>
-                <p>{{ row.match.reason }}</p>
-                @if (row.opening) { <button type="button" class="btn btn-primary btn-sm" (click)="openResume()"><i class="bi bi-clipboard-plus"></i> Paste resume text</button> }
+                <p>{{ row.match.reason || (row.parseStatus === 'failed' ? row.parseError : 'Waiting for readable resume text.') }}</p>
+                <div class="actions">
+                  @if (row.files?.length) { <button type="button" class="btn btn-primary btn-sm" [disabled]="busy" (click)="reparse()"><i class="bi bi-arrow-repeat"></i> {{ busy ? 'Reading…' : 'Re-read resume file' }}</button> }
+                  @if (row.opening) { <button type="button" class="btn btn-ghost btn-sm" (click)="openResume()"><i class="bi bi-clipboard-plus"></i> Paste resume text</button> }
+                </div>
               </div>
             } @else {
               <div class="appl-score">
@@ -178,17 +203,64 @@ const HISTORY_ICON: Record<string, string> = {
 
           <section class="card">
             <div class="appl-card-head">
-              <h2><i class="bi bi-file-earmark-person"></i> Resume</h2>
+              <h2><i class="bi bi-stars"></i> AI suitability</h2>
               <div class="actions">
-                @if (resumeLink(row)) { <a class="btn btn-ghost btn-sm" [href]="resumeLink(row)" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> Open resume link</a> }
-                <button type="button" class="btn btn-ghost btn-sm" (click)="openResume()"><i class="bi" [class]="row.resumeText ? 'bi-pencil' : 'bi-clipboard-plus'"></i> {{ row.resumeText ? 'Edit text' : 'Paste resume text' }}</button>
+                @if (row.opening && row.resumeText) {
+                  <button type="button" class="btn btn-ghost btn-sm" [disabled]="busy" (click)="aiReview()"><i class="bi bi-arrow-repeat"></i> {{ busy ? 'Working…' : (row.aiStatus === 'ready' ? 'Regenerate' : 'Run AI review') }}</button>
+                }
               </div>
             </div>
+            @if (row.aiStatus === 'pending') {
+              <p class="muted"><i class="bi bi-arrow-repeat"></i> AI is reviewing this application…</p>
+            } @else if (row.aiAnalysis?.summary || row.aiAnalysis?.whySuitable || row.aiAnalysis?.whyNot) {
+              <div class="appl-ai">
+                @if (row.aiAnalysis?.suitable === true) { <span class="pill ok">Looks suitable</span> }
+                @else if (row.aiAnalysis?.suitable === false) { <span class="pill bad">Weak fit</span> }
+                @else { <span class="pill warn">Unclear</span> }
+                @if (row.aiAnalysis?.recommendation) { <span class="chip">Recommend: {{ row.aiAnalysis?.recommendation }}</span> }
+                @if (row.aiAnalysis?.summary) { <p>{{ row.aiAnalysis?.summary }}</p> }
+                @if (row.aiAnalysis?.whySuitable) { <p><strong>Why suitable:</strong> {{ row.aiAnalysis?.whySuitable }}</p> }
+                @if (row.aiAnalysis?.whyNot) { <p><strong>Why not:</strong> {{ row.aiAnalysis?.whyNot }}</p> }
+                @if (row.aiAnalysis?.strengths?.length) {
+                  <h3 class="appl-h3">Strengths</h3>
+                  <div class="chip-row">@for (item of row.aiAnalysis?.strengths; track item) { <span class="chip appl-hit">{{ item }}</span> }</div>
+                }
+                @if (row.aiAnalysis?.gaps?.length) {
+                  <h3 class="appl-h3">Gaps</h3>
+                  <div class="chip-row">@for (item of row.aiAnalysis?.gaps; track item) { <span class="chip">{{ item }}</span> }</div>
+                }
+                <p class="muted appl-fine">@if (row.aiAnalysis?.model) { Model {{ row.aiAnalysis?.model }}. } AI comments are guidance only — confirm against the resume.</p>
+              </div>
+            } @else if (row.aiStatus === 'skipped' || row.aiAnalysis?.note) {
+              <p class="muted">{{ row.aiAnalysis?.note || 'AI is not configured. Matching still works. Turn on AI under Settings → AI for written suitability comments.' }}</p>
+            } @else if (row.aiStatus === 'failed') {
+              <p class="form-error">{{ row.aiAnalysis?.error || 'AI review failed.' }}</p>
+            } @else {
+              <p class="muted">@if (!row.opening) { Tie this application to a job to run AI review. } @else if (!row.resumeText) { Read the resume first, then run AI review. } @else { Run AI review for a short suitability note when AI is enabled in Settings. }</p>
+            }
+          </section>
+
+          <section class="card">
+            <div class="appl-card-head">
+              <h2><i class="bi bi-file-earmark-person"></i> Resume</h2>
+              <div class="actions">
+                @if (row.files?.length) { <button type="button" class="btn btn-ghost btn-sm" [disabled]="busy" (click)="reparse()"><i class="bi bi-arrow-repeat"></i> Re-read file</button> }
+                @if (resumeLink(row)) { <a class="btn btn-ghost btn-sm" [href]="resumeLink(row)" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> Open resume link</a> }
+                <button type="button" class="btn btn-ghost btn-sm" (click)="openResume()"><i class="bi" [class]="row.resumeText ? 'bi-pencil' : 'bi-clipboard-plus'"></i> {{ row.resumeText ? 'Edit text' : 'Paste text' }}</button>
+              </div>
+            </div>
+            @if (row.parseStatus === 'failed' && row.parseError) {
+              <p class="form-error">{{ row.parseError }}</p>
+            }
+            @if (row.skills?.length) {
+              <h3 class="appl-h3">Key skills read from the resume</h3>
+              <div class="chip-row appl-skills">@for (skill of row.skills; track skill) { <span class="chip">{{ skill }}</span> }</div>
+            }
             @if (row.resumeText) {
               <div class="appl-text">@for (seg of row.highlights.resume; track $index) {@if (seg.hit) {<mark>{{ seg.t }}</mark>} @else {<span>{{ seg.t }}</span>}}</div>
-              <p class="muted appl-fine"><mark class="appl-key">Highlighted</mark> words also appear in the job description.</p>
+              <p class="muted appl-fine"><mark class="appl-key">Highlighted</mark> words also appear in the job description. Edit text only if the auto-read missed something.</p>
             } @else {
-              <p class="muted">@if (resumeLink(row)) { The applicant sent a link. } @else { No resume was sent. } Paste the text from the resume to see it here with the job description words highlighted and to score the match.</p>
+              <p class="muted">@if (row.files?.length) { A resume file is attached. Use Re-read file, or paste the text if the file cannot be read (scans and old .doc). } @else if (resumeLink(row)) { The applicant sent a link. Paste the text to score and highlight. } @else { No resume was sent. }</p>
             }
           </section>
 
@@ -309,7 +381,7 @@ const HISTORY_ICON: Record<string, string> = {
       </div>
 
       <app-modal [open]="resumeOpen" size="xl" icon="bi-file-earmark-text" title="Resume text" [subtitle]="row.name + ' · ' + (row.jobTitle || 'General form')" (closed)="resumeOpen = false">
-        <p class="muted appl-modal-hint">Open the resume, select all the text, copy it and paste it here. The file itself is not stored. Only this text is kept, for HR.</p>
+        <p class="muted appl-modal-hint">Uploaded PDF and DOCX files are read automatically. Use this box to correct the text or paste from a link when the file cannot be parsed.</p>
         <textarea class="appl-paste" rows="16" maxlength="20000" [(ngModel)]="draftResume" aria-label="Resume text" placeholder="Paste the resume text here"></textarea>
         <small class="muted">{{ draftResume.length.toLocaleString('en-IN') }} / 20,000 characters</small>
         <footer modalFooter class="md-foot">
@@ -337,6 +409,7 @@ export class ApplicationComponent implements OnInit {
   draftResume = '';
   resumeOpen = false;
   saving = false;
+  busy = false;
 
   ngOnInit(): void {
     const sub = this.route.paramMap.subscribe((params) => void this.load(params.get('id') || ''));
@@ -410,6 +483,41 @@ export class ApplicationComponent implements OnInit {
       text: score === null ? this.row.match.reason : verdictText(score) + ' against ' + (this.row.jobTitle || 'the job') + '.',
       rows: this.row.match.components.map((part) => ({ label: part.label, value: part.value + '%' })),
     });
+  }
+
+  async reparse(): Promise<void> {
+    if (!this.row || this.busy) return;
+    this.busy = true;
+    try {
+      const row = await this.api.post<Detail>('/v1/hiring/applications/' + this.row.id + '/reparse', {});
+      this.applyRow(row);
+      this.sweet.success({
+        title: row.match?.score === null ? 'Resume re-read' : 'Match ' + row.match.score + '%',
+        text: row.parseStatus === 'failed' ? (row.parseError || 'Could not read the file.') : 'Skills and match updated from the attached file.',
+      });
+    } catch (error) {
+      this.sweet.error({ title: 'Could not re-read', text: error instanceof Error ? error.message : 'Try again.' });
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  async aiReview(): Promise<void> {
+    if (!this.row || this.busy) return;
+    this.busy = true;
+    try {
+      const row = await this.api.post<Detail & { aiReview?: { ok: boolean; message: string } }>('/v1/hiring/applications/' + this.row.id + '/ai-review', {});
+      this.applyRow(row);
+      if (row.aiReview && !row.aiReview.ok) {
+        this.sweet.error({ title: 'AI review', text: row.aiReview.message });
+      } else {
+        this.sweet.success({ title: 'AI review ready', text: row.aiAnalysis?.summary || 'Suitability notes are on the application.' });
+      }
+    } catch (error) {
+      this.sweet.error({ title: 'AI review failed', text: error instanceof Error ? error.message : 'Try again.' });
+    } finally {
+      this.busy = false;
+    }
   }
 
   statusLabel(key: string): string {
@@ -529,29 +637,7 @@ export class ApplicationComponent implements OnInit {
     if (this.row?.id !== id) this.row = null;
     try {
       const row = await this.api.get<Detail>('/v1/hiring/applications/' + encodeURIComponent(id));
-      row.repeat = row.repeat || { applications: [], employees: [] };
-      row.repeat.applications = row.repeat.applications || [];
-      row.repeat.employees = row.repeat.employees || [];
-      for (const item of row.repeat.applications) item.on = item.on || [];
-      for (const item of row.repeat.employees) item.on = item.on || [];
-      row.match = row.match || { score: null, reason: '', components: [], points: [], matched: [], missing: [] };
-      row.match.components = row.match.components || [];
-      row.match.points = (row.match.points || []).map((point) => ({
-        ...point,
-        hits: point.hits || [],
-        miss: point.miss || [],
-      }));
-      row.highlights = row.highlights || { resume: [], message: [] };
-      row.highlights.resume = row.highlights.resume || [];
-      row.highlights.message = row.highlights.message || [];
-      row.history = row.history || [];
-      row.answers = row.answers || [];
-      row.files = (row.files || []).map((file) => ({ ...file, type: file.type || '', name: file.name || 'File' }));
-      row.tracking = row.tracking || [];
-      row.rules = row.rules || { rejectDays: 0, exitDays: 0 };
-      this.row = row;
-      this.draftStatus = this.row.status;
-      this.draftNote = this.row.note || '';
+      this.applyRow(row);
     } catch (error) {
       this.row = null;
       const text = error instanceof Error ? error.message : 'Could not load that application.';
@@ -562,6 +648,37 @@ export class ApplicationComponent implements OnInit {
     } finally {
       this.loading = false;
     }
+  }
+
+  private applyRow(row: Detail): void {
+    row.repeat = row.repeat || { applications: [], employees: [] };
+    row.repeat.applications = row.repeat.applications || [];
+    row.repeat.employees = row.repeat.employees || [];
+    for (const item of row.repeat.applications) item.on = item.on || [];
+    for (const item of row.repeat.employees) item.on = item.on || [];
+    row.match = row.match || { score: null, reason: '', components: [], points: [], matched: [], missing: [] };
+    row.match.components = row.match.components || [];
+    row.match.points = (row.match.points || []).map((point) => ({
+      ...point,
+      hits: point.hits || [],
+      miss: point.miss || [],
+    }));
+    row.highlights = row.highlights || { resume: [], message: [] };
+    row.highlights.resume = row.highlights.resume || [];
+    row.highlights.message = row.highlights.message || [];
+    row.history = row.history || [];
+    row.answers = row.answers || [];
+    row.skills = row.skills || [];
+    row.parseStatus = row.parseStatus || 'empty';
+    row.parseError = row.parseError || '';
+    row.aiStatus = row.aiStatus || 'idle';
+    row.aiAnalysis = row.aiAnalysis || null;
+    row.files = (row.files || []).map((file) => ({ ...file, type: file.type || '', name: file.name || 'File' }));
+    row.tracking = row.tracking || [];
+    row.rules = row.rules || { rejectDays: 0, exitDays: 0 };
+    this.row = row;
+    this.draftStatus = this.row.status;
+    this.draftNote = this.row.note || '';
   }
 }
 

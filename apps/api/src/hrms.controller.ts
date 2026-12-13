@@ -420,6 +420,16 @@ export class HrmsController {
     return this.hiring.updateApplication(request.session, id, body);
   }
 
+  @Post('hiring/applications/:id/reparse')
+  reparseHiringApplication(@Req() request: RequestWithSession, @Param('id') id: string) {
+    return this.hiring.reparseApplication(request.session, id);
+  }
+
+  @Post('hiring/applications/:id/ai-review')
+  aiReviewHiringApplication(@Req() request: RequestWithSession, @Param('id') id: string) {
+    return this.hiring.aiReviewApplication(request.session, id);
+  }
+
   @Get('hiring/portals')
   hiringPortals(@Req() request: RequestWithSession) {
     return this.hiring.list(request.session);

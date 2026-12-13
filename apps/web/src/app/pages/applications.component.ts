@@ -23,6 +23,11 @@ interface ApplicationRow {
   openingId: string;
   coolingUntil: string;
   score: number | null;
+  skills?: string[];
+  parseStatus?: string;
+  aiStatus?: string;
+  resumeKind?: string;
+  hasFile?: boolean;
   repeat: { times: number; rejected: number; employee: string; sameName: number };
   createdAt: string;
 }
@@ -60,7 +65,7 @@ export function scoreLabel(score: number | null | undefined): string {
         <span class="page-mark" aria-hidden="true"><i class="bi bi-inboxes"></i></span>
         <p class="eyebrow">HR</p>
         <h1>Applications</h1>
-        <p class="muted">From the website, website forms that named an open job, and the job portals.</p>
+        <p class="muted">Resumes are read against the job description. Filter by match strength or skill, then open a candidate for highlights and AI notes.</p>
       </div>
       <div class="actions">
         <button type="button" class="btn btn-ghost" (click)="openRules()"><i class="bi bi-hourglass-split"></i> Reapply rules</button>
@@ -81,6 +86,10 @@ export function scoreLabel(score: number | null | undefined): string {
 
     <app-data-table tableId="hiring-applications" title="Received" empty="No applications match." [rows]="filtered()" [columns]="columns" [loading]="loading">
       <div tableFilter>
+        <select class="listing-bar-filter" aria-label="Sort" [(ngModel)]="sortMode" (ngModelChange)="onSort()">
+          <option value="match">Best match</option>
+          <option value="newest">Newest</option>
+        </select>
         <app-listing-filters
           storageKey="hiring-applications"
           [catalog]="filterCatalog"
@@ -141,7 +150,10 @@ export class ApplicationsComponent implements OnInit {
   statusFilter = '';
   jobFilter = '';
   sourceFilter = '';
-  filterValues: Record<string, string> = { status: '', job: '', source: '' };
+  matchFilter = '';
+  skillFilter = '';
+  sortMode: 'match' | 'newest' = 'match';
+  filterValues: Record<string, string> = { status: '', job: '', source: '', match: '', skill: '' };
 
   get filterCatalog(): ListingFilterItem[] {
     return [
@@ -153,6 +165,23 @@ export class ApplicationsComponent implements OnInit {
           { value: 'repeat', label: 'Repeat applicants' },
           ...this.statuses.map((status) => ({ value: status.key, label: status.label })),
         ],
+      },
+      {
+        key: 'match',
+        label: 'Match',
+        allLabel: 'Every match',
+        options: [
+          { value: 'strong', label: 'Strong (70%+)' },
+          { value: 'fair', label: 'Fair (45–69%)' },
+          { value: 'low', label: 'Low (under 45%)' },
+          { value: 'unscored', label: 'Not scored' },
+        ],
+      },
+      {
+        key: 'skill',
+        label: 'Skills',
+        allLabel: 'Every skill',
+        options: this.skillOptions().map((skill) => ({ value: skill, label: skill })),
       },
       {
         key: 'job',
@@ -174,6 +203,12 @@ export class ApplicationsComponent implements OnInit {
     this.statusFilter = values['status'] || '';
     this.jobFilter = values['job'] || '';
     this.sourceFilter = values['source'] || '';
+    this.matchFilter = values['match'] || '';
+    this.skillFilter = values['skill'] || '';
+  }
+
+  onSort(): void {
+    /* sort applied in filtered() */
   }
 
   pickStatusTile(key: string): void {
@@ -188,6 +223,7 @@ export class ApplicationsComponent implements OnInit {
     { key: 'name', label: 'Candidate', text: (row) => row.name, sub: (row) => row.email, link: (row) => '/hiring/applications/' + row.id },
     { key: 'job', label: 'Job', text: (row) => row.jobTitle || 'General form', sub: (row) => row.jobCode, link: (row) => row.openingId ? '/hiring/' + row.openingId : '' },
     { key: 'match', label: 'Match', text: (row) => scoreLabel(row.score), pill: true },
+    { key: 'skills', label: 'Skills', text: (row) => (row.skills || []).slice(0, 4).join(', ') || '—', optional: true },
     { key: 'repeat', label: 'Seen before', text: (row) => this.repeatLabel(row), pill: true },
     { key: 'status', label: 'Status', text: (row) => this.statusLabel(row.status), pill: true },
     { key: 'portal', label: 'Source', text: (row) => row.portal },
@@ -196,7 +232,7 @@ export class ApplicationsComponent implements OnInit {
     { key: 'phone', label: 'Phone', text: (row) => row.phone || '—', optional: true },
     { key: 'city', label: 'City', text: (row) => row.city || '—', optional: true },
     { key: 'message', label: 'Message', text: (row) => row.message ? (row.message.length > 60 ? row.message.slice(0, 60) + '…' : row.message) : '—', optional: true },
-    { key: 'resume', label: 'Resume', text: (row) => /^https?:\/\//i.test(row.resumeUrl || '') ? 'Attached' : '—', optional: true },
+    { key: 'resume', label: 'Resume', text: (row) => this.resumeLabel(row), optional: true },
   ];
 
   async ngOnInit(): Promise<void> {
@@ -204,10 +240,44 @@ export class ApplicationsComponent implements OnInit {
   }
 
   filtered(): ApplicationRow[] {
-    return this.rows.filter((row) =>
+    const rows = this.rows.filter((row) =>
       (!this.statusFilter || (this.statusFilter === 'repeat' ? this.isRepeat(row) : row.status === this.statusFilter))
       && (!this.jobFilter || (row.openingId || 'general') === this.jobFilter)
-      && (!this.sourceFilter || row.portal === this.sourceFilter));
+      && (!this.sourceFilter || row.portal === this.sourceFilter)
+      && this.matchOk(row)
+      && (!this.skillFilter || (row.skills || []).includes(this.skillFilter)));
+    if (this.sortMode === 'newest') {
+      return [...rows].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    }
+    return [...rows].sort((a, b) => {
+      const as = a.score === null || a.score === undefined ? -1 : a.score;
+      const bs = b.score === null || b.score === undefined ? -1 : b.score;
+      if (bs !== as) return bs - as;
+      return b.createdAt.localeCompare(a.createdAt);
+    });
+  }
+
+  matchOk(row: ApplicationRow): boolean {
+    if (!this.matchFilter) return true;
+    if (this.matchFilter === 'unscored') return row.score === null || row.score === undefined;
+    if (row.score === null || row.score === undefined) return false;
+    if (this.matchFilter === 'strong') return row.score >= 70;
+    if (this.matchFilter === 'fair') return row.score >= 45 && row.score < 70;
+    if (this.matchFilter === 'low') return row.score < 45;
+    return true;
+  }
+
+  skillOptions(): string[] {
+    const seen = new Set<string>();
+    for (const row of this.rows) for (const skill of row.skills || []) if (skill) seen.add(skill);
+    return [...seen].sort((a, b) => a.localeCompare(b)).slice(0, 80);
+  }
+
+  resumeLabel(row: ApplicationRow): string {
+    if (row.resumeKind === 'parsed' || row.parseStatus === 'ready') return 'Parsed';
+    if (row.resumeKind === 'file' || row.hasFile) return 'File';
+    if (row.resumeKind === 'link' || /^https?:\/\//i.test(row.resumeUrl || '')) return 'Link';
+    return 'Missing';
   }
 
   tiles(): { key: string; label: string; icon: string; tone: string; count: number }[] {
@@ -297,7 +367,8 @@ export class ApplicationsComponent implements OnInit {
     this.loading = true;
     this.error = '';
     try {
-      this.rows = await this.api.get<ApplicationRow[]>('/v1/hiring/applications');
+      const rows = await this.api.get<ApplicationRow[]>('/v1/hiring/applications');
+      this.rows = (rows || []).map((row) => ({ ...row, skills: row.skills || [], repeat: row.repeat || { times: 0, rejected: 0, employee: '', sameName: 0 } }));
     } catch (error) {
       this.error = error instanceof Error ? error.message : 'Could not load applications.';
     } finally {

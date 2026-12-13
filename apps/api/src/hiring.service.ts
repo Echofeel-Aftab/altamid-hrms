@@ -8,6 +8,7 @@ import { ApplicantService, emailKey, highlight, nameKey, phoneKey, prettyDay, sh
 import { LicenceService } from './licence.service';
 import { unscoped } from './outlet-context';
 import { PrismaService } from './prisma.service';
+import { ResumeMatchService } from './resume-match.service';
 import { plainOf, richOf } from './rich';
 import { SessionUser } from './session';
 
@@ -75,6 +76,7 @@ export class HiringService {
     private readonly applicants: ApplicantService,
     private readonly directory: DirectoryService,
     private readonly licence: LicenceService,
+    private readonly resumes: ResumeMatchService,
   ) {}
 
   async list(session: SessionUser) {
@@ -104,7 +106,7 @@ export class HiringService {
     const rows = await this.prisma.jobApplication.findMany({
       where: { companyId: session.companyId },
       include: { opening: { select: { title: true, description: true, requirements: true, location: true, workplace: true } } },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ matchScore: 'desc' }, { createdAt: 'desc' }],
       take: 300,
     });
     const [all, staff] = await Promise.all([
@@ -141,15 +143,22 @@ export class HiringService {
       const key = nameKey(row.name);
       if (key.length >= 5) names.set(key, (names.get(key) || 0) + 1);
     }
-    return rows.map((row) => {
+    const listed = rows.map((row) => {
       const keys = ['e:' + emailKey(row.email), phoneOf(row.phone)].filter((key) => key.length > 2);
       const others = new Map<string, string>();
       for (const key of keys) for (const item of index.get(key) || []) if (item.id !== row.id) others.set(item.id, item.status);
       const employee = keys.map((key) => people.get(key)).find(Boolean) || '';
-      const match = this.applicants.score(row.opening, row, this.messageOf(row.answersJson, 4000));
+      const live = this.applicants.score(row.opening, row, this.messageOf(row.answersJson, 4000));
+      const score = row.matchScore !== null && row.matchScore !== undefined ? row.matchScore : live.score;
+      const files = this.resumes.readFiles(row.filesJson);
       return {
         ...this.applicationView(row),
-        score: match.score,
+        score,
+        skills: this.resumes.skillsOf(row.skillsJson),
+        parseStatus: row.parseStatus || 'empty',
+        aiStatus: row.aiStatus || 'idle',
+        hasFile: files.length > 0,
+        resumeKind: row.resumeText ? 'parsed' : files.length ? 'file' : /^https?:\/\//i.test(row.resumeUrl || '') ? 'link' : 'missing',
         repeat: {
           times: others.size,
           rejected: [...others.values()].filter((status) => status === 'rejected').length,
@@ -158,6 +167,14 @@ export class HiringService {
         },
       };
     });
+    // Null scores last when sorting by best match (Prisma puts nulls first on desc in some engines).
+    listed.sort((a, b) => {
+      const as = a.score === null || a.score === undefined ? -1 : a.score;
+      const bs = b.score === null || b.score === undefined ? -1 : b.score;
+      if (bs !== as) return bs - as;
+      return b.createdAt.localeCompare(a.createdAt);
+    });
+    return listed;
   }
 
   /** What the Add person form can start with for a hired applicant. */
@@ -294,13 +311,15 @@ export class HiringService {
 
   async application(session: SessionUser, id: string) {
     await this.requireHr(session);
+    await this.resumes.ensureParsed(session.companyId, id).catch(() => undefined);
     const row = await this.prisma.jobApplication.findFirst({
       where: { id, companyId: session.companyId },
       include: { opening: true, form: { select: { name: true, fieldsJson: true } }, events: { orderBy: { createdAt: 'asc' } } },
     });
     if (!row) fail(404, 'That application was not found.');
     const message = this.messageOf(row.answersJson, 4000);
-    const match = this.applicants.score(row.opening, row, message);
+    const live = this.applicants.score(row.opening, row, message);
+    const match = this.resumes.matchOf(row.matchJson, live);
     const found = await this.applicants.matches(session.companyId, row, row.id);
     const cooling = await this.applicants.cooling(session.companyId, row, row.id);
     const rules = await this.applicants.rules(session.companyId);
@@ -324,10 +343,16 @@ export class HiringService {
       if (item.row.status === 'exited' && item.row.dateOfExit) push('', 'left', name + ' (' + item.row.code + ') left the company', '', item.row.dateOfExit + 'T18:00:00+05:30');
     }
     history.sort((a, b) => b.at.localeCompare(a.at));
+    const terms = match.matched?.length ? match.matched : match.terms || [];
     return {
       ...this.applicationView(row),
       message,
       resumeText: row.resumeText,
+      skills: this.resumes.skillsOf(row.skillsJson),
+      parseStatus: row.parseStatus || 'empty',
+      parseError: row.parseError || '',
+      aiStatus: row.aiStatus || 'idle',
+      aiAnalysis: this.resumes.analysisOf(row.aiAnalysisJson),
       decidedAt: row.decidedAt ? row.decidedAt.toISOString() : '',
       coolingUntil: row.coolingUntil,
       coolingNote: row.coolingNote,
@@ -336,8 +361,15 @@ export class HiringService {
       opening: row.opening
         ? { id: row.opening.id, code: row.opening.code, title: row.opening.title, department: row.opening.department, location: row.opening.location, workplace: row.opening.workplace, employment: row.opening.employment, status: row.opening.status, requirements: row.opening.requirements, description: row.opening.description }
         : null,
-      match,
-      highlights: { resume: highlight(row.resumeText, match.terms), message: highlight(message, match.terms) },
+      match: {
+        score: match.score,
+        reason: match.reason,
+        components: match.components,
+        points: match.points,
+        matched: match.matched,
+        missing: match.missing,
+      },
+      highlights: { resume: highlight(row.resumeText, terms), message: highlight(message, terms) },
       repeat: {
         applications: found.applications.map((item) => ({
           id: item.row.id,
@@ -534,9 +566,27 @@ export class HiringService {
     });
     if (status !== current.status) await this.applicants.event(session.companyId, saved.id, 'status', (STATUS_LABEL[current.status] || current.status) + ' → ' + (STATUS_LABEL[status] || status), session.name);
     if (note !== current.note) await this.applicants.event(session.companyId, saved.id, 'note', note ? 'HR note: ' + note : 'HR note cleared', session.name);
-    if (resumeText !== current.resumeText) await this.applicants.event(session.companyId, saved.id, 'resume', resumeText ? 'Resume text saved (' + resumeText.length.toLocaleString('en-IN') + ' characters)' : 'Resume text removed', session.name);
+    if (resumeText !== current.resumeText) {
+      await this.applicants.event(session.companyId, saved.id, 'resume', resumeText ? 'Resume text saved (' + resumeText.length.toLocaleString('en-IN') + ' characters)' : 'Resume text removed', session.name);
+      await this.resumes.applyText(session.companyId, saved.id, resumeText, session.name);
+    }
     await this.audit(session, 'application.update', saved.id);
-    return this.applicationView(saved);
+    return this.applicationView(await this.prisma.jobApplication.findFirstOrThrow({ where: { id: saved.id } }));
+  }
+
+  async reparseApplication(session: SessionUser, id: string) {
+    await this.requireHr(session);
+    const row = await this.prisma.jobApplication.findFirst({ where: { id, companyId: session.companyId }, select: { id: true } });
+    if (!row) fail(404, 'That application was not found.');
+    await this.resumes.ingest(session.companyId, row.id, { runAi: true, by: session.name });
+    return this.application(session, row.id);
+  }
+
+  async aiReviewApplication(session: SessionUser, id: string) {
+    await this.requireHr(session);
+    const result = await this.resumes.aiReview(session, id);
+    const view = await this.application(session, id);
+    return { ...view, aiReview: result };
   }
 
   async savePortals(session: SessionUser, body: unknown) {
@@ -840,7 +890,28 @@ export class HiringService {
     };
   }
 
-  private applicationView(row: { id: string; name: string; email: string; phone: string; city: string; resumeUrl: string; source: string; status: string; note: string; jobTitle: string; jobCode: string; openingId: string | null; answersJson: string; resumeText: string; coolingUntil: string; createdAt: Date }) {
+  private applicationView(row: {
+    id: string;
+    name: string;
+    email: string;
+    phone: string;
+    city: string;
+    resumeUrl: string;
+    source: string;
+    status: string;
+    note: string;
+    jobTitle: string;
+    jobCode: string;
+    openingId: string | null;
+    answersJson: string;
+    resumeText: string;
+    coolingUntil: string;
+    createdAt: Date;
+    matchScore?: number | null;
+    parseStatus?: string;
+    aiStatus?: string;
+    skillsJson?: string;
+  }) {
     return {
       id: row.id,
       name: row.name,
@@ -857,6 +928,9 @@ export class HiringService {
       jobCode: row.jobCode,
       openingId: row.openingId || '',
       hasResumeText: Boolean(row.resumeText),
+      matchScore: row.matchScore ?? null,
+      parseStatus: row.parseStatus || 'empty',
+      aiStatus: row.aiStatus || 'idle',
       coolingUntil: row.coolingUntil,
       createdAt: row.createdAt.toISOString(),
     };

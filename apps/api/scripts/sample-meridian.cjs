@@ -190,6 +190,9 @@ async function main() {
     ['Engineering', {}],
     ['Finance', {}],
     ['Sales', {}],
+    ['Operations', {}],
+    ['Customer success', {}],
+    ['IT', {}],
   ]);
   const designation = await named(prisma.designation, companyId, [
     ['HR manager', {}],
@@ -207,10 +210,20 @@ async function main() {
     ['Finance manager', {}],
     ['QA engineer', {}],
     ['Director', {}],
+    ['VP engineering', {}],
+    ['Founder', {}],
+    ['IT support', {}],
+    ['Office admin', {}],
+    ['Facilities associate', {}],
+    ['Operations manager', {}],
+    ['Customer success manager', {}],
+    ['Support specialist', {}],
+    ['Recruiter', {}],
   ]);
   const location = await named(prisma.location, companyId, [
     ['Kochi', { state: 'Kerala', city: 'Kochi' }],
     ['Bengaluru', { state: 'Karnataka', city: 'Bengaluru' }],
+    ['Pune', { state: 'Maharashtra', city: 'Pune' }],
   ]);
 
   const people = [
@@ -238,6 +251,28 @@ async function main() {
     ['altafhusainkhan35+leela@gmail.com', 'EMP026', 'Leela', 'Nambiar', 'manager', 'employee', 'active', 'Finance', 'Finance manager', 'Head office', null, '2023-01-16', '', 'FIN', 'Female', '1987-12-09', 'HRMSX1026A', '501000000026'],
     ['neha@altamidsolutions.com', 'EMP007', 'Neha', 'Shah', 'payroll', 'employee', 'active', 'Finance', 'Payroll specialist', 'Head office', 'altafhusainkhan35+leela@gmail.com', '2024-01-08', '', 'FIN', 'Female', '1991-11-11', 'HRMSX1007A', '501000000007'],
     ['altafhusainkhan35@gmail.com', 'EMP008', 'Vikram', 'Rao', 'accountant', 'employee', 'active', 'Finance', 'Accountant', 'Head office', 'altafhusainkhan35+leela@gmail.com', '2024-09-02', '', 'FIN', 'Male', '1987-07-19', 'HRMSX1008A', '501000000008'],
+    // Extra roles so every ladder role has someone to sign in as (password MeridianDemo1!).
+    ['founder@meridianpeople.in', 'EMP030', 'Ravi', 'Menon', 'founder', 'employee', 'active', 'People', 'Founder', 'Head office', null, '2019-04-01', '', 'EXEC', 'Male', '1978-03-12', 'HRMSX1030A', '501000000030'],
+    ['vp.eng@meridianpeople.in', 'EMP031', 'Shalini', 'Iyer', 'vp', 'employee', 'active', 'Engineering', 'VP engineering', 'Bengaluru', 'founder@meridianpeople.in', '2021-06-01', '', 'ENG', 'Female', '1982-09-18', 'HRMSX1031A', '501000000031'],
+    ['director.ops@meridianpeople.in', 'EMP032', 'Harish', 'Pillai', 'director', 'employee', 'active', 'Operations', 'Director', 'Head office', 'founder@meridianpeople.in', '2022-02-14', '', 'OPS', 'Male', '1980-05-22', 'HRMSX1032A', '501000000032'],
+    ['teamlead.cs@meridianpeople.in', 'EMP033', 'Nisha', 'Verghese', 'team-lead', 'employee', 'active', 'Customer success', 'Team lead', 'Pune', 'director.ops@meridianpeople.in', '2024-03-11', '', 'CS', 'Female', '1992-07-07', 'HRMSX1033A', '501000000033'],
+    ['it.desk@meridianpeople.in', 'EMP034', 'Aman', 'Saxena', 'it', 'employee', 'active', 'IT', 'IT support', 'Head office', 'director.ops@meridianpeople.in', '2024-06-03', '', 'IT', 'Male', '1995-12-01', 'HRMSX1034A', '501000000034'],
+    ['admin.office@meridianpeople.in', 'EMP035', 'Beena', 'Thomas', 'admin', 'employee', 'active', 'Operations', 'Office admin', 'Head office', 'director.ops@meridianpeople.in', '2023-08-21', '', 'OPS', 'Female', '1989-01-30', 'HRMSX1035A', '501000000035'],
+    ['facilities@meridianpeople.in', 'EMP036', 'Joseph', 'Dsouza', 'maintenance', 'employee', 'active', 'Operations', 'Facilities associate', 'Kochi', 'admin.office@meridianpeople.in', '2025-01-06', '', 'OPS', 'Male', '1990-10-10', 'HRMSX1036A', '501000000036'],
+    ['ops.manager@meridianpeople.in', 'EMP037', 'Gayatri', 'Rao', 'manager', 'employee', 'active', 'Operations', 'Operations manager', 'Pune', 'director.ops@meridianpeople.in', '2023-05-15', '', 'OPS', 'Female', '1988-04-25', 'HRMSX1037A', '501000000037'],
+    ['cs.manager@meridianpeople.in', 'EMP038', 'Vivek', 'Banerjee', 'manager', 'employee', 'active', 'Customer success', 'Customer success manager', 'Pune', 'director.ops@meridianpeople.in', '2023-11-20', '', 'CS', 'Male', '1986-08-08', 'HRMSX1038A', '501000000038'],
+    ['cs.one@meridianpeople.in', 'EMP039', 'Aisha', 'Khan', 'employee', 'employee', 'active', 'Customer success', 'Support specialist', 'Pune', 'teamlead.cs@meridianpeople.in', '2025-04-14', '', 'CS', 'Female', '1998-03-19', 'HRMSX1039A', '501000000039'],
+    ['cs.two@meridianpeople.in', 'EMP040', 'Rahul', 'Verma', 'employee', 'employee', 'active', 'Customer success', 'Support specialist', 'Bengaluru', 'teamlead.cs@meridianpeople.in', '2025-08-01', '', 'CS', 'Male', '1997-11-11', 'HRMSX1040A', '501000000040'],
+    ['it.two@meridianpeople.in', 'EMP041', 'Sana', 'Sheikh', 'it', 'employee', 'active', 'IT', 'IT support', 'Bengaluru', 'it.desk@meridianpeople.in', '2025-09-08', '', 'IT', 'Female', '1996-06-16', 'HRMSX1041A', '501000000041'],
+    ['payroll.two@meridianpeople.in', 'EMP042', 'Deepa', 'Kulkarni', 'payroll', 'employee', 'active', 'Finance', 'Payroll specialist', 'Head office', 'altafhusainkhan35+leela@gmail.com', '2025-02-17', '', 'FIN', 'Female', '1993-09-03', 'HRMSX1042A', '501000000042'],
+    ['accounts.two@meridianpeople.in', 'EMP043', 'Manish', 'Agarwal', 'accountant', 'employee', 'active', 'Finance', 'Accountant', 'Head office', 'altafhusainkhan35+leela@gmail.com', '2025-05-12', '', 'FIN', 'Male', '1991-12-28', 'HRMSX1043A', '501000000043'],
+    ['recruiter@meridianpeople.in', 'EMP044', 'Lara', 'Fernandes', 'hr', 'employee', 'active', 'People', 'Recruiter', 'Head office', 'smtpemailforms@gmail.com', '2025-07-21', '', 'PEOPLE', 'Female', '1994-05-05', 'HRMSX1044A', '501000000044'],
+    ['ops.intern@meridianpeople.in', 'EMP045', 'Yash', 'Mehta', 'employee', 'intern', 'onboarding', 'Operations', 'Intern', 'Pune', 'ops.manager@meridianpeople.in', '2026-12-01', '', 'OPS', 'Male', '2003-02-14', '', ''],
+    ['sales.contractor@meridianpeople.in', 'EMP046', 'Omar', 'Farooq', 'employee', 'contractor', 'active', 'Sales', 'Contractor', 'Bengaluru', 'obaidkhanyt+imran@gmail.com', '2026-09-01', '', 'SALES', 'Male', '1992-08-22', '', ''],
+    ['exited.ops@meridianpeople.in', 'EMP047', 'Preeti', 'Das', 'employee', 'employee', 'exited', 'Operations', 'Office admin', 'Kochi', 'admin.office@meridianpeople.in', '2021-01-11', '2026-09-30', 'OPS', 'Female', '1984-07-17', 'HRMSX1047A', '501000000047'],
+    ['eng.three@meridianpeople.in', 'EMP048', 'Tanvi', 'Ghosh', 'employee', 'employee', 'active', 'Engineering', 'Software engineer', 'Pune', 'fitnessplusbody+sneha@gmail.com', '2026-03-02', '', 'ENG', 'Female', '1999-01-09', 'HRMSX1048A', '501000000048'],
+    ['eng.four@meridianpeople.in', 'EMP049', 'Karan', 'Malik', 'team-lead', 'employee', 'active', 'Engineering', 'Team lead', 'Kochi', 'khanaftab05004@gmail.com', '2024-09-09', '', 'ENG', 'Male', '1990-10-05', 'HRMSX1049A', '501000000049'],
+    ['eng.five@meridianpeople.in', 'EMP050', 'Isha', 'Bhat', 'employee', 'employee', 'active', 'Engineering', 'QA engineer', 'Kochi', 'eng.four@meridianpeople.in', '2025-11-03', '', 'ENG', 'Female', '1998-08-27', 'HRMSX1050A', '501000000050'],
   ];
 
   const phones = {
@@ -443,8 +478,9 @@ async function main() {
 
   await opening(companyId, {
     code: 'JOB002', title: 'Software engineer', department: 'Engineering', location: 'Bengaluru', workplace: 'hybrid',
-    description: 'Build the product with the Bengaluru engineering team. This opening is open to employees and to referrals.',
-    requirements: 'Two years of product work. A portfolio is useful.', internal: true, referral: true, status: 'open',
+    description: 'Build React and TypeScript product features with the Bengaluru engineering team. Work with design and QA on releases.',
+    requirements: '• React\n• TypeScript\n• Two years of product work\n• GraphQL experience is useful\n• Portfolio or GitHub link',
+    internal: true, referral: true, status: 'open',
   });
   await opening(companyId, {
     code: 'JOB003', title: 'Office assistant', department: 'People', location: 'Kochi', workplace: 'office',
@@ -454,21 +490,140 @@ async function main() {
   await opening(companyId, {
     code: 'JOB004', title: 'Product designer', department: 'Engineering', location: 'Bengaluru', workplace: 'hybrid',
     description: 'This role is still a draft and is not on the career page.',
-    requirements: '', internal: false, referral: false, status: 'draft',
+    requirements: 'Figma, design systems, user research.', internal: false, referral: false, status: 'draft',
+  });
+  await opening(companyId, {
+    code: 'JOB005', title: 'HR business partner', department: 'People', location: 'Mumbai', workplace: 'office',
+    description: 'Partner with managers on hiring, performance, and exits across Mumbai and Kochi.',
+    requirements: '• HR generalist experience\n• Payroll coordination\n• Strong written communication\n• Comfortable with Indian labour basics',
+    internal: false, referral: true, status: 'open',
+  });
+  await opening(companyId, {
+    code: 'JOB006', title: 'Customer success specialist', department: 'Customer success', location: 'Pune', workplace: 'hybrid',
+    description: 'Onboard customers, run health checks, and escalate product gaps.',
+    requirements: '• CRM tools\n• Clear spoken English\n• One year of support or success work',
+    internal: false, referral: false, status: 'open',
   });
 
   const job = await prisma.opening.findFirst({ where: { companyId, code: 'JOB002' } });
-  await application(companyId, job.id, { name: 'Kavya Nair', email: 'khanaftab499@gmail.com', source: 'internal', referrerId: ids['khanaftab499@gmail.com'], status: 'reviewing', jobTitle: job.title, jobCode: job.code, city: 'Bengaluru' });
-  await application(companyId, job.id, { name: 'Dev Sharma', email: 'rahul@altamidsolutions.com', phone: '+91 98100 22222', source: 'referral', referrerId: ids['khanaftab05004@gmail.com'], status: 'new', jobTitle: job.title, jobCode: job.code, city: 'Pune', note: 'Rohan referred Dev from a previous team.' });
-  await application(companyId, job.id, { name: 'Leela Thomas', email: 'support@altamidsolutions.com', phone: '+91 98100 44444', source: 'website', status: 'interview', jobTitle: job.title, jobCode: job.code, city: 'Kochi' });
-  await application(companyId, job.id, { name: 'Nila Joseph', email: 'priya@altamidsolutions.com', phone: '+91 98100 11111', source: 'website', status: 'hired', jobTitle: job.title, jobCode: job.code, city: 'Bengaluru' });
-  await application(companyId, job.id, { name: 'Old Candidate', email: 'admin@altamidsolutions.com', phone: '+91 97736 45783', source: 'website', status: 'rejected', jobTitle: job.title, jobCode: job.code, city: 'Mumbai', note: 'Role was not a match.' });
+  const hrJob = await prisma.opening.findFirst({ where: { companyId, code: 'JOB005' } });
+  const csJob = await prisma.opening.findFirst({ where: { companyId, code: 'JOB006' } });
+
+  const strongResume =
+    'Senior software engineer with 4 years building React and TypeScript product apps. GraphQL APIs, Jest tests, and release ownership with design and QA. Portfolio at https://example.com/dev.';
+  const fairResume =
+    'Developer with JavaScript and some React. Built internal tools for two years. Learning TypeScript. Based in Pune and open to hybrid.';
+  const weakResume =
+    'Sales executive looking for a change. Strong customer calls and CRM follow-ups. No product engineering background.';
+
+  await application(companyId, job.id, {
+    name: 'Kavya Nair', email: 'khanaftab499@gmail.com', source: 'internal', referrerId: ids['khanaftab499@gmail.com'],
+    status: 'reviewing', jobTitle: job.title, jobCode: job.code, city: 'Bengaluru',
+    resumeText: strongResume, skillsJson: JSON.stringify(['react', 'typescript', 'graphql', 'jest']),
+    matchScore: 82, matchJson: JSON.stringify({ score: 82, reason: 'Strong overlap with React and TypeScript.', matched: ['react', 'typescript', 'graphql'], missing: ['portfolio'], components: [] }),
+    parseStatus: 'ready', aiStatus: 'ready',
+    aiAnalysisJson: JSON.stringify({
+      summary: 'Strong technical fit for the Bengaluru software engineer role.',
+      suitable: true, whySuitable: 'React, TypeScript, and GraphQL show up clearly in the resume.',
+      whyNot: 'Portfolio link is a placeholder in demo data.', strengths: ['React', 'TypeScript', 'Release ownership'],
+      gaps: ['Confirm years on GraphQL'], recommendation: 'interview', model: 'demo', at: '2026-12-13T08:00:00.000Z',
+    }),
+  });
+  await application(companyId, job.id, {
+    name: 'Dev Sharma', email: 'rahul@altamidsolutions.com', phone: '+91 98100 22222', source: 'referral',
+    referrerId: ids['khanaftab05004@gmail.com'], status: 'new', jobTitle: job.title, jobCode: job.code, city: 'Pune',
+    note: 'Rohan referred Dev from a previous team.',
+    resumeText: fairResume, skillsJson: JSON.stringify(['javascript', 'react', 'typescript']),
+    matchScore: 58, matchJson: JSON.stringify({ score: 58, reason: 'Partial overlap.', matched: ['react', 'javascript'], missing: ['graphql', 'typescript'], components: [] }),
+    parseStatus: 'ready', aiStatus: 'skipped',
+    aiAnalysisJson: JSON.stringify({ note: 'AI is turned off in Settings → AI.' }),
+  });
+  await application(companyId, job.id, {
+    name: 'Leela Thomas', email: 'support@altamidsolutions.com', phone: '+91 98100 44444', source: 'website',
+    status: 'interview', jobTitle: job.title, jobCode: job.code, city: 'Kochi',
+    resumeText: strongResume, skillsJson: JSON.stringify(['react', 'typescript', 'nodejs']),
+    matchScore: 74, matchJson: JSON.stringify({ score: 74, reason: 'Good match.', matched: ['react', 'typescript'], missing: ['graphql'], components: [] }),
+    parseStatus: 'ready', aiStatus: 'pending',
+  });
+  await application(companyId, job.id, {
+    name: 'Nila Joseph', email: 'priya@altamidsolutions.com', phone: '+91 98100 11111', source: 'website',
+    status: 'hired', jobTitle: job.title, jobCode: job.code, city: 'Bengaluru',
+    resumeText: strongResume, skillsJson: JSON.stringify(['react', 'typescript']),
+    matchScore: 88, matchJson: JSON.stringify({ score: 88, reason: 'Hired demo candidate.', matched: ['react', 'typescript'], missing: [], components: [] }),
+    parseStatus: 'ready', aiStatus: 'ready',
+    aiAnalysisJson: JSON.stringify({ summary: 'Hired in demo seed.', suitable: true, recommendation: 'interview', strengths: ['React'], gaps: [], model: 'demo', at: '2026-11-01T10:00:00.000Z' }),
+  });
+  await application(companyId, job.id, {
+    name: 'Old Candidate', email: 'admin@altamidsolutions.com', phone: '+91 97736 45783', source: 'website',
+    status: 'rejected', jobTitle: job.title, jobCode: job.code, city: 'Mumbai', note: 'Role was not a match.',
+    resumeText: weakResume, skillsJson: JSON.stringify(['crm', 'sales']),
+    matchScore: 22, matchJson: JSON.stringify({ score: 22, reason: 'Low overlap with engineering JD.', matched: [], missing: ['react', 'typescript'], components: [] }),
+    parseStatus: 'ready', aiStatus: 'ready',
+    aiAnalysisJson: JSON.stringify({
+      summary: 'Weak fit for software engineer.', suitable: false, whySuitable: '', whyNot: 'Background is sales, not product engineering.',
+      strengths: ['Customer communication'], gaps: ['React', 'TypeScript'], recommendation: 'reject', model: 'demo', at: '2026-10-15T09:00:00.000Z',
+    }),
+  });
+  await application(companyId, job.id, {
+    name: 'File Only', email: 'file.only@example.com', phone: '+91 98100 55555', source: 'website',
+    status: 'new', jobTitle: job.title, jobCode: job.code, city: 'Hyderabad',
+    resumeText: '', skillsJson: '[]', matchScore: null, matchJson: '{}', parseStatus: 'failed',
+    parseError: 'Save the resume as PDF or DOCX and try again.', aiStatus: 'idle',
+  });
+  await application(companyId, job.id, {
+    name: 'Cooling Applicant', email: 'cooling@example.com', phone: '+91 98100 66666', source: 'website',
+    status: 'cooling', jobTitle: job.title, jobCode: job.code, city: 'Chennai',
+    coolingUntil: '2027-03-01', coolingNote: 'Demo cooling gap after a prior rejection.',
+    resumeText: fairResume, skillsJson: JSON.stringify(['javascript']), matchScore: 40,
+    matchJson: JSON.stringify({ score: 40, reason: 'Fair-to-low.', matched: ['javascript'], missing: ['react', 'typescript'], components: [] }),
+    parseStatus: 'ready', aiStatus: 'idle',
+  });
+
+  if (hrJob) {
+    await application(companyId, hrJob.id, {
+      name: 'Sana Krishnan', email: 'sana.hr@example.com', phone: '+91 98100 77771', source: 'website',
+      status: 'shortlisted', jobTitle: hrJob.title, jobCode: hrJob.code, city: 'Mumbai',
+      resumeText: 'HR generalist with payroll coordination, exits desk, and written offers. Five years in India services firms.',
+      skillsJson: JSON.stringify(['payroll', 'recruitment', 'exits', 'communication']),
+      matchScore: 79, matchJson: JSON.stringify({ score: 79, reason: 'Strong HR overlap.', matched: ['payroll', 'hr'], missing: [], components: [] }),
+      parseStatus: 'ready', aiStatus: 'skipped', aiAnalysisJson: JSON.stringify({ note: 'AI is not on this plan. Matching still works without it.' }),
+    });
+    await application(companyId, hrJob.id, {
+      name: 'Ramesh Kulkarni', email: 'ramesh.ops@example.com', phone: '+91 98100 77772', source: 'referral',
+      referrerId: ids['smtpemailforms@gmail.com'], status: 'new', jobTitle: hrJob.title, jobCode: hrJob.code, city: 'Pune',
+      resumeText: 'Operations coordinator. Scheduling and vendors. No dedicated HR desk experience.',
+      skillsJson: JSON.stringify(['operations', 'vendors']), matchScore: 35,
+      matchJson: JSON.stringify({ score: 35, reason: 'Low HR overlap.', matched: [], missing: ['payroll', 'hr'], components: [] }),
+      parseStatus: 'ready', aiStatus: 'idle',
+    });
+  }
+  if (csJob) {
+    await application(companyId, csJob.id, {
+      name: 'Megha Rao', email: 'megha.cs@example.com', phone: '+91 98100 77773', source: 'website',
+      status: 'new', jobTitle: csJob.title, jobCode: csJob.code, city: 'Pune',
+      resumeText: 'Customer success specialist with CRM tools, onboarding calls, and clear spoken English. One year in SaaS support.',
+      skillsJson: JSON.stringify(['crm', 'onboarding', 'english']), matchScore: 71,
+      matchJson: JSON.stringify({ score: 71, reason: 'Good CS fit.', matched: ['crm', 'english'], missing: [], components: [] }),
+      parseStatus: 'ready', aiStatus: 'idle',
+    });
+    await application(companyId, csJob.id, {
+      name: 'Link Resume', email: 'link.resume@example.com', phone: '+91 98100 77774', source: 'website',
+      status: 'new', jobTitle: csJob.title, jobCode: csJob.code, city: 'Nagpur',
+      resumeUrl: 'https://example.com/resumes/link-resume.pdf',
+      resumeText: '', skillsJson: '[]', matchScore: null, matchJson: '{}', parseStatus: 'empty', aiStatus: 'idle',
+    });
+  }
 
   const form = await prisma.jobForm.findFirst({ where: { companyId, slug: 'careers' } });
   if (form) {
-    await application(companyId, null, { formId: form.id, name: 'Tara Iyer', email: 'info@altamidsolutions.com', phone: '+91 97736 45783', source: 'form', status: 'new', city: 'Chennai', jobTitle: '', jobCode: '' });
+    await application(companyId, null, {
+      formId: form.id, name: 'Tara Iyer', email: 'info@altamidsolutions.com', phone: '+91 97736 45783',
+      source: 'form', status: 'new', city: 'Chennai', jobTitle: '', jobCode: '',
+      resumeText: 'General applicant from the careers form. Interested in People or Operations.',
+      skillsJson: JSON.stringify(['administration']), matchScore: null, matchJson: '{}', parseStatus: 'ready', aiStatus: 'idle',
+    });
   }
-  const draft = await prisma.jobForm.findFirst({ where: { slug: 'campus-drive' } });
+  const draft = await prisma.jobForm.findFirst({ where: { companyId, slug: 'campus-drive' } });
   if (!draft) {
     await prisma.jobForm.create({
       data: {
@@ -478,6 +633,40 @@ async function main() {
           { key: 'name', label: 'Full name', type: 'text', required: true, locked: true, options: [] },
           { key: 'email', label: 'Email', type: 'email', required: true, locked: true, options: [] },
         ]),
+      },
+    });
+  }
+  let publishedForm = await prisma.jobForm.findFirst({ where: { companyId, slug: 'open-roles' } });
+  if (!publishedForm) {
+    publishedForm = await prisma.jobForm.create({
+      data: {
+        companyId, name: 'Open roles', slug: 'open-roles', title: 'Apply to Meridian', status: 'published',
+        intro: 'Send your resume for open roles at Meridian People Solutions.',
+        fieldsJson: JSON.stringify([
+          { key: 'name', label: 'Full name', type: 'text', required: true, locked: true, map: 'name', options: [] },
+          { key: 'email', label: 'Email', type: 'email', required: true, locked: true, map: 'email', options: [] },
+          { key: 'phone', label: 'Mobile', type: 'tel', required: true, map: 'phone', options: [] },
+          { key: 'city', label: 'City', type: 'text', required: false, map: 'city', options: [] },
+          { key: 'resume', label: 'Resume', type: 'file', required: true, map: 'resume', accept: ['pdf', 'doc'], options: [] },
+          { key: 'note', label: 'Cover note', type: 'textarea', required: false, map: 'note', options: [] },
+        ]),
+      },
+    });
+  }
+  await application(companyId, job.id, {
+    formId: publishedForm.id, name: 'Form Upload', email: 'form.upload@example.com', phone: '+91 98100 88881',
+    source: 'form', status: 'new', city: 'Bengaluru', jobTitle: job.title, jobCode: job.code,
+    resumeText: fairResume, skillsJson: JSON.stringify(['javascript', 'react']), matchScore: 55,
+    matchJson: JSON.stringify({ score: 55, reason: 'Fair match from form upload.', matched: ['react'], missing: ['graphql'], components: [] }),
+    parseStatus: 'ready', aiStatus: 'idle',
+  });
+
+  const agency = await prisma.vendor.findFirst({ where: { companyId, name: 'Horizon Talent' } });
+  if (!agency) {
+    await prisma.vendor.create({
+      data: {
+        companyId, name: 'Horizon Talent', contactName: 'Ritu Shah', email: 'ritu@horizontalent.example',
+        phone: '+91 98100 90001', city: 'Mumbai', note: 'Demo recruiting agency.', hireThrough: true,
       },
     });
   }
@@ -512,6 +701,105 @@ async function main() {
     monthBasic: 25000, monthHra: 10000, monthSpecial: 5000, pf: 3000, tax: 200,
     draft: false,
   });
+  await samplePay(companyId, ids['cs.one@meridianpeople.in'], {
+    basic: 288000, hra: 115200, special: 57600, employerPf: 34560,
+    monthBasic: 24000, monthHra: 9600, monthSpecial: 4800, pf: 2880, tax: 200,
+    draft: false,
+  });
+  await samplePay(companyId, ids['it.desk@meridianpeople.in'], {
+    basic: 360000, hra: 144000, special: 72000, employerPf: 43200,
+    monthBasic: 30000, monthHra: 12000, monthSpecial: 6000, pf: 3600, tax: 200,
+    draft: true,
+  });
+
+  // Extra leave / attendance for new role accounts
+  for (const [email, code, startsOn, endsOn, days, portion, status, reason] of [
+    ['teamlead.cs@meridianpeople.in', 'CL', '2026-12-18', '2026-12-18', 1, 'full', 'pending', 'Personal work.'],
+    ['it.desk@meridianpeople.in', 'SL', '2026-11-28', '2026-11-28', 1, 'full', 'approved', 'Fever.'],
+    ['cs.one@meridianpeople.in', 'CL', '2026-12-05', '2026-12-05', 1, 'half', 'pending', 'Bank work.'],
+    ['ops.manager@meridianpeople.in', 'EL', '2026-12-22', '2026-12-24', 3, 'full', 'pending', 'Year-end travel.'],
+    ['recruiter@meridianpeople.in', 'CL', '2026-11-14', '2026-11-14', 1, 'full', 'approved', 'Campus drive travel.'],
+  ]) {
+    if (!ids[email] || !types[code]) continue;
+    const found = await prisma.leaveRequest.findFirst({ where: { employeeId: ids[email], leaveTypeId: types[code], startsOn } });
+    const data = {
+      endsOn, days, portion, reason, status, reviewNote: '',
+      reviewerId: status === 'pending' ? '' : owner.id,
+      decidedAt: status === 'pending' ? null : at('2026-11-20', '10:00'),
+    };
+    if (found) await prisma.leaveRequest.update({ where: { id: found.id }, data });
+    else await prisma.leaveRequest.create({ data: { companyId, employeeId: ids[email], leaveTypeId: types[code], startsOn, ...data } });
+  }
+  for (const email of ['teamlead.cs@meridianpeople.in', 'it.desk@meridianpeople.in', 'cs.one@meridianpeople.in', 'ops.manager@meridianpeople.in', 'eng.four@meridianpeople.in']) {
+    if (!ids[email]) continue;
+    await pair(companyId, ids[email], '2026-12-10', 'web', '');
+    await pair(companyId, ids[email], '2026-12-11', 'web', '');
+    await onePunch(companyId, ids[email], '2026-12-12', 'in', 'web', '');
+  }
+
+  // Assets: stock, issued, returned
+  await asset(companyId, {
+    tag: 'LAP-1001', name: 'MacBook Air M2', kind: 'laptop', status: 'issued', condition: 'good',
+    employeeId: ids['khanaftab499@gmail.com'], issuedOn: '2025-02-01', brand: 'Apple', model: 'Air M2',
+    serialNo: 'DEMO-MBA-1001', purchasedOn: '2025-01-20', costPaise: 9500000, vendor: 'Apple reseller',
+  });
+  await asset(companyId, {
+    tag: 'LAP-1002', name: 'ThinkPad E14', kind: 'laptop', status: 'stock', condition: 'good',
+    brand: 'Lenovo', model: 'E14', serialNo: 'DEMO-TP-1002', purchasedOn: '2026-08-01', costPaise: 6200000, vendor: 'IT Depot',
+  });
+  await asset(companyId, {
+    tag: 'PHN-2001', name: 'Work phone', kind: 'phone', status: 'issued', condition: 'fair',
+    employeeId: ids['fitnessplusbody@gmail.com'], issuedOn: '2026-03-01', brand: 'Samsung', model: 'A35',
+    serialNo: 'DEMO-PH-2001', purchasedOn: '2026-02-20', costPaise: 1800000, vendor: 'Mobile Hub',
+  });
+  await asset(companyId, {
+    tag: 'ID-3001', name: 'Access card', kind: 'id-card', status: 'returned', condition: 'good',
+    employeeId: ids['aftabalamkhanofficial@gmail.com'], issuedOn: '2022-03-01', returnedOn: '2026-08-31',
+    note: 'Returned on exit.',
+  });
+
+  // Exit desk samples
+  if (ids['exited.ops@meridianpeople.in']) {
+    const exitDone = await prisma.exitRequest.findFirst({ where: { companyId, employeeId: ids['exited.ops@meridianpeople.in'] } });
+    if (!exitDone) {
+      await prisma.exitRequest.create({
+        data: {
+          companyId, employeeId: ids['exited.ops@meridianpeople.in'], lastDay: '2026-09-30',
+          reason: 'Relocation', status: 'closed', note: 'Demo completed exit.', initiatedBy: 'hr',
+          originalLastDay: '2026-09-30', decidedBy: owner.id, closedAt: at('2026-09-30', '17:00'),
+          checklistJson: JSON.stringify([{ key: 'assets', label: 'Assets returned', done: true }, { key: 'access', label: 'Access revoked', done: true }]),
+        },
+      });
+    }
+  }
+  if (ids['rehanmalik4511+kabir@gmail.com']) {
+    const exitPending = await prisma.exitRequest.findFirst({ where: { companyId, employeeId: ids['rehanmalik4511+kabir@gmail.com'] } });
+    if (!exitPending) {
+      await prisma.exitRequest.create({
+        data: {
+          companyId, employeeId: ids['rehanmalik4511+kabir@gmail.com'], lastDay: '2027-01-31',
+          reason: 'Personal', status: 'pending', note: 'Demo resignation waiting on manager.', initiatedBy: 'self',
+          originalLastDay: '2027-01-31',
+        },
+      });
+    }
+  }
+
+  // Engagement survey
+  let survey = await prisma.survey.findFirst({ where: { companyId, title: 'Pulse — December' } });
+  if (!survey) {
+    survey = await prisma.survey.create({
+      data: {
+        companyId, title: 'Pulse — December', intro: 'A short anonymous pulse for the demo.',
+        anonymous: true, status: 'open', closesOn: '2026-12-31', createdBy: owner.id,
+        questionsJson: JSON.stringify([
+          { key: 'q1', label: 'How clear is your work this week?', type: 'scale', min: 1, max: 5 },
+          { key: 'q2', label: 'One thing we should improve', type: 'text' },
+        ]),
+        audienceJson: JSON.stringify({ all: true }),
+      },
+    });
+  }
 
   const counts = {
     people: await prisma.employee.count({ where: { companyId } }),
@@ -521,13 +809,39 @@ async function main() {
     holidays: await prisma.holiday.count({ where: { companyId } }),
     jobs: await prisma.opening.count({ where: { companyId } }),
     applications: await prisma.jobApplication.count({ where: { companyId } }),
+    assets: await prisma.asset.count({ where: { companyId } }),
+    exits: await prisma.exitRequest.count({ where: { companyId } }),
+    surveys: await prisma.survey.count({ where: { companyId } }),
   };
   console.log(JSON.stringify(counts));
   console.log('');
   console.log('Meridian demo seed complete.');
   console.log(`Company: ${COMPANY_NAME}`);
-  console.log(`Sign in: ${OWNER_EMAIL}`);
-  console.log(`Password: ${PASSWORD}`);
+  console.log(`Sign in (owner): ${OWNER_EMAIL}`);
+  console.log(`Password (all demo users): ${PASSWORD}`);
+  console.log('Also try: founder@ / vp.eng@ / director.ops@ / teamlead.cs@ / it.desk@ / admin.office@ / facilities@ / payroll.two@ / accounts.two@ meridianpeople.in');
+}
+
+async function asset(companyId, input) {
+  const found = await prisma.asset.findFirst({ where: { companyId, tag: input.tag } });
+  const data = {
+    name: input.name,
+    kind: input.kind || 'laptop',
+    status: input.status || 'stock',
+    condition: input.condition || 'good',
+    employeeId: input.employeeId || null,
+    issuedOn: input.issuedOn || '',
+    returnedOn: input.returnedOn || '',
+    note: input.note || '',
+    brand: input.brand || '',
+    model: input.model || '',
+    serialNo: input.serialNo || '',
+    purchasedOn: input.purchasedOn || '',
+    costPaise: input.costPaise || 0,
+    vendor: input.vendor || '',
+  };
+  if (found) await prisma.asset.update({ where: { id: found.id }, data });
+  else await prisma.asset.create({ data: { companyId, tag: input.tag, ...data } });
 }
 
 async function named(model, companyId, rows) {
@@ -566,7 +880,27 @@ async function application(companyId, openingId, input) {
       ? { companyId, source: input.source, jobCode: input.jobCode || '', referrerId: input.referrerId }
       : { companyId, source: input.source, jobCode: input.jobCode || '', name: input.name },
   });
-  const data = { openingId, phone: '+91 96640 45004', resumeUrl: '', referrerId: '', note: '', answersJson: '{}', ...input };
+  const data = {
+    openingId,
+    phone: '+91 96640 45004',
+    resumeUrl: '',
+    referrerId: '',
+    note: '',
+    answersJson: '{}',
+    filesJson: '[]',
+    trackingJson: '{}',
+    resumeText: '',
+    skillsJson: '[]',
+    matchScore: null,
+    matchJson: '{}',
+    parseStatus: 'empty',
+    parseError: '',
+    aiAnalysisJson: '{}',
+    aiStatus: 'idle',
+    coolingUntil: '',
+    coolingNote: '',
+    ...input,
+  };
   if (found) await prisma.jobApplication.update({ where: { id: found.id }, data });
   else await prisma.jobApplication.create({ data: { companyId, ...data } });
 }
