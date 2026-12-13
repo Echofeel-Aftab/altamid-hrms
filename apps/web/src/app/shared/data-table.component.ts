@@ -1,7 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, ContentChild, Directive, HostListener, Input, OnInit, TemplateRef } from '@angular/core';
+import { Component, ContentChild, Directive, HostListener, Input, OnInit, TemplateRef, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { I18n } from '../core/i18n';
 import { PhotoComponent } from './photo.component';
 
 export interface DataColumn<T> {
@@ -30,20 +31,20 @@ export class RowActionsDirective<T> {
     <section class="card dt-wrap">
       @if (title || hint) {
         <div class="dt-title">
-          @if (title) { <h2>{{ title }}</h2> }
-          @if (hint) { <p class="muted">{{ hint }}</p> }
+          @if (title) { <h2>{{ i18n.t(title) }}</h2> }
+          @if (hint) { <p class="muted">{{ i18n.t(hint) }}</p> }
         </div>
       }
       <div class="dt-toolbar">
         <div class="dt-toolbar-left">
           <label class="dt-length">
-            Show
-            <select [(ngModel)]="perPage" (ngModelChange)="rememberPageSize()" aria-label="Entries per page">
+            {{ i18n.t('Show') }}
+            <select [(ngModel)]="perPage" (ngModelChange)="rememberPageSize()" [attr.aria-label]="i18n.t('Entries per page')">
               @for (size of pageSizes; track size) {
                 <option [ngValue]="size">{{ size }}</option>
               }
             </select>
-            <span class="dt-length-word">entries</span>
+            <span class="dt-length-word">{{ i18n.t('entries') }}</span>
           </label>
           <ng-content select="[tableFilter]" />
         </div>
@@ -51,20 +52,20 @@ export class RowActionsDirective<T> {
           @if (hideable.length) {
             <div class="listing-cols">
               <button type="button" class="btn btn-ghost btn-sm" (click)="$event.stopPropagation(); columnsOpen = !columnsOpen">
-                <i class="bi bi-layout-three-columns"></i> Columns
+                <i class="bi bi-layout-three-columns"></i> {{ i18n.t('Columns') }}
               </button>
               @if (columnsOpen) {
                 <div class="listing-cols-menu" (click)="$event.stopPropagation()">
-                  <div class="listing-cols-title">Show columns</div>
-                  <p class="listing-cols-hint">Turn a column on to show it. Extra details stay off until you choose them. Drag a header to reorder.</p>
+                  <div class="listing-cols-title">{{ i18n.t('Show columns') }}</div>
+                  <p class="listing-cols-hint">{{ i18n.t('Turn a column on to show it. Extra details stay off until you choose them. Drag a header to reorder.') }}</p>
                   @for (column of ordered; track column.key) {
                     <label class="listing-cols-item">
                       <input class="switch" type="checkbox" [checked]="isVisible(column.key)" [disabled]="column.key === columns[0].key" (change)="toggleColumn(column.key)">
-                      <span>{{ column.label }}</span>
+                      <span>{{ i18n.t(column.label) }}</span>
                     </label>
                   }
                   @if (order.length || hidden.size) {
-                    <button type="button" class="btn btn-ghost btn-sm listing-cols-reset" (click)="resetColumns()">Reset columns</button>
+                    <button type="button" class="btn btn-ghost btn-sm listing-cols-reset" (click)="resetColumns()">{{ i18n.t('Reset columns') }}</button>
                   }
                 </div>
               }
@@ -72,10 +73,10 @@ export class RowActionsDirective<T> {
           }
           <label class="dt-search">
             <i class="bi bi-search"></i>
-            <input type="search" [value]="query" (input)="setQuery($any($event.target).value)" placeholder="Search this table" aria-label="Search this table">
+            <input type="search" [value]="query" (input)="setQuery($any($event.target).value)" [placeholder]="i18n.t('Search this table')" [attr.aria-label]="i18n.t('Search this table')">
           </label>
           @if (query || sortKey) {
-            <button type="button" class="btn btn-ghost btn-sm" (click)="reset()">Reset</button>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="reset()">{{ i18n.t('Reset') }}</button>
           }
         </div>
       </div>
@@ -92,12 +93,12 @@ export class RowActionsDirective<T> {
               </div>
             }
           </div>
-          <p class="sr">Loading table…</p>
+          <p class="sr">{{ i18n.t('Loading table…') }}</p>
         } @else if (!filtered.length) {
           <div class="empty-state">
             <i class="bi bi-inbox"></i>
-            <strong>{{ query ? 'Nothing matches' : 'Nothing here yet' }}</strong>
-            <p>{{ query ? 'Try another search or reset the table.' : empty }}</p>
+            <strong>{{ query ? i18n.t('Nothing matches') : i18n.t('Nothing here yet') }}</strong>
+            <p>{{ query ? i18n.t('Try another search or reset the table.') : i18n.t(empty) }}</p>
           </div>
         } @else {
           <table class="table">
@@ -113,14 +114,14 @@ export class RowActionsDirective<T> {
                     (dragend)="clearDrag()"
                     (dragover)="overDrag($event, column.key)"
                     (drop)="dropDrag($event, column.key)">
-                    <span class="listing-col-grip" title="Drag to reorder"><i class="bi bi-grip-vertical"></i></span>
+                    <span class="listing-col-grip" [attr.title]="i18n.t('Drag to reorder')"><i class="bi bi-grip-vertical"></i></span>
                     <button type="button" class="sort-link" [class.is-active]="sortKey === column.key" (click)="sort(column.key)">
-                      {{ column.label }}
+                      {{ i18n.t(column.label) }}
                       <i class="bi" [class.bi-arrow-down-up]="sortKey !== column.key" [class.bi-sort-up]="sortKey === column.key && sortDir === 'asc'" [class.bi-sort-down]="sortKey === column.key && sortDir === 'desc'"></i>
                     </button>
                   </th>
                 }
-                @if (actions) { <th class="dt-actions">Actions</th> }
+                @if (actions) { <th class="dt-actions">{{ i18n.t('Actions') }}</th> }
               </tr>
             </thead>
             <tbody>
@@ -157,11 +158,11 @@ export class RowActionsDirective<T> {
       </div>
       @if (!loading && filtered.length) {
         <div class="dt-footer">
-          <div class="listing-pager-meta">Showing {{ from }} to {{ to }} of {{ filtered.length }} entries</div>
+          <div class="listing-pager-meta">{{ i18n.t('Showing') }} {{ from }} {{ i18n.t('to') }} {{ to }} {{ i18n.t('of') }} {{ filtered.length }} {{ i18n.t('entries') }}</div>
           <nav>
             <ul class="pagination">
               <li class="page-item" [class.disabled]="page <= 1">
-                <button type="button" class="page-link" (click)="go(page - 1)" [disabled]="page <= 1">Previous</button>
+                <button type="button" class="page-link" (click)="go(page - 1)" [disabled]="page <= 1">{{ i18n.t('Previous') }}</button>
               </li>
               @for (n of pages; track n) {
                 <li class="page-item" [class.active]="n === page">
@@ -169,7 +170,7 @@ export class RowActionsDirective<T> {
                 </li>
               }
               <li class="page-item" [class.disabled]="page >= lastPage">
-                <button type="button" class="page-link" (click)="go(page + 1)" [disabled]="page >= lastPage">Next</button>
+                <button type="button" class="page-link" (click)="go(page + 1)" [disabled]="page >= lastPage">{{ i18n.t('Next') }}</button>
               </li>
             </ul>
           </nav>
@@ -179,6 +180,7 @@ export class RowActionsDirective<T> {
   `,
 })
 export class DataTableComponent<T> implements OnInit {
+  readonly i18n = inject(I18n);
   @HostListener('document:click')
   closeColumns(): void {
     this.columnsOpen = false;

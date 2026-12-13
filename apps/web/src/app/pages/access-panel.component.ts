@@ -1,6 +1,7 @@
 import { Component, Input, OnInit, inject } from '@angular/core';
 import { ApiService } from '../core/api.service';
 
+import { I18n } from '../core/i18n';
 interface AccessItem {
   group: string;
   key: string;
@@ -26,48 +27,48 @@ interface AccessPanel {
 @Component({
   selector: 'app-access-panel',
   template: `
-    @if (error) { <p class="form-error">{{ error }}</p> }
+    @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
     @if (panel) {
       <section class="card access-board">
-        <h2><i class="bi bi-shield-lock"></i> Access</h2>
-        <p class="muted">{{ panel.name }} is {{ panel.role.label }}@if (panel.role.scope === 'team') {, own team only }. A permission is on when the role, {{ panel.department?.name || 'the department' }}@if (panel.level) {, the {{ panel.level.name }} grade }, or this person has it. The role column is changed for the whole rung in Settings → Access.</p>
-        @if (ok) { <p class="form-ok">{{ ok }}</p> }
+        <h2><i class="bi bi-shield-lock"></i> {{ i18n.t('Access') }}</h2>
+        <p class="muted">{{ panel.name }} is {{ i18n.t(panel.role.label) }}@if (panel.role.scope === 'team') {, own team only }. A permission is on when the role, {{ panel.department?.name || 'the department' }}@if (panel.level) {, the {{ panel.level.name }} grade }, or this person has it. The role column is changed for the whole rung in Settings → Access.</p>
+        @if (ok) { <p class="form-ok">{{ i18n.t(ok) }}</p> }
         <div class="access-head">
           <span></span>
-          <span>Role</span>
-          <span>Department</span>
-          <span>Grade</span>
-          <span>This person</span>
+          <span>{{ i18n.t('Role') }}</span>
+          <span>{{ i18n.t('Department') }}</span>
+          <span>{{ i18n.t('Grade') }}</span>
+          <span>{{ i18n.t('This person') }}</span>
         </div>
         @for (item of panel.items; track item.key; let index = $index) {
           @if (index === 0 || panel.items[index - 1].group !== item.group) { <h3>{{ item.group }}</h3> }
           <div class="access-row">
             <div>
-              <strong>{{ item.label }}</strong>
-              <small>{{ item.hint }}</small>
-              @if (item.held) { <em>Has this</em> }
+              <strong>{{ i18n.t(item.label) }}</strong>
+              <small>{{ i18n.t(item.hint) }}</small>
+              @if (item.held) { <em>{{ i18n.t('Has this') }}</em> }
             </div>
-            <span class="access-mark" [class.is-on]="item.fromRole">{{ item.fromRole ? 'On' : 'Off' }}</span>
+            <span class="access-mark" [class.is-on]="item.fromRole">{{ item.fromRole ? 'On' : i18n.t('Off') }}</span>
             @if (panel.canEdit && panel.department) {
-              <button type="button" [class.is-on]="item.fromDepartment" (click)="item.fromDepartment = !item.fromDepartment">{{ item.fromDepartment ? 'On' : 'Off' }}</button>
+              <button type="button" [class.is-on]="item.fromDepartment" (click)="item.fromDepartment = !item.fromDepartment">{{ item.fromDepartment ? 'On' : i18n.t('Off') }}</button>
             } @else {
-              <span class="access-mark" [class.is-on]="item.fromDepartment">{{ panel.department ? (item.fromDepartment ? 'On' : 'Off') : '—' }}</span>
+              <span class="access-mark" [class.is-on]="item.fromDepartment">{{ panel.department ? (item.fromDepartment ? 'On' : i18n.t('Off')) : '—' }}</span>
             }
             @if (panel.canEdit && panel.level) {
-              <button type="button" [class.is-on]="item.fromLevel" (click)="item.fromLevel = !item.fromLevel">{{ item.fromLevel ? 'On' : 'Off' }}</button>
+              <button type="button" [class.is-on]="item.fromLevel" (click)="item.fromLevel = !item.fromLevel">{{ item.fromLevel ? 'On' : i18n.t('Off') }}</button>
             } @else {
-              <span class="access-mark" [class.is-on]="item.fromLevel">{{ panel.level ? (item.fromLevel ? 'On' : 'Off') : '—' }}</span>
+              <span class="access-mark" [class.is-on]="item.fromLevel">{{ panel.level ? (item.fromLevel ? 'On' : i18n.t('Off')) : '—' }}</span>
             }
             @if (panel.canEdit) {
-              <button type="button" [class.is-on]="item.personal" (click)="item.personal = !item.personal">{{ item.personal ? 'On' : 'Off' }}</button>
+              <button type="button" [class.is-on]="item.personal" (click)="item.personal = !item.personal">{{ item.personal ? 'On' : i18n.t('Off') }}</button>
             } @else {
-              <span class="access-mark" [class.is-on]="item.personal">{{ item.personal ? 'On' : 'Off' }}</span>
+              <span class="access-mark" [class.is-on]="item.personal">{{ item.personal ? 'On' : i18n.t('Off') }}</span>
             }
           </div>
         }
         @if (panel.canEdit) {
           <div class="actions">
-            <button type="button" class="btn btn-gold" (click)="save()" [disabled]="busy">{{ busy ? 'Saving…' : 'Save this person’s access' }}</button>
+            <button type="button" class="btn btn-gold" (click)="save()" [disabled]="busy">{{ busy ? i18n.t('Saving…') : i18n.t('Save this person’s access') }}</button>
           </div>
         }
       </section>
@@ -75,6 +76,7 @@ interface AccessPanel {
   `,
 })
 export class AccessPanelComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   @Input() employeeId = '';
   panel: AccessPanel | null = null;

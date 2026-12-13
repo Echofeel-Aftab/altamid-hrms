@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
 import { DataColumn, DataTableComponent } from '../shared/data-table.component';
 import { Sweet } from '../shared/sweet';
+import { I18n } from '../core/i18n';
 
 interface JobRow {
   id: string;
@@ -41,25 +42,25 @@ type HiringTab = 'jobs' | 'portals';
     <div class="page-head">
       <div>
         <span class="page-mark" aria-hidden="true"><i class="bi bi-briefcase"></i></span>
-        <p class="eyebrow">HR</p>
-        <h1>Hiring</h1>
+        <p class="eyebrow">{{ i18n.t('HR') }}</p>
+        <h1>{{ i18n.t('Hiring') }}</h1>
       </div>
       <div class="actions">
-        <a class="btn btn-ghost" routerLink="/vendors"><i class="bi bi-building"></i> Vendors</a>
-        <a class="btn btn-ghost" routerLink="/hiring/applications"><i class="bi bi-inboxes"></i> Applications</a>
-        <a class="btn btn-primary" routerLink="/hiring/new"><i class="bi bi-plus-lg"></i> New job</a>
+        <a class="btn btn-ghost" routerLink="/vendors"><i class="bi bi-building"></i> {{ i18n.t('Vendors') }}</a>
+        <a class="btn btn-ghost" routerLink="/hiring/applications"><i class="bi bi-inboxes"></i> {{ i18n.t('Applications') }}</a>
+        <a class="btn btn-primary" routerLink="/hiring/new"><i class="bi bi-plus-lg"></i> {{ i18n.t('New job') }}</a>
       </div>
     </div>
     @if (error) { <p class="form-error">{{ error }}</p> }
     @if (ok) { <p class="form-ok">{{ ok }}</p> }
 
-    <div class="seg-tabs page-tabs" role="tablist" aria-label="Hiring sections">
+    <div class="seg-tabs page-tabs" role="tablist" [attr.aria-label]="i18n.t('Hiring sections')">
       <button type="button" role="tab" [attr.aria-selected]="tab === 'jobs'" [class.is-on]="tab === 'jobs'" (click)="setTab('jobs')">
-        <i class="bi bi-briefcase"></i> Jobs
+        <i class="bi bi-briefcase"></i> {{ i18n.t('Jobs') }}
         @if (jobs.length) { <span class="chip">{{ jobs.length }}</span> }
       </button>
       <button type="button" role="tab" [attr.aria-selected]="tab === 'portals'" [class.is-on]="tab === 'portals'" (click)="setTab('portals')">
-        <i class="bi bi-globe2"></i> Portals
+        <i class="bi bi-globe2"></i> {{ i18n.t('Portals') }}
         @if (desk) { <span class="chip">{{ desk.portals.length }}</span> }
       </button>
     </div>
@@ -70,19 +71,19 @@ type HiringTab = 'jobs' | 'portals';
 
     @if (tab === 'portals' && desk) {
       <section class="card portal-board">
-        <h2><i class="bi bi-globe2"></i> Job portals</h2>
-        <p class="muted">Altamid gives each open job an apply address and puts ticked jobs on a feed the portal can read. Paste the address into Naukri, LinkedIn, Indeed, and the others. When a candidate applies, or the portal calls the webhook, the application arrives in Hiring.</p>
-        <label for="feed-url">Job feed</label>
+        <h2><i class="bi bi-globe2"></i> {{ i18n.t('Job portals') }}</h2>
+        <p class="muted">{{ i18n.t('Altamid gives each open job an apply address and puts ticked jobs on a feed the portal can read. Paste the address into Naukri, LinkedIn, Indeed, and the others. When a candidate applies, or the portal calls the webhook, the application arrives in Hiring.') }}</p>
+        <label for="feed-url">{{ i18n.t('Job feed') }}</label>
         <div class="copy-row">
           <input id="feed-url" [value]="absolute(desk.feedPath)" readonly>
-          <button type="button" class="btn btn-ghost" (click)="copy(absolute(desk.feedPath))">Copy</button>
+          <button type="button" class="btn btn-ghost" (click)="copy(absolute(desk.feedPath))">{{ i18n.t('Copy') }}</button>
         </div>
-        <label for="xml-url">XML feed</label>
+        <label for="xml-url">{{ i18n.t('XML feed') }}</label>
         <div class="copy-row">
           <input id="xml-url" [value]="absolute(desk.xmlPath)" readonly>
-          <button type="button" class="btn btn-ghost" (click)="copy(absolute(desk.xmlPath))">Copy</button>
+          <button type="button" class="btn btn-ghost" (click)="copy(absolute(desk.xmlPath))">{{ i18n.t('Copy') }}</button>
         </div>
-        <p class="muted">Add <span class="mono">?portal=naukri</span> (or linkedin, indeed, shine, foundit, apna, internshala, hirist, cutshort) so the feed lists only jobs posted to that portal, and the apply address is tagged with it.</p>
+        <p class="muted">{{ i18n.t('Add') }} <span class="mono">?portal=naukri</span> {{ i18n.t('(or linkedin, indeed, shine, foundit, apna, internshala, hirist, cutshort) so the feed lists only jobs posted to that portal, and the apply address is tagged with it.') }}</p>
         <div class="portal-grid">
           @for (portal of desk.portals; track portal.id) {
             <article class="portal-card">
@@ -92,21 +93,22 @@ type HiringTab = 'jobs' | 'portals';
               </label>
               <p>{{ portal.blurb }}</p>
               <p class="mono">{{ absolute(desk.webhookPath + '/' + portal.id) }}</p>
-              <button type="button" class="btn btn-ghost btn-sm" (click)="check(portal)" [disabled]="busy || !portal.enabled">Send a check application</button>
+              <button type="button" class="btn btn-ghost btn-sm" (click)="check(portal)" [disabled]="busy || !portal.enabled">{{ i18n.t('Send a check application') }}</button>
             </article>
           }
         </div>
         <div class="actions portal-actions">
-          <button type="button" class="btn btn-primary" (click)="save()" [disabled]="busy">Save portals</button>
-          <button type="button" class="btn btn-ghost" (click)="rotate()" [disabled]="busy">Replace the feed address</button>
+          <button type="button" class="btn btn-primary" (click)="save()" [disabled]="busy">{{ i18n.t('Save portals') }}</button>
+          <button type="button" class="btn btn-ghost" (click)="rotate()" [disabled]="busy">{{ i18n.t('Replace the feed address') }}</button>
         </div>
       </section>
     } @else if (tab === 'portals') {
-      <section class="card"><p class="muted">Portal settings could not be loaded.</p></section>
+      <section class="card"><p class="muted">{{ i18n.t('Portal settings could not be loaded.') }}</p></section>
     }
   `,
 })
 export class HiringComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly sweet = inject(Sweet);
   private readonly tabKey = 'altamid.hiring.tab';
@@ -147,9 +149,9 @@ export class HiringComponent implements OnInit {
     this.error = '';
     try {
       await navigator.clipboard.writeText(value);
-      this.ok = 'Copied.';
+      this.ok = this.i18n.t('Copied.');
     } catch {
-      this.error = 'Could not copy that address.';
+      this.error = this.i18n.t('Could not copy that address.');
     }
   }
 
@@ -162,9 +164,9 @@ export class HiringComponent implements OnInit {
       const body: Record<string, boolean> = {};
       for (const portal of this.desk.portals) body[portal.id] = portal.enabled;
       this.desk = { ...this.desk, ...(await this.api.post<PortalDesk>('/v1/hiring/portals', body)) };
-      this.ok = 'Portal choices saved.';
+      this.ok = this.i18n.t('Portal choices saved.');
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not save the portals.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not save the portals.');
     } finally {
       this.busy = false;
     }
@@ -184,9 +186,9 @@ export class HiringComponent implements OnInit {
     this.ok = '';
     try {
       this.desk = { ...this.desk, ...(await this.api.post<PortalDesk>('/v1/hiring/portals/rotate', {})) };
-      this.ok = 'The feed address has been replaced. Paste the new one into each portal.';
+      this.ok = this.i18n.t('The feed address has been replaced. Paste the new one into each portal.');
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not replace the feed address.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not replace the feed address.');
     } finally {
       this.busy = false;
     }
@@ -198,10 +200,10 @@ export class HiringComponent implements OnInit {
     this.ok = '';
     try {
       await this.api.post('/v1/hiring/portals/' + portal.id + '/check', {});
-      this.ok = 'A check application from ' + portal.label + ' is in the applications list.';
+      this.ok = this.i18n.t('A check application from') + ' ' + portal.label + ' ' + this.i18n.t('is in the applications list.');
       await this.load();
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not send the check.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not send the check.');
     } finally {
       this.busy = false;
     }
@@ -215,7 +217,7 @@ export class HiringComponent implements OnInit {
       this.jobs = data.jobs;
       this.desk = data.portals;
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not load hiring.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not load hiring.');
     } finally {
       this.loading = false;
     }

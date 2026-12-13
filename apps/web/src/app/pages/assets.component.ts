@@ -7,6 +7,7 @@ import { PhotoComponent } from '../shared/photo.component';
 import { ModalComponent } from '../shared/modal.component';
 import { PasswordToggleDirective } from '../shared/password-toggle.directive';
 
+import { I18n } from '../core/i18n';
 interface AssetRow {
   id: string;
   name: string;
@@ -78,100 +79,100 @@ const EVENT_ICON: Record<string, string> = {
     <div class="page-head">
       <div>
         <span class="page-mark" aria-hidden="true"><i class="bi bi-laptop"></i></span>
-        <p class="eyebrow">Company</p>
-        <h1>Assets</h1>
-        <p class="lede">{{ manage ? 'Every laptop, phone, card, vehicle, and licence the company owns, who has it, and what it cost.' : 'What the company has issued to you. Look after it and return it when you leave.' }}</p>
+        <p class="eyebrow">{{ i18n.t('Company') }}</p>
+        <h1>{{ i18n.t('Assets') }}</h1>
+        <p class="lede">{{ manage ? i18n.t('Every laptop, phone, card, vehicle, and licence the company owns, who has it, and what it cost.') : i18n.t('What the company has issued to you. Look after it and return it when you leave.') }}</p>
       </div>
       @if (manage && !editing) {
-        <button type="button" class="btn btn-primary" (click)="startAdd()"><i class="bi bi-plus-lg"></i> Add an asset</button>
+        <button type="button" class="btn btn-primary" (click)="startAdd()"><i class="bi bi-plus-lg"></i> {{ i18n.t('Add an asset') }}</button>
       }
     </div>
-    @if (error) { <p class="form-error"><i class="bi bi-exclamation-octagon"></i> {{ error }}</p> }
-    @if (ok) { <p class="form-ok"><i class="bi bi-check-circle"></i> {{ ok }}</p> }
+    @if (error) { <p class="form-error"><i class="bi bi-exclamation-octagon"></i> {{ i18n.t(error) }}</p> }
+    @if (ok) { <p class="form-ok"><i class="bi bi-check-circle"></i> {{ i18n.t(ok) }}</p> }
 
     @if (manage && stats && !editing) {
       <div class="asset-stats">
-        <article class="bento-stat"><span class="bento-ico"><i class="bi bi-boxes"></i></span><small>Total assets</small><strong>{{ stats.total }}</strong></article>
-        <article class="bento-stat"><span class="bento-ico is-ok"><i class="bi bi-person-check"></i></span><small>Issued</small><strong>{{ stats.issued }}</strong></article>
-        <article class="bento-stat"><span class="bento-ico"><i class="bi bi-box-seam"></i></span><small>In stock</small><strong>{{ stats.stock }}</strong></article>
-        <article class="bento-stat"><span class="bento-ico is-gold"><i class="bi bi-wrench-adjustable"></i></span><small>In repair</small><strong>{{ stats.repair }}</strong></article>
-        <article class="bento-stat"><span class="bento-ico is-gold"><i class="bi bi-currency-rupee"></i></span><small>Value in use</small><strong>{{ stats.value }}</strong></article>
-        <article class="bento-stat"><span class="bento-ico"><i class="bi bi-shield-exclamation"></i></span><small>Warranty ends in 30 days</small><strong>{{ stats.warranty }}</strong></article>
+        <article class="bento-stat"><span class="bento-ico"><i class="bi bi-boxes"></i></span><small>{{ i18n.t('Total assets') }}</small><strong>{{ stats.total }}</strong></article>
+        <article class="bento-stat"><span class="bento-ico is-ok"><i class="bi bi-person-check"></i></span><small>{{ i18n.t('Issued') }}</small><strong>{{ stats.issued }}</strong></article>
+        <article class="bento-stat"><span class="bento-ico"><i class="bi bi-box-seam"></i></span><small>{{ i18n.t('In stock') }}</small><strong>{{ stats.stock }}</strong></article>
+        <article class="bento-stat"><span class="bento-ico is-gold"><i class="bi bi-wrench-adjustable"></i></span><small>{{ i18n.t('In repair') }}</small><strong>{{ stats.repair }}</strong></article>
+        <article class="bento-stat"><span class="bento-ico is-gold"><i class="bi bi-currency-rupee"></i></span><small>{{ i18n.t('Value in use') }}</small><strong>{{ stats.value }}</strong></article>
+        <article class="bento-stat"><span class="bento-ico"><i class="bi bi-shield-exclamation"></i></span><small>{{ i18n.t('Warranty ends in 30 days') }}</small><strong>{{ stats.warranty }}</strong></article>
       </div>
     }
 
     @if (editing) {
       <form class="form-stack" (ngSubmit)="save()">
-        <div class="seg-tabs page-tabs" role="tablist" aria-label="Asset sections">
+        <div class="seg-tabs page-tabs" role="tablist" [attr.aria-label]="i18n.t('Asset sections')">
           <button type="button" role="tab" [attr.aria-selected]="editTab === 'identity'" [class.is-on]="editTab === 'identity'" (click)="setEditTab('identity')">
-            <i class="bi bi-tag"></i> Identity
+            <i class="bi bi-tag"></i> {{ i18n.t('Identity') }}
           </button>
           @if (kindDetails.fields.length) {
             <button type="button" role="tab" [attr.aria-selected]="editTab === 'details'" [class.is-on]="editTab === 'details'" (click)="setEditTab('details')">
-              <i class="bi bi-card-list"></i> Details
+              <i class="bi bi-card-list"></i> {{ i18n.t('Details') }}
             </button>
           }
           <button type="button" role="tab" [attr.aria-selected]="editTab === 'purchase'" [class.is-on]="editTab === 'purchase'" (click)="setEditTab('purchase')">
-            <i class="bi bi-receipt"></i> Purchase
+            <i class="bi bi-receipt"></i> {{ i18n.t('Purchase') }}
           </button>
           <button type="button" role="tab" [attr.aria-selected]="editTab === 'place'" [class.is-on]="editTab === 'place'" (click)="setEditTab('place')">
-            <i class="bi bi-geo-alt"></i> Place
+            <i class="bi bi-geo-alt"></i> {{ i18n.t('Place') }}
           </button>
         </div>
         @if (editTab === 'identity') {
         <section class="form-section">
-          <header><span class="bento-ico"><i class="bi" [class]="kindOf(draft['kind']).icon"></i></span><div><h2>{{ editing === 'new' ? 'Add an asset' : 'Edit ' + draft['tag'] }}</h2><p>What it is and how to recognise it.</p></div></header>
+          <header><span class="bento-ico"><i class="bi" [class]="kindOf(draft['kind']).icon"></i></span><div><h2>{{ editing === 'new' ? i18n.t('Add an asset') : i18n.t('Edit ') + draft['tag'] }}</h2><p>{{ i18n.t('What it is and how to recognise it.') }}</p></div></header>
           <div class="form-cols is-three">
             <div>
-              <label for="a-kind">Kind</label>
+              <label for="a-kind">{{ i18n.t('Kind') }}</label>
               <select id="a-kind" name="kind" [(ngModel)]="draft['kind']" (ngModelChange)="onKindChange()">
                 @for (group of groups; track group) {
                   <optgroup [label]="group">
-                    @for (item of kindsIn(group); track item.key) { <option [value]="item.key">{{ item.label }}</option> }
+                    @for (item of kindsIn(group); track item.key) { <option [value]="item.key">{{ i18n.t(item.label) }}</option> }
                   </optgroup>
                 }
               </select>
             </div>
-            <div><label for="a-name">Name</label><input id="a-name" name="name" [(ngModel)]="draft['name']" required [placeholder]="isLicence ? 'Microsoft 365 for sales team' : 'Dell Latitude for design team'"></div>
-            <div><label for="a-tag">Asset tag</label><input id="a-tag" name="tag" [(ngModel)]="draft['tag']" required [placeholder]="isLicence ? 'LIC-0012' : 'LAP-0042'"></div>
+            <div><label for="a-name">{{ i18n.t('Name') }}</label><input id="a-name" name="name" [(ngModel)]="draft['name']" required [placeholder]="isLicence ? i18n.t('Microsoft 365 for sales team') : i18n.t('Dell Latitude for design team')"></div>
+            <div><label for="a-tag">{{ i18n.t('Asset tag') }}</label><input id="a-tag" name="tag" [(ngModel)]="draft['tag']" required [placeholder]="isLicence ? i18n.t('LIC-0012') : i18n.t('LAP-0042')"></div>
             <div>
-              <label for="a-brand">{{ isLicence ? 'Publisher' : 'Brand' }}</label>
-              <input id="a-brand" name="brand" [(ngModel)]="draft['brand']" [attr.list]="brandList.length ? 'a-brands' : null" [placeholder]="brandList.length ? brandList.slice(0, 3).join(', ') : isLicence ? 'Filled from the software' : 'Brand or maker'">
+              <label for="a-brand">{{ isLicence ? i18n.t('Publisher') : i18n.t('Brand') }}</label>
+              <input id="a-brand" name="brand" [(ngModel)]="draft['brand']" [attr.list]="brandList.length ? 'a-brands' : null" [placeholder]="brandList.length ? brandList.slice(0, 3).join(', ') : isLicence ? i18n.t('Filled from the software') : i18n.t('Brand or maker')">
               @if (brandList.length) { <datalist id="a-brands">@for (brand of brandList; track brand) { <option [value]="brand"></option> }</datalist> }
             </div>
-            <div><label for="a-model">{{ isLicence ? 'Edition or plan' : 'Model number' }}</label><input id="a-model" name="model" [(ngModel)]="draft['model']" [placeholder]="isLicence ? 'Business Standard, annual' : 'Latitude 5440'"></div>
-            <div><label for="a-serial">{{ isLicence ? 'Order or licence id' : 'Serial number' }}</label><input id="a-serial" name="serialNo" [(ngModel)]="draft['serialNo']" autocomplete="off" [placeholder]="serialHint"></div>
-            <div class="span-3"><label for="a-specs">{{ isLicence ? 'Description' : 'Specs or description' }}</label><input id="a-specs" name="specs" [(ngModel)]="draft['specs']" [placeholder]="isLicence ? 'Who uses it and what for' : 'Anything not covered below'"></div>
+            <div><label for="a-model">{{ isLicence ? i18n.t('Edition or plan') : i18n.t('Model number') }}</label><input id="a-model" name="model" [(ngModel)]="draft['model']" [placeholder]="isLicence ? i18n.t('Business Standard, annual') : i18n.t('Latitude 5440')"></div>
+            <div><label for="a-serial">{{ isLicence ? i18n.t('Order or licence id') : i18n.t('Serial number') }}</label><input id="a-serial" name="serialNo" [(ngModel)]="draft['serialNo']" autocomplete="off" [placeholder]="serialHint"></div>
+            <div class="span-3"><label for="a-specs">{{ isLicence ? i18n.t('Description') : i18n.t('Specs or description') }}</label><input id="a-specs" name="specs" [(ngModel)]="draft['specs']" [placeholder]="isLicence ? i18n.t('Who uses it and what for') : i18n.t('Anything not covered below')"></div>
           </div>
         </section>
         }
         @if (editTab === 'details' && kindDetails.fields.length) {
           <section class="form-section">
-            <header><span class="bento-ico is-gold"><i class="bi" [class]="kindOf(draft['kind']).icon"></i></span><div><h2>{{ kindDetails.title }}</h2><p>{{ kindDetails.lead }}</p></div></header>
+            <header><span class="bento-ico is-gold"><i class="bi" [class]="kindOf(draft['kind']).icon"></i></span><div><h2>{{ i18n.t(kindDetails.title) }}</h2><p>{{ kindDetails.lead }}</p></div></header>
             <div class="form-cols is-three">
               @for (field of visibleDetails; track field.key) {
                 <div [class.span-3]="field.wide">
-                  <label [for]="'d-' + field.key">{{ field.label }}</label>
+                  <label [for]="'d-' + field.key">{{ i18n.t(field.label) }}</label>
                   @if (field.kind === 'select') {
                     <select [id]="'d-' + field.key" [name]="'d-' + field.key" [ngModel]="details[field.key] || ''" (ngModelChange)="setDetail(field, $event)" [class.is-invalid]="detailErrors[field.key]">
-                      <option value="">Choose…</option>
+                      <option value="">{{ i18n.t('Choose…') }}</option>
                       @if (hasGroups(field)) {
                         @for (group of optionGroups(field); track group) {
                           <optgroup [label]="group">
-                            @for (option of optionsIn(field, group); track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+                            @for (option of optionsIn(field, group); track option.value) { <option [value]="option.value">{{ i18n.t(option.label) }}</option> }
                           </optgroup>
                         }
                       } @else {
-                        @for (option of field.options || []; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+                        @for (option of field.options || []; track option.value) { <option [value]="option.value">{{ i18n.t(option.label) }}</option> }
                       }
                     </select>
                   } @else if (field.kind === 'secret') {
-                    <input [id]="'d-' + field.key" [name]="'d-' + field.key" type="password" autocomplete="new-password" [(ngModel)]="detailSecrets[field.key]" [placeholder]="savedSecret(field.key) ? 'Saved ' + savedSecret(field.key) + ' — leave blank to keep' : 'XXXXX-XXXXX-XXXXX-XXXXX'">
+                    <input [id]="'d-' + field.key" [name]="'d-' + field.key" type="password" autocomplete="new-password" [(ngModel)]="detailSecrets[field.key]" [placeholder]="savedSecret(field.key) ? i18n.t('Saved ') + savedSecret(field.key) + ' — leave blank to keep' : i18n.t('XXXXX-XXXXX-XXXXX-XXXXX')">
                   } @else {
                     <input [id]="'d-' + field.key" [name]="'d-' + field.key" [type]="field.kind === 'date' ? 'date' : 'text'" [attr.inputmode]="field.kind === 'number' ? 'decimal' : null" [ngModel]="details[field.key] || ''" (ngModelChange)="setDetail(field, $event)" [placeholder]="field.placeholder || ''" [attr.maxlength]="field.max || null" [class.is-invalid]="detailErrors[field.key]">
                   }
                   @if (detailErrors[field.key]) { <p class="int-error">{{ detailErrors[field.key] }}</p> }
-                  @else if (field.hint) { <p class="field-hint">{{ field.hint }}</p> }
+                  @else if (field.hint) { <p class="field-hint">{{ i18n.t(field.hint) }}</p> }
                 </div>
               }
             </div>
@@ -179,42 +180,42 @@ const EVENT_ICON: Record<string, string> = {
         }
         @if (editTab === 'purchase') {
         <section class="form-section">
-          <header><span class="bento-ico is-gold"><i class="bi bi-receipt"></i></span><div><h2>Purchase and warranty</h2><p>Only people who manage assets see the cost, vendor, and invoice.</p></div></header>
+          <header><span class="bento-ico is-gold"><i class="bi bi-receipt"></i></span><div><h2>{{ i18n.t('Purchase and warranty') }}</h2><p>{{ i18n.t('Only people who manage assets see the cost, vendor, and invoice.') }}</p></div></header>
           <div class="form-cols is-three">
-            <div><label for="a-bought">Purchase date</label><input id="a-bought" name="purchasedOn" type="date" [max]="today" [(ngModel)]="draft['purchasedOn']"></div>
-            <div><label for="a-cost">Cost in rupees</label><input id="a-cost" name="costPaise" inputmode="decimal" [(ngModel)]="draft['costPaise']" placeholder="74,999.00"></div>
-            <div><label for="a-warranty">Warranty until</label><input id="a-warranty" name="warrantyUntil" type="date" [(ngModel)]="draft['warrantyUntil']"></div>
-            <div><label for="a-vendor">Vendor</label><input id="a-vendor" name="vendor" [(ngModel)]="draft['vendor']" placeholder="Where it was bought"></div>
-            <div><label for="a-invoice">Invoice number</label><input id="a-invoice" name="invoiceNo" [(ngModel)]="draft['invoiceNo']"></div>
+            <div><label for="a-bought">{{ i18n.t('Purchase date') }}</label><input id="a-bought" name="purchasedOn" type="date" [max]="today" [(ngModel)]="draft['purchasedOn']"></div>
+            <div><label for="a-cost">{{ i18n.t('Cost in rupees') }}</label><input id="a-cost" name="costPaise" inputmode="decimal" [(ngModel)]="draft['costPaise']" placeholder="74,999.00"></div>
+            <div><label for="a-warranty">{{ i18n.t('Warranty until') }}</label><input id="a-warranty" name="warrantyUntil" type="date" [(ngModel)]="draft['warrantyUntil']"></div>
+            <div><label for="a-vendor">{{ i18n.t('Vendor') }}</label><input id="a-vendor" name="vendor" [(ngModel)]="draft['vendor']" [placeholder]="i18n.t('Where it was bought')"></div>
+            <div><label for="a-invoice">{{ i18n.t('Invoice number') }}</label><input id="a-invoice" name="invoiceNo" [(ngModel)]="draft['invoiceNo']"></div>
           </div>
         </section>
         }
         @if (editTab === 'place') {
         <section class="form-section">
-          <header><span class="bento-ico"><i class="bi bi-geo-alt"></i></span><div><h2>Place and condition</h2><p>Where it is kept and the state it is in.</p></div></header>
+          <header><span class="bento-ico"><i class="bi bi-geo-alt"></i></span><div><h2>{{ i18n.t('Place and condition') }}</h2><p>{{ i18n.t('Where it is kept and the state it is in.') }}</p></div></header>
           <div class="form-cols is-three">
             <div>
-              <label for="a-place">Location</label>
+              <label for="a-place">{{ i18n.t('Location') }}</label>
               <select id="a-place" name="locationId" [(ngModel)]="draft['locationId']">
-                <option value="">Not set</option>
+                <option value="">{{ i18n.t('Not set') }}</option>
                 @for (item of locations; track item.id) { <option [value]="item.id">{{ item.name }}</option> }
               </select>
             </div>
             <div>
-              <label for="a-condition">Condition</label>
+              <label for="a-condition">{{ i18n.t('Condition') }}</label>
               <select id="a-condition" name="condition" [(ngModel)]="draft['condition']">
-                @for (item of conditions; track item.key) { <option [value]="item.key">{{ item.label }}</option> }
+                @for (item of conditions; track item.key) { <option [value]="item.key">{{ i18n.t(item.label) }}</option> }
               </select>
             </div>
-            <div class="span-3"><label for="a-note">Note</label><textarea id="a-note" name="note" rows="2" [(ngModel)]="draft['note']" placeholder="Accessories included, a scratch on the lid, licence key location"></textarea></div>
+            <div class="span-3"><label for="a-note">{{ i18n.t('Note') }}</label><textarea id="a-note" name="note" rows="2" [(ngModel)]="draft['note']" [placeholder]="i18n.t('Accessories included, a scratch on the lid, licence key location')"></textarea></div>
           </div>
         </section>
         }
         <div class="form-bar">
-          <span class="muted"><i class="bi bi-info-circle"></i> {{ editing === 'new' ? 'It goes into stock. Issue it to someone after you save.' : 'Changes are written to the asset history.' }}</span>
+          <span class="muted"><i class="bi bi-info-circle"></i> {{ editing === 'new' ? i18n.t('It goes into stock. Issue it to someone after you save.') : i18n.t('Changes are written to the asset history.') }}</span>
           <div class="actions">
-            <button type="button" class="btn btn-ghost" (click)="cancelEdit()">Cancel</button>
-            <button class="btn btn-primary" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ busy ? 'Saving…' : editing === 'new' ? 'Add to stock' : 'Save changes' }}</button>
+            <button type="button" class="btn btn-ghost" (click)="cancelEdit()">{{ i18n.t('Cancel') }}</button>
+            <button class="btn btn-primary" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ busy ? i18n.t('Saving…') : editing === 'new' ? i18n.t('Add to stock') : i18n.t('Save changes') }}</button>
           </div>
         </div>
       </form>
@@ -224,26 +225,26 @@ const EVENT_ICON: Record<string, string> = {
       @if (open) { <div modalHead class="md-head-pill"><span [class]="'pill ' + statusTone(open.status)">{{ open.statusLabel }}</span></div> }
       @if (open) {
         <dl class="kv asset-kv">
-          <div><dt>{{ open.kind === 'licence' ? 'Publisher' : 'Brand' }}</dt><dd>{{ open.brand || '—' }}</dd></div>
-          <div><dt>{{ open.kind === 'licence' ? 'Edition or plan' : 'Model number' }}</dt><dd>{{ open.model || '—' }}</dd></div>
-          <div><dt>{{ open.kind === 'licence' ? 'Order or licence id' : 'Serial number' }}</dt><dd class="mono">{{ open.serialNo || '—' }}</dd></div>
-          <div><dt>Condition</dt><dd>{{ conditionLabel(open.condition) }}</dd></div>
+          <div><dt>{{ open.kind === 'licence' ? i18n.t('Publisher') : i18n.t('Brand') }}</dt><dd>{{ open.brand || '—' }}</dd></div>
+          <div><dt>{{ open.kind === 'licence' ? i18n.t('Edition or plan') : i18n.t('Model number') }}</dt><dd>{{ open.model || '—' }}</dd></div>
+          <div><dt>{{ open.kind === 'licence' ? i18n.t('Order or licence id') : i18n.t('Serial number') }}</dt><dd class="mono">{{ open.serialNo || '—' }}</dd></div>
+          <div><dt>{{ i18n.t('Condition') }}</dt><dd>{{ conditionLabel(open.condition) }}</dd></div>
           @if (manage) {
-            <div><dt>Cost</dt><dd>{{ open.cost || '—' }}</dd></div>
-            <div><dt>Purchased</dt><dd>{{ open.purchasedOn ? dayLabel(open.purchasedOn) : '—' }}</dd></div>
-            <div><dt>Vendor</dt><dd>{{ open.vendor || '—' }}@if (open.invoiceNo) { · {{ open.invoiceNo }} }</dd></div>
+            <div><dt>{{ i18n.t('Cost') }}</dt><dd>{{ open.cost || '—' }}</dd></div>
+            <div><dt>{{ i18n.t('Purchased') }}</dt><dd>{{ open.purchasedOn ? dayLabel(open.purchasedOn) : '—' }}</dd></div>
+            <div><dt>{{ i18n.t('Vendor') }}</dt><dd>{{ open.vendor || '—' }}@if (open.invoiceNo) { · {{ open.invoiceNo }} }</dd></div>
           }
-          <div><dt>Warranty</dt><dd>@if (open.warrantyUntil) { <span [class]="'pill ' + warrantyTone(open.warrantyState)">{{ warrantyText(open) }}</span> } @else { — }</dd></div>
-          @if (open.specs) { <div class="kv-wide"><dt>Specs</dt><dd>{{ open.specs }}</dd></div> }
-          @if (open.note) { <div class="kv-wide"><dt>Note</dt><dd>{{ open.note }}</dd></div> }
+          <div><dt>{{ i18n.t('Warranty') }}</dt><dd>@if (open.warrantyUntil) { <span [class]="'pill ' + warrantyTone(open.warrantyState)">{{ warrantyText(open) }}</span> } @else { — }</dd></div>
+          @if (open.specs) { <div class="kv-wide"><dt>{{ i18n.t('Specs') }}</dt><dd>{{ open.specs }}</dd></div> }
+          @if (open.note) { <div class="kv-wide"><dt>{{ i18n.t('Note') }}</dt><dd>{{ open.note }}</dd></div> }
         </dl>
         @if (detailRows(open).length) {
           <h3 class="asset-h3"><i class="bi bi-card-list"></i> {{ detailsFor(open.kind).title }}</h3>
           <dl class="kv asset-kv">
             @for (row of detailRows(open); track row.key) {
-              <div [class.kv-wide]="row.wide"><dt>{{ row.label }}</dt><dd [class.mono]="row.secret">
+              <div [class.kv-wide]="row.wide"><dt>{{ i18n.t(row.label) }}</dt><dd [class.mono]="row.secret">
                 {{ row.value }}
-                @if (row.secret) { <button type="button" class="btn btn-ghost btn-sm asset-reveal" [disabled]="busy" (click)="reveal(open, row.key)"><i class="bi" [class]="revealed[open.id + row.key] ? 'bi-clipboard' : 'bi-eye'"></i> {{ revealed[open.id + row.key] ? 'Copy' : 'Reveal' }}</button> }
+                @if (row.secret) { <button type="button" class="btn btn-ghost btn-sm asset-reveal" [disabled]="busy" (click)="reveal(open, row.key)"><i class="bi" [class]="revealed[open.id + row.key] ? 'bi-clipboard' : 'bi-eye'"></i> {{ revealed[open.id + row.key] ? i18n.t('Copy') : i18n.t('Reveal') }}</button> }
               </dd></div>
             }
           </dl>
@@ -259,31 +260,31 @@ const EVENT_ICON: Record<string, string> = {
         @if (manage) {
           @if (open.status === 'stock') {
             <form class="asset-act" (ngSubmit)="assign()">
-              <h3><i class="bi bi-box-arrow-up-right"></i> Issue to someone</h3>
+              <h3><i class="bi bi-box-arrow-up-right"></i> {{ i18n.t('Issue to someone') }}</h3>
               <div class="form-cols is-three">
-                <div><label for="i-code">Employee code</label><input id="i-code" name="code" [(ngModel)]="act['code']" (ngModelChange)="lookup()" placeholder="EMP005 or a name" list="i-people" autocomplete="off" required><datalist id="i-people">@for (person of matches; track person.code) { <option [value]="person.code">{{ person.name }}</option> }</datalist>@if (who) { <small class="muted md-hint"><i class="bi bi-person-check"></i> {{ who }}</small> }</div>
-                <div><label for="i-day">Issued on</label><input id="i-day" name="day" type="date" [max]="today" [(ngModel)]="act['day']"></div>
+                <div><label for="i-code">{{ i18n.t('Employee code') }}</label><input id="i-code" name="code" [(ngModel)]="act['code']" (ngModelChange)="lookup()" placeholder="EMP005 or a name" list="i-people" autocomplete="off" required><datalist id="i-people">@for (person of matches; track person.code) { <option [value]="person.code">{{ person.name }}</option> }</datalist>@if (who) { <small class="muted md-hint"><i class="bi bi-person-check"></i> {{ who }}</small> }</div>
+                <div><label for="i-day">{{ i18n.t('Issued on') }}</label><input id="i-day" name="day" type="date" [max]="today" [(ngModel)]="act['day']"></div>
                 <div>
-                  <label for="i-cond">Condition now</label>
-                  <select id="i-cond" name="condition" [(ngModel)]="act['condition']">@for (item of conditions; track item.key) { <option [value]="item.key">{{ item.label }}</option> }</select>
+                  <label for="i-cond">{{ i18n.t('Condition now') }}</label>
+                  <select id="i-cond" name="condition" [(ngModel)]="act['condition']">@for (item of conditions; track item.key) { <option [value]="item.key">{{ i18n.t(item.label) }}</option> }</select>
                 </div>
-                <div class="span-3"><label for="i-note">Note</label><input id="i-note" name="note" [(ngModel)]="act['note']" placeholder="Charger and bag included"></div>
+                <div class="span-3"><label for="i-note">{{ i18n.t('Note') }}</label><input id="i-note" name="note" [(ngModel)]="act['note']" [placeholder]="i18n.t('Charger and bag included')"></div>
               </div>
-              <div class="actions"><button class="btn btn-primary" type="submit" [disabled]="busy"><i class="bi bi-box-arrow-up-right"></i> Issue</button></div>
+              <div class="actions"><button class="btn btn-primary" type="submit" [disabled]="busy"><i class="bi bi-box-arrow-up-right"></i> {{ i18n.t('Issue') }}</button></div>
             </form>
           } @else if (open.status === 'issued') {
             <form class="asset-act" (ngSubmit)="giveBack()">
-              <h3><i class="bi bi-box-arrow-in-down-left"></i> Take it back</h3>
+              <h3><i class="bi bi-box-arrow-in-down-left"></i> {{ i18n.t('Take it back') }}</h3>
               <div class="form-cols is-three">
-                <div><label for="r-day">Returned on</label><input id="r-day" name="day" type="date" [max]="today" [min]="open.issuedOn" [(ngModel)]="act['day']"></div>
+                <div><label for="r-day">{{ i18n.t('Returned on') }}</label><input id="r-day" name="day" type="date" [max]="today" [min]="open.issuedOn" [(ngModel)]="act['day']"></div>
                 <div>
-                  <label for="r-cond">Condition on return</label>
-                  <select id="r-cond" name="condition" [(ngModel)]="act['condition']">@for (item of conditions; track item.key) { <option [value]="item.key">{{ item.label }}</option> }</select>
-                  @if (act['condition'] === 'damaged') { <small class="muted md-hint">It will be marked in repair.</small> }
+                  <label for="r-cond">{{ i18n.t('Condition on return') }}</label>
+                  <select id="r-cond" name="condition" [(ngModel)]="act['condition']">@for (item of conditions; track item.key) { <option [value]="item.key">{{ i18n.t(item.label) }}</option> }</select>
+                  @if (act['condition'] === 'damaged') { <small class="muted md-hint">{{ i18n.t('It will be marked in repair.') }}</small> }
                 </div>
-                <div><label for="r-note">Note</label><input id="r-note" name="note" [(ngModel)]="act['note']" placeholder="Screen cracked, charger missing"></div>
+                <div><label for="r-note">{{ i18n.t('Note') }}</label><input id="r-note" name="note" [(ngModel)]="act['note']" [placeholder]="i18n.t('Screen cracked, charger missing')"></div>
               </div>
-              <div class="actions"><button class="btn btn-secondary" type="submit" [disabled]="busy"><i class="bi bi-box-arrow-in-down-left"></i> Take back</button></div>
+              <div class="actions"><button class="btn btn-secondary" type="submit" [disabled]="busy"><i class="bi bi-box-arrow-in-down-left"></i> {{ i18n.t('Take back') }}</button></div>
             </form>
           }
 
@@ -292,28 +293,28 @@ const EVENT_ICON: Record<string, string> = {
               <div class="approval-head">
                 <span class="approval-ico"><i class="bi bi-shield-exclamation"></i></span>
                 <div><h2>{{ confirm.title }}</h2><p>{{ confirm.text }}</p></div>
-                <span class="chip is-warn">Needs approval</span>
+                <span class="chip is-warn">{{ i18n.t('Needs approval') }}</span>
               </div>
-              <input class="dc-note" name="confirm-note" [(ngModel)]="confirmNote" placeholder="Note, optional" aria-label="Note">
+              <input class="dc-note" name="confirm-note" [(ngModel)]="confirmNote" [placeholder]="i18n.t('Note, optional')" [attr.aria-label]="i18n.t('Note')">
               <div class="actions">
-                <button type="button" class="btn btn-primary" [disabled]="busy" (click)="runConfirm()"><i class="bi bi-check2"></i> Approve</button>
-                <button type="button" class="btn btn-ghost" (click)="confirm = null"><i class="bi bi-x-lg"></i> Cancel</button>
+                <button type="button" class="btn btn-primary" [disabled]="busy" (click)="runConfirm()"><i class="bi bi-check2"></i> {{ i18n.t('Approve') }}</button>
+                <button type="button" class="btn btn-ghost" (click)="confirm = null"><i class="bi bi-x-lg"></i> {{ i18n.t('Cancel') }}</button>
               </div>
             </div>
           } @else {
             <div class="actions asset-more">
-              <button type="button" class="btn btn-ghost btn-sm" (click)="startEdit(open)"><i class="bi bi-pencil"></i> Edit details</button>
-              @if (open.status === 'stock') { <button type="button" class="btn btn-ghost btn-sm" (click)="ask('repair')"><i class="bi bi-wrench-adjustable"></i> Send for repair</button> }
-              @if (open.status === 'repair' || open.status === 'lost' || open.status === 'retired') { <button type="button" class="btn btn-ghost btn-sm" (click)="ask('stock')"><i class="bi bi-check2-circle"></i> Back in stock</button> }
-              @if (open.status === 'stock' || open.status === 'repair') { <button type="button" class="btn btn-ghost btn-sm" (click)="ask('retired')"><i class="bi bi-archive"></i> Retire</button> }
-              @if (open.status !== 'lost' && open.status !== 'retired') { <button type="button" class="btn btn-ghost btn-sm btn-danger" (click)="ask('lost')"><i class="bi bi-question-octagon"></i> Mark lost</button> }
-              @if (open.status !== 'issued' && !wasIssued) { <button type="button" class="btn btn-ghost btn-sm btn-danger" (click)="ask('remove')"><i class="bi bi-trash"></i> Remove</button> }
+              <button type="button" class="btn btn-ghost btn-sm" (click)="startEdit(open)"><i class="bi bi-pencil"></i> {{ i18n.t('Edit details') }}</button>
+              @if (open.status === 'stock') { <button type="button" class="btn btn-ghost btn-sm" (click)="ask('repair')"><i class="bi bi-wrench-adjustable"></i> {{ i18n.t('Send for repair') }}</button> }
+              @if (open.status === 'repair' || open.status === 'lost' || open.status === 'retired') { <button type="button" class="btn btn-ghost btn-sm" (click)="ask('stock')"><i class="bi bi-check2-circle"></i> {{ i18n.t('Back in stock') }}</button> }
+              @if (open.status === 'stock' || open.status === 'repair') { <button type="button" class="btn btn-ghost btn-sm" (click)="ask('retired')"><i class="bi bi-archive"></i> {{ i18n.t('Retire') }}</button> }
+              @if (open.status !== 'lost' && open.status !== 'retired') { <button type="button" class="btn btn-ghost btn-sm btn-danger" (click)="ask('lost')"><i class="bi bi-question-octagon"></i> {{ i18n.t('Mark lost') }}</button> }
+              @if (open.status !== 'issued' && !wasIssued) { <button type="button" class="btn btn-ghost btn-sm btn-danger" (click)="ask('remove')"><i class="bi bi-trash"></i> {{ i18n.t('Remove') }}</button> }
             </div>
           }
         }
 
-        <h3 class="asset-h3"><i class="bi bi-clock-history"></i> History</h3>
-        @if (!history.length) { <p class="muted">No history yet.</p> }
+        <h3 class="asset-h3"><i class="bi bi-clock-history"></i> {{ i18n.t('History') }}</h3>
+        @if (!history.length) { <p class="muted">{{ i18n.t('No history yet.') }}</p> }
         <ol class="asset-history">
           @for (row of history; track row.id) {
             <li><span class="asset-dot"><i class="bi" [class]="eventIcon(row.kind)"></i></span><div><strong>{{ row.detail }}</strong><small class="muted">{{ dayLabel(row.day) }}@if (row.by) { · {{ row.by }} }</small></div></li>
@@ -323,7 +324,7 @@ const EVENT_ICON: Record<string, string> = {
     </app-modal>
 
     @if (manage && !editing) {
-      <app-data-table tableId="assets" title="Asset register" [rows]="filtered" [columns]="columns" empty="No assets yet. Add the first one to start the register." [loading]="loading">
+      <app-data-table tableId="assets" [title]="i18n.t('Asset register')" [rows]="filtered" [columns]="columns" empty="No assets yet. Add the first one to start the register." [loading]="loading">
         <div tableFilter>
           <app-listing-filters
             storageKey="assets"
@@ -332,32 +333,32 @@ const EVENT_ICON: Record<string, string> = {
             (valuesChange)="onFilters($event)" />
         </div>
         <ng-template appRowActions let-item>
-          <button type="button" class="btn btn-sm" (click)="show(item)"><i class="bi bi-eye"></i> Open</button>
+          <button type="button" class="btn btn-sm" (click)="show(item)"><i class="bi bi-eye"></i> {{ i18n.t('Open') }}</button>
         </ng-template>
       </app-data-table>
     }
 
     @if (!manage) {
       @if (!items.length && !error) {
-        <section class="card"><div class="empty-state"><i class="bi bi-laptop"></i><strong>Nothing is issued to you</strong><p>When the company gives you a laptop, phone, or card, it shows here.</p></div></section>
+        <section class="card"><div class="empty-state"><i class="bi bi-laptop"></i><strong>{{ i18n.t('Nothing is issued to you') }}</strong><p>{{ i18n.t('When the company gives you a laptop, phone, or card, it shows here.') }}</p></div></section>
       }
       <div class="asset-cards">
         @for (item of items; track item.id) {
           <article class="card asset-card">
             <div class="asset-detail-head">
               <span class="asset-ico"><i class="bi" [class]="item.icon"></i></span>
-              <div><h2>{{ item.name }}</h2><p class="muted">{{ item.tag }} · {{ item.kindLabel }}</p></div>
+              <div><h2>{{ item.name }}</h2><p class="muted">{{ item.tag }} · {{ i18n.t(item.kindLabel) }}</p></div>
             </div>
             <dl class="kv is-stack">
-              @if (item.brand || item.model) { <div><dt>Make and model</dt><dd>{{ item.brand }} {{ item.model }}</dd></div> }
-              @if (item.serialNo) { <div><dt>Serial number</dt><dd class="mono">{{ item.serialNo }}</dd></div> }
-              @if (item.specs) { <div><dt>Specs</dt><dd>{{ item.specs }}</dd></div> }
+              @if (item.brand || item.model) { <div><dt>{{ i18n.t('Make and model') }}</dt><dd>{{ item.brand }} {{ item.model }}</dd></div> }
+              @if (item.serialNo) { <div><dt>{{ i18n.t('Serial number') }}</dt><dd class="mono">{{ item.serialNo }}</dd></div> }
+              @if (item.specs) { <div><dt>{{ i18n.t('Specs') }}</dt><dd>{{ item.specs }}</dd></div> }
               @for (row of detailRows(item); track row.key) {
-                <div><dt>{{ row.label }}</dt><dd [class.mono]="row.secret">{{ row.value }}@if (row.secret) { <button type="button" class="btn btn-ghost btn-sm asset-reveal" [disabled]="busy" (click)="reveal(item, row.key)"><i class="bi" [class]="revealed[item.id + row.key] ? 'bi-clipboard' : 'bi-eye'"></i> {{ revealed[item.id + row.key] ? 'Copy' : 'Reveal' }}</button> }</dd></div>
+                <div><dt>{{ i18n.t(row.label) }}</dt><dd [class.mono]="row.secret">{{ row.value }}@if (row.secret) { <button type="button" class="btn btn-ghost btn-sm asset-reveal" [disabled]="busy" (click)="reveal(item, row.key)"><i class="bi" [class]="revealed[item.id + row.key] ? 'bi-clipboard' : 'bi-eye'"></i> {{ revealed[item.id + row.key] ? i18n.t('Copy') : i18n.t('Reveal') }}</button> }</dd></div>
               }
-              <div><dt>With you since</dt><dd>{{ dayLabel(item.issuedOn) }}</dd></div>
-              <div><dt>Condition</dt><dd>{{ conditionLabel(item.condition) }}</dd></div>
-              @if (item.warrantyUntil) { <div><dt>Warranty</dt><dd>{{ warrantyText(item) }}</dd></div> }
+              <div><dt>{{ i18n.t('With you since') }}</dt><dd>{{ dayLabel(item.issuedOn) }}</dd></div>
+              <div><dt>{{ i18n.t('Condition') }}</dt><dd>{{ conditionLabel(item.condition) }}</dd></div>
+              @if (item.warrantyUntil) { <div><dt>{{ i18n.t('Warranty') }}</dt><dd>{{ warrantyText(item) }}</dd></div> }
             </dl>
           </article>
         }
@@ -366,6 +367,7 @@ const EVENT_ICON: Record<string, string> = {
   `,
 })
 export class AssetsComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly editTabKey = 'altamid.assets.editTab';
   editTab: AssetEditTab = 'identity';

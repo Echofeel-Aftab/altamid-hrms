@@ -22,11 +22,11 @@ interface NoteTab { key: string; label: string }
     <div class="page-head">
       <div>
         <span class="page-mark" aria-hidden="true"><i class="bi bi-bell"></i></span>
-        <p class="eyebrow">Inbox</p>
-        <h1>Notifications</h1>
-        <p class="lede">Each list follows your role. Waiting and hiring stay with the people who can act on them.</p>
+        <p class="eyebrow">{{ i18n.t('Inbox') }}</p>
+        <h1>{{ i18n.t('Notifications') }}</h1>
+        <p class="lede">{{ i18n.t('Each list follows your role. Waiting and hiring stay with the people who can act on them.') }}</p>
       </div>
-      <button type="button" class="btn btn-ghost" (click)="readAll()" [disabled]="!unread">Mark all read</button>
+      <button type="button" class="btn btn-ghost" (click)="readAll()" [disabled]="!unread">{{ i18n.t('Mark all read') }}</button>
     </div>
     @if (error) { <p class="form-error">{{ error }}</p> }
     <div class="note-filters">
@@ -68,7 +68,7 @@ export class NotificationsComponent implements OnInit {
       this.tabs = data.tabs || [];
       this.unread = data.unread;
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not load notifications.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not load notifications.');
     }
   }
 

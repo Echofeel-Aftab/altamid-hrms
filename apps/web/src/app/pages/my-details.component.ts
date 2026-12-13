@@ -1,6 +1,7 @@
 import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../core/api.service';
+import { I18n } from '../core/i18n';
 import { bankFromIfsc, cleanIfsc } from '../core/bank';
 import { Person } from '../core/models';
 import { squarePhoto } from '../core/photo';
@@ -54,16 +55,16 @@ const STATES = [
         <div class="md-meter-head">
           <span class="bento-ico is-gold"><i class="bi bi-person-check"></i></span>
           <div>
-            <h2>Your profile is {{ percent }}% complete</h2>
-            <p class="muted">HR and payroll use these details for letters, PF and ESI forms, and salary credit.</p>
+            <h2>{{ i18n.t('Your profile is') }} {{ percent }}% {{ i18n.t('complete') }}</h2>
+            <p class="muted">{{ i18n.t('HR and payroll use these details for letters, PF and ESI forms, and salary credit.') }}</p>
           </div>
           <strong class="md-meter-num">{{ percent }}%</strong>
         </div>
         <div class="progress"><span [style.width.%]="percent"></span></div>
         @if (missing.length) {
           <div class="chip-row">
-            <small class="muted">Still to add:</small>
-            @for (item of missing; track item) { <span class="chip"><i class="bi bi-plus-circle"></i>{{ item }}</span> }
+            <small class="muted">{{ i18n.t('Still to add:') }}</small>
+            @for (item of missing; track item) { <span class="chip"><i class="bi bi-plus-circle"></i>{{ i18n.t(item) }}</span> }
           </div>
         }
       </section>
@@ -72,37 +73,37 @@ const STATES = [
         <section class="md-note is-wait">
           <i class="bi bi-hourglass-split"></i>
           <div>
-            <strong>Waiting for HR</strong>
-            <p>{{ changeList }}. These stay as they were until HR or payroll checks and approves them.</p>
+            <strong>{{ i18n.t('Waiting for HR') }}</strong>
+            <p>{{ changeList }}. {{ i18n.t('These stay as they were until HR or payroll checks and approves them.') }}</p>
           </div>
-          <button type="button" class="btn btn-ghost btn-sm" (click)="cancelChange()"><i class="bi bi-x-lg"></i> Withdraw</button>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="cancelChange()"><i class="bi bi-x-lg"></i> {{ i18n.t('Withdraw') }}</button>
         </section>
       } @else if (change?.status === 'rejected') {
         <section class="md-note is-bad">
           <i class="bi bi-x-octagon"></i>
-          <div><strong>HR did not accept your last change</strong><p>{{ change?.note }}</p></div>
+          <div><strong>{{ i18n.t('HR did not accept your last change') }}</strong><p>{{ change?.note }}</p></div>
         </section>
       } @else if (change?.status === 'approved') {
         <section class="md-note is-good">
           <i class="bi bi-patch-check"></i>
-          <div><strong>HR approved your pay details</strong><p>{{ changeList }}.</p></div>
+          <div><strong>{{ i18n.t('HR approved your pay details') }}</strong><p>{{ changeList }}.</p></div>
         </section>
       }
 
       @if (review) {
-        <section class="approval-card" role="alertdialog" aria-label="Review changes">
+        <section class="approval-card" role="alertdialog" [attr.aria-label]="i18n.t('Review changes')">
           <div class="approval-head">
             <span class="approval-ico"><i class="bi bi-shield-exclamation"></i></span>
             <div>
-              <h2>Review before saving</h2>
-              <p>{{ review.length }} {{ review.length === 1 ? 'field changes' : 'fields change' }}.@if (reviewCount) { Fields marked "HR checks" go to HR first. }</p>
+              <h2>{{ i18n.t('Review before saving') }}</h2>
+              <p>{{ review.length }} {{ review.length === 1 ? i18n.t('field changes') : i18n.t('fields change') }}.@if (reviewCount) { {{ i18n.t('Fields marked "HR checks" go to HR first.') }} }</p>
             </div>
-            <span class="chip is-warn">Needs approval</span>
+            <span class="chip is-warn">{{ i18n.t('Needs approval') }}</span>
           </div>
           <ul class="diff-list">
             @for (row of review; track row.key) {
               <li>
-                <span class="diff-key">{{ row.label }}@if (row.review) { <span class="chip is-info md-tag">HR checks</span> }</span>
+                <span class="diff-key">{{ i18n.t(row.label) }}@if (row.review) { <span class="chip is-info md-tag">{{ i18n.t('HR checks') }}</span> }</span>
                 <span class="diff-old">{{ row.before }}</span>
                 <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 <span class="diff-new">{{ row.after }}</span>
@@ -110,88 +111,88 @@ const STATES = [
             }
           </ul>
           <div class="actions">
-            <button type="button" class="btn btn-primary" [disabled]="busy" (click)="save()"><i class="bi bi-check2"></i> {{ busy ? 'Saving…' : 'Approve and save' }}</button>
-            <button type="button" class="btn btn-ghost" (click)="review = null"><i class="bi bi-pencil"></i> Keep editing</button>
-            <button type="button" class="btn btn-ghost btn-danger" (click)="discard()"><i class="bi bi-x-lg"></i> Discard changes</button>
+            <button type="button" class="btn btn-primary" [disabled]="busy" (click)="save()"><i class="bi bi-check2"></i> {{ busy ? i18n.t('Saving…') : i18n.t('Approve and save') }}</button>
+            <button type="button" class="btn btn-ghost" (click)="review = null"><i class="bi bi-pencil"></i> {{ i18n.t('Keep editing') }}</button>
+            <button type="button" class="btn btn-ghost btn-danger" (click)="discard()"><i class="bi bi-x-lg"></i> {{ i18n.t('Discard changes') }}</button>
           </div>
         </section>
       }
 
       <form class="form-stack" (ngSubmit)="check()">
         <section class="form-section">
-          <header><span class="bento-ico"><i class="bi bi-camera"></i></span><div><h2><i class="bi bi-image"></i> Photo</h2><p>Shown on your profile and dossier. A clear face photo helps colleagues and the ID card.</p></div></header>
+          <header><span class="bento-ico"><i class="bi bi-camera"></i></span><div><h2><i class="bi bi-image"></i> {{ i18n.t('Photo') }}</h2><p>{{ i18n.t('Shown on your profile and dossier. A clear face photo helps colleagues and the ID card.') }}</p></div></header>
           <div class="md-photo">
             <app-photo [personId]="person.id" [stamp]="person.photo || ''" [name]="person.name" />
             <div class="md-photo-actions">
               <label class="btn btn-secondary" [class.is-busy]="photoBusy">
-                <i class="bi bi-upload"></i> {{ person.photo ? 'Change photo' : 'Add photo' }}
+                <i class="bi bi-upload"></i> {{ person.photo ? i18n.t('Change photo') : i18n.t('Add photo') }}
                 <input type="file" accept="image/*" class="sr-only" (change)="pickPhoto($event)" [disabled]="photoBusy">
               </label>
-              @if (person.photo) { <button type="button" class="btn btn-ghost btn-danger" [disabled]="photoBusy" (click)="removePhoto()"><i class="bi bi-trash"></i> Remove</button> }
-              <small class="muted">JPG or PNG. It is cropped to a square and made small before upload.</small>
+              @if (person.photo) { <button type="button" class="btn btn-ghost btn-danger" [disabled]="photoBusy" (click)="removePhoto()"><i class="bi bi-trash"></i> {{ i18n.t('Remove') }}</button> }
+              <small class="muted">{{ i18n.t('JPG or PNG. It is cropped to a square and made small before upload.') }}</small>
             </div>
           </div>
         </section>
 
         <section class="form-section">
-          <header><span class="bento-ico"><i class="bi bi-person"></i></span><div><h2><i class="bi bi-person-vcard"></i> Personal</h2><p>Visible to HR and you only.</p></div></header>
+          <header><span class="bento-ico"><i class="bi bi-person"></i></span><div><h2><i class="bi bi-person-vcard"></i> {{ i18n.t('Personal') }}</h2><p>{{ i18n.t('Visible to HR and you only.') }}</p></div></header>
           <div class="md-fixed">
-            <span><small>Name</small><strong>{{ person.name }}</strong></span>
-            <span><small>Date of birth</small><strong>{{ person.dateOfBirth || 'Not added' }}</strong></span>
-            <span><small>Gender</small><strong>{{ person.gender || 'Not added' }}</strong></span>
-            <span><small>Work email</small><strong>{{ person.email || 'Not added' }}</strong></span>
-            <em class="muted"><i class="bi bi-lock"></i> HR keeps these. Ask HR if one is wrong.</em>
+            <span><small>{{ i18n.t('Name') }}</small><strong>{{ person.name }}</strong></span>
+            <span><small>{{ i18n.t('Date of birth') }}</small><strong>{{ person.dateOfBirth || i18n.t('Not added') }}</strong></span>
+            <span><small>{{ i18n.t('Gender') }}</small><strong>{{ person.gender || i18n.t('Not added') }}</strong></span>
+            <span><small>{{ i18n.t('Work email') }}</small><strong>{{ person.email || i18n.t('Not added') }}</strong></span>
+            <em class="muted"><i class="bi bi-lock"></i> {{ i18n.t('HR keeps these. Ask HR if one is wrong.') }}</em>
           </div>
           <div class="form-cols is-three">
-            <div><label for="md-phone">Mobile</label><input id="md-phone" name="phone" inputmode="tel" [(ngModel)]="form['phone']" placeholder="+91 98765 43210"></div>
-            <div><label for="md-pmail">Personal email</label><input id="md-pmail" name="personalEmail" type="email" [(ngModel)]="form['personalEmail']"></div>
+            <div><label for="md-phone">{{ i18n.t('Mobile') }}</label><input id="md-phone" name="phone" inputmode="tel" [(ngModel)]="form['phone']" placeholder="+91 98765 43210"></div>
+            <div><label for="md-pmail">{{ i18n.t('Personal email') }}</label><input id="md-pmail" name="personalEmail" type="email" [(ngModel)]="form['personalEmail']"></div>
             <div>
-              <label for="md-blood">Blood group</label>
+              <label for="md-blood">{{ i18n.t('Blood group') }}</label>
               <select id="md-blood" name="bloodGroup" [(ngModel)]="form['bloodGroup']">
-                <option value="">Not added</option>
+                <option value="">{{ i18n.t('Not added') }}</option>
                 @for (group of bloodGroups; track group) { <option [value]="group">{{ group }}</option> }
               </select>
             </div>
             <div>
-              <label for="md-marital">Marital status</label>
+              <label for="md-marital">{{ i18n.t('Marital status') }}</label>
               <select id="md-marital" name="maritalStatus" [(ngModel)]="form['maritalStatus']">
-                <option value="">Not added</option><option>Single</option><option>Married</option><option>Other</option>
+                <option value="">{{ i18n.t('Not added') }}</option><option value="Single">{{ i18n.t('Single') }}</option><option value="Married">{{ i18n.t('Married') }}</option><option value="Other">{{ i18n.t('Other') }}</option>
               </select>
             </div>
-            <div><label for="md-nation">Nationality</label><input id="md-nation" name="nationality" [(ngModel)]="form['nationality']" placeholder="Indian"></div>
-            <div><label for="md-father">Father's name</label><input id="md-father" name="fatherName" [(ngModel)]="form['fatherName']"></div>
+            <div><label for="md-nation">{{ i18n.t('Nationality') }}</label><input id="md-nation" name="nationality" [(ngModel)]="form['nationality']" placeholder="Indian"></div>
+            <div><label for="md-father">{{ i18n.t("Father's name") }}</label><input id="md-father" name="fatherName" [(ngModel)]="form['fatherName']"></div>
             @if (form['maritalStatus'] === 'Married' || form['spouseName']) {
-              <div><label for="md-spouse">Spouse's name</label><input id="md-spouse" name="spouseName" [(ngModel)]="form['spouseName']"></div>
+              <div><label for="md-spouse">{{ i18n.t("Spouse's name") }}</label><input id="md-spouse" name="spouseName" [(ngModel)]="form['spouseName']"></div>
             }
           </div>
         </section>
 
         <section class="form-section">
-          <header><span class="bento-ico"><i class="bi bi-house"></i></span><div><h2><i class="bi bi-geo-alt"></i> Address</h2><p>Where you live now, and your permanent address for records.</p></div></header>
+          <header><span class="bento-ico"><i class="bi bi-house"></i></span><div><h2><i class="bi bi-geo-alt"></i> {{ i18n.t('Address') }}</h2><p>{{ i18n.t('Where you live now, and your permanent address for records.') }}</p></div></header>
           <div class="form-cols is-three">
-            <div class="span-3"><label for="md-address">Current address</label><textarea id="md-address" name="address" rows="2" [(ngModel)]="form['address']" placeholder="House, street, area"></textarea></div>
-            <div><label for="md-city">City</label><input id="md-city" name="city" [(ngModel)]="form['city']"></div>
+            <div class="span-3"><label for="md-address">{{ i18n.t('Current address') }}</label><textarea id="md-address" name="address" rows="2" [(ngModel)]="form['address']" [placeholder]="i18n.t('House, street, area')"></textarea></div>
+            <div><label for="md-city">{{ i18n.t('City') }}</label><input id="md-city" name="city" [(ngModel)]="form['city']"></div>
             <div>
-              <label for="md-state">State</label>
+              <label for="md-state">{{ i18n.t('State') }}</label>
               <input id="md-state" name="state" list="md-states" [(ngModel)]="form['state']">
               <datalist id="md-states">@for (item of states; track item) { <option [value]="item"></option> }</datalist>
             </div>
-            <div><label for="md-pin">PIN code</label><input id="md-pin" name="pincode" inputmode="numeric" maxlength="6" [(ngModel)]="form['pincode']"></div>
+            <div><label for="md-pin">{{ i18n.t('PIN code') }}</label><input id="md-pin" name="pincode" inputmode="numeric" maxlength="6" [(ngModel)]="form['pincode']"></div>
           </div>
-          <label class="switch-line md-same"><input class="switch" type="checkbox" name="same" [(ngModel)]="same" (ngModelChange)="copyAddress()"> Permanent address is the same</label>
+          <label class="switch-line md-same"><input class="switch" type="checkbox" name="same" [(ngModel)]="same" (ngModelChange)="copyAddress()"> {{ i18n.t('Permanent address is the same') }}</label>
           @if (!same) {
-            <div><label for="md-perm">Permanent address</label><textarea id="md-perm" name="permanentAddress" rows="2" [(ngModel)]="form['permanentAddress']"></textarea></div>
+            <div><label for="md-perm">{{ i18n.t('Permanent address') }}</label><textarea id="md-perm" name="permanentAddress" rows="2" [(ngModel)]="form['permanentAddress']"></textarea></div>
           }
         </section>
 
         <section class="form-section">
-          <header><span class="bento-ico is-gold"><i class="bi bi-telephone-plus"></i></span><div><h2><i class="bi bi-heart-pulse"></i> Emergency and nominee</h2><p>Who we call in an emergency, and who you nominate for PF and gratuity.</p></div></header>
+          <header><span class="bento-ico is-gold"><i class="bi bi-telephone-plus"></i></span><div><h2><i class="bi bi-heart-pulse"></i> {{ i18n.t('Emergency and nominee') }}</h2><p>{{ i18n.t('Who we call in an emergency, and who you nominate for PF and gratuity.') }}</p></div></header>
           <div class="form-cols is-three">
-            <div><label for="md-ename">Emergency contact</label><input id="md-ename" name="emergencyName" [(ngModel)]="form['emergencyName']"></div>
-            <div><label for="md-erel">Relation</label><input id="md-erel" name="emergencyRelation" list="md-relations" [(ngModel)]="form['emergencyRelation']"></div>
-            <div><label for="md-ephone">Emergency phone</label><input id="md-ephone" name="emergencyPhone" inputmode="tel" [(ngModel)]="form['emergencyPhone']"></div>
-            <div><label for="md-nname">Nominee</label><input id="md-nname" name="nomineeName" [(ngModel)]="form['nomineeName']"></div>
-            <div><label for="md-nrel">Nominee relation</label><input id="md-nrel" name="nomineeRelation" list="md-relations" [(ngModel)]="form['nomineeRelation']"></div>
+            <div><label for="md-ename">{{ i18n.t('Emergency contact') }}</label><input id="md-ename" name="emergencyName" [(ngModel)]="form['emergencyName']"></div>
+            <div><label for="md-erel">{{ i18n.t('Relation') }}</label><input id="md-erel" name="emergencyRelation" list="md-relations" [(ngModel)]="form['emergencyRelation']"></div>
+            <div><label for="md-ephone">{{ i18n.t('Emergency phone') }}</label><input id="md-ephone" name="emergencyPhone" inputmode="tel" [(ngModel)]="form['emergencyPhone']"></div>
+            <div><label for="md-nname">{{ i18n.t('Nominee') }}</label><input id="md-nname" name="nomineeName" [(ngModel)]="form['nomineeName']"></div>
+            <div><label for="md-nrel">{{ i18n.t('Nominee relation') }}</label><input id="md-nrel" name="nomineeRelation" list="md-relations" [(ngModel)]="form['nomineeRelation']"></div>
           </div>
           <datalist id="md-relations">@for (item of relations; track item) { <option [value]="item"></option> }</datalist>
         </section>
@@ -199,35 +200,35 @@ const STATES = [
         <section class="form-section">
           <header>
             <span class="bento-ico is-ok"><i class="bi bi-bank"></i></span>
-            <div><h2><i class="bi bi-wallet2"></i> Statutory and bank</h2><p>Payroll pays salary and files PF, ESI, and TDS with these. A change goes to HR to check before it is used.</p></div>
-            <span class="source-chip"><i class="bi bi-shield-lock"></i> Encrypted · HR checks</span>
+            <div><h2><i class="bi bi-wallet2"></i> {{ i18n.t('Statutory and bank') }}</h2><p>{{ i18n.t('Payroll pays salary and files PF, ESI, and TDS with these. A change goes to HR to check before it is used.') }}</p></div>
+            <span class="source-chip"><i class="bi bi-shield-lock"></i> {{ i18n.t('Encrypted') }} · {{ i18n.t('HR checks') }}</span>
           </header>
           <div class="form-cols is-three">
-            <div><label for="md-pan">PAN</label><input id="md-pan" name="pan" autocomplete="off" maxlength="10" [(ngModel)]="form['pan']" placeholder="ABCDE1234F" (blur)="upper('pan')"></div>
+            <div><label for="md-pan">{{ i18n.t('PAN') }}</label><input id="md-pan" name="pan" autocomplete="off" maxlength="10" [(ngModel)]="form['pan']" placeholder="ABCDE1234F" (blur)="upper('pan')"></div>
             <div>
-              <label for="md-aadhaar">Aadhaar</label>
-              <input id="md-aadhaar" name="aadhaar" autocomplete="off" inputmode="numeric" maxlength="14" [(ngModel)]="form['aadhaar']" [placeholder]="aadhaarOnFile ? 'On file ' + aadhaarOnFile + ' · type to replace' : '12 digits'">
+              <label for="md-aadhaar">{{ i18n.t('Aadhaar') }}</label>
+              <input id="md-aadhaar" name="aadhaar" autocomplete="off" inputmode="numeric" maxlength="14" [(ngModel)]="form['aadhaar']" [placeholder]="aadhaarOnFile ? i18n.t('On file') + ' ' + aadhaarOnFile + ' · ' + i18n.t('type to replace') : i18n.t('12 digits')">
             </div>
-            <div><label for="md-uan">UAN</label><input id="md-uan" name="uan" inputmode="numeric" maxlength="12" [(ngModel)]="form['uan']" placeholder="12 digits, if you have PF"></div>
-            <div><label for="md-esic">ESIC number</label><input id="md-esic" name="esicNo" inputmode="numeric" maxlength="17" [(ngModel)]="form['esicNo']" placeholder="If you are covered"></div>
-            <div><label for="md-bank">Bank</label><input id="md-bank" name="bankName" [(ngModel)]="form['bankName']"></div>
-            <div><label for="md-account">Account number</label><input id="md-account" name="bankAccount" autocomplete="off" inputmode="numeric" [(ngModel)]="form['bankAccount']"></div>
-            <div><label for="md-ifsc">IFSC</label><input id="md-ifsc" name="ifsc" autocomplete="off" maxlength="11" [ngModel]="form['ifsc']" (ngModelChange)="onIfsc($event)" placeholder="HDFC0001234" style="text-transform: uppercase"></div>
+            <div><label for="md-uan">{{ i18n.t('UAN') }}</label><input id="md-uan" name="uan" inputmode="numeric" maxlength="12" [(ngModel)]="form['uan']" [placeholder]="i18n.t('12 digits, if you have PF')"></div>
+            <div><label for="md-esic">{{ i18n.t('ESIC number') }}</label><input id="md-esic" name="esicNo" inputmode="numeric" maxlength="17" [(ngModel)]="form['esicNo']" [placeholder]="i18n.t('If you are covered')"></div>
+            <div><label for="md-bank">{{ i18n.t('Bank') }}</label><input id="md-bank" name="bankName" [(ngModel)]="form['bankName']"></div>
+            <div><label for="md-account">{{ i18n.t('Account number') }}</label><input id="md-account" name="bankAccount" autocomplete="off" inputmode="numeric" [(ngModel)]="form['bankAccount']"></div>
+            <div><label for="md-ifsc">{{ i18n.t('IFSC') }}</label><input id="md-ifsc" name="ifsc" autocomplete="off" maxlength="11" [ngModel]="form['ifsc']" (ngModelChange)="onIfsc($event)" placeholder="HDFC0001234" style="text-transform: uppercase"></div>
             <div class="span-2">
-              <label for="md-regime">Income tax regime</label>
+              <label for="md-regime">{{ i18n.t('Income tax regime') }}</label>
               <select id="md-regime" name="taxRegime" [(ngModel)]="form['taxRegime']">
-                <option value="">Not chosen</option>
-                <option value="new">New regime</option>
-                <option value="old">Old regime</option>
+                <option value="">{{ i18n.t('Not chosen') }}</option>
+                <option value="new">{{ i18n.t('New regime') }}</option>
+                <option value="old">{{ i18n.t('Old regime') }}</option>
               </select>
-              <small class="muted md-hint">Tells payroll which regime you chose for TDS this year. Payroll does the calculation.</small>
+              <small class="muted md-hint">{{ i18n.t('Tells payroll which regime you chose for TDS this year. Payroll does the calculation.') }}</small>
             </div>
           </div>
         </section>
 
         <div class="form-bar">
-          <span class="muted"><i class="bi bi-info-circle"></i> You will review the changes before anything is saved.</span>
-          <button class="btn btn-primary" type="submit" [disabled]="busy || !!review"><i class="bi bi-eye"></i> Review changes</button>
+          <span class="muted"><i class="bi bi-info-circle"></i> {{ i18n.t('You will review the changes before anything is saved.') }}</span>
+          <button class="btn btn-primary" type="submit" [disabled]="busy || !!review"><i class="bi bi-eye"></i> {{ i18n.t('Review changes') }}</button>
         </div>
       </form>
     }
@@ -236,6 +237,7 @@ const STATES = [
 export class MyDetailsComponent implements OnInit {
   private readonly api = inject(ApiService);
   private readonly sweet = inject(Sweet);
+  readonly i18n = inject(I18n);
   @Input() personId = '';
   @Output() photo = new EventEmitter<string>();
   readonly bloodGroups = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
@@ -264,7 +266,7 @@ export class MyDetailsComponent implements OnInit {
   }
 
   get changeList(): string {
-    return (this.change?.fields || []).map((item) => item.label + ' ' + item.value).join(', ');
+    return (this.change?.fields || []).map((item) => this.i18n.t(item.label) + ' ' + item.value).join(', ');
   }
 
   get reviewCount(): number {
@@ -312,7 +314,7 @@ export class MyDetailsComponent implements OnInit {
       });
     }
     if (!rows.length) {
-      this.ok = 'Nothing has changed.';
+      this.ok = this.i18n.t('Nothing has changed.');
       return;
     }
     this.review = rows;
@@ -321,7 +323,7 @@ export class MyDetailsComponent implements OnInit {
   discard(): void {
     this.review = null;
     if (this.person) this.apply(this.person);
-    this.ok = 'Changes discarded.';
+    this.ok = this.i18n.t('Changes discarded.');
   }
 
   async save(): Promise<void> {
@@ -333,13 +335,13 @@ export class MyDetailsComponent implements OnInit {
     try {
       const result = await this.api.patch<{ saved: string[]; sent: string[] }>('/v1/profile/details', body);
       const parts: string[] = [];
-      if (result.saved.length) parts.push('Saved ' + result.saved.join(', ') + '.');
-      if (result.sent.length) parts.push('Sent to HR to check: ' + result.sent.join(', ') + '.');
+      if (result.saved.length) parts.push(this.i18n.t('Saved') + ' ' + result.saved.map((item) => this.i18n.t(item)).join(', ') + '.');
+      if (result.sent.length) parts.push(this.i18n.t('Sent to HR to check:') + ' ' + result.sent.map((item) => this.i18n.t(item)).join(', ') + '.');
       this.review = null;
       await this.load();
-      this.ok = parts.join(' ') || 'Nothing has changed.';
+      this.ok = parts.join(' ') || this.i18n.t('Nothing has changed.');
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not save your details.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not save your details.');
     } finally {
       this.busy = false;
     }
@@ -348,9 +350,9 @@ export class MyDetailsComponent implements OnInit {
   async cancelChange(): Promise<void> {
     if (!this.change) return;
     const yes = await this.sweet.confirm({
-      title: 'Withdraw this change request?',
-      text: 'Approvers will no longer see it. Your pay details stay as they were.',
-      confirmText: 'Withdraw',
+      title: this.i18n.t('Withdraw this change request?'),
+      text: this.i18n.t('Approvers will no longer see it. Your pay details stay as they were.'),
+      confirmText: this.i18n.t('Withdraw'),
       danger: true,
     });
     if (!yes) return;
@@ -358,9 +360,9 @@ export class MyDetailsComponent implements OnInit {
     try {
       await this.api.post('/v1/profile/change/' + this.change.id + '/cancel', {});
       this.change = null;
-      this.ok = 'Request withdrawn. Your pay details stay as they were.';
+      this.ok = this.i18n.t('Request withdrawn. Your pay details stay as they were.');
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not withdraw that.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not withdraw that.');
     }
   }
 
@@ -377,9 +379,9 @@ export class MyDetailsComponent implements OnInit {
       const saved = await this.api.post<{ photo: string }>('/v1/people/' + this.person.id + '/photo', { data });
       this.person = { ...this.person, photo: saved.photo };
       this.photo.emit(saved.photo);
-      this.ok = 'Photo updated.';
+      this.ok = this.i18n.t('Photo updated.');
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not upload that photo.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not upload that photo.');
     } finally {
       this.photoBusy = false;
     }
@@ -388,9 +390,9 @@ export class MyDetailsComponent implements OnInit {
   async removePhoto(): Promise<void> {
     if (!this.person) return;
     const yes = await this.sweet.confirm({
-      title: 'Remove this photo?',
-      text: 'Your profile goes back to the initial until you upload another picture.',
-      confirmText: 'Remove',
+      title: this.i18n.t('Remove this photo?'),
+      text: this.i18n.t('Your profile goes back to the initial until you upload another picture.'),
+      confirmText: this.i18n.t('Remove'),
       danger: true,
     });
     if (!yes) return;
@@ -400,9 +402,9 @@ export class MyDetailsComponent implements OnInit {
       await this.api.post('/v1/people/' + this.person.id + '/photo/remove', {});
       this.person = { ...this.person, photo: '' };
       this.photo.emit('');
-      this.ok = 'Photo removed.';
+      this.ok = this.i18n.t('Photo removed.');
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not remove the photo.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not remove the photo.');
     } finally {
       this.photoBusy = false;
     }
@@ -418,7 +420,7 @@ export class MyDetailsComponent implements OnInit {
       this.change = change;
       this.apply(person);
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not load your details.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not load your details.');
     }
   }
 
@@ -446,7 +448,7 @@ export class MyDetailsComponent implements OnInit {
 
   private shown(key: string, value: string): string {
     if (!value) return '—';
-    if (key === 'taxRegime') return value === 'new' ? 'New regime' : value === 'old' ? 'Old regime' : value;
+    if (key === 'taxRegime') return value === 'new' ? this.i18n.t('New regime') : value === 'old' ? this.i18n.t('Old regime') : value;
     return value;
   }
 }

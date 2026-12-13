@@ -1,5 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { ApiService } from '../core/api.service';
+import { I18n } from '../core/i18n';
 import { Sweet } from '../shared/sweet';
 
 interface PayLine { side: string; name: string; amount: string; show?: boolean }
@@ -19,8 +20,8 @@ type PayTab = 'ctc' | 'months' | 'forms';
     <div class="page-head">
       <div>
         <span class="page-mark" aria-hidden="true"><i class="bi bi-wallet2"></i></span>
-        <p class="eyebrow">My pay</p>
-        <h1>Salary</h1>
+        <p class="eyebrow">{{ i18n.t('My pay') }}</p>
+        <h1>{{ i18n.t('Salary') }}</h1>
         <p class="lede">{{ tabLede }}</p>
       </div>
     </div>
@@ -28,40 +29,40 @@ type PayTab = 'ctc' | 'months' | 'forms';
     @if (view) {
       @if (allEmpty) {
         <section class="card pay-empty-panel">
-          <h2><i class="bi bi-wallet2"></i> Nothing published yet</h2>
+          <h2><i class="bi bi-wallet2"></i> {{ i18n.t('Nothing published yet') }}</h2>
           <ul class="pay-empty-list">
-            <li><strong>CTC breakup</strong><span class="muted">Payroll has not published a CTC yet.</span></li>
-            <li><strong>Monthly breakup</strong><span class="muted">No salary month has been published yet.</span></li>
-            <li><strong>Form 16</strong><span class="muted">No Form 16 has been published yet.</span></li>
+            <li><strong>{{ i18n.t('CTC breakup') }}</strong><span class="muted">{{ i18n.t('Payroll has not published a CTC yet.') }}</span></li>
+            <li><strong>{{ i18n.t('Monthly breakup') }}</strong><span class="muted">{{ i18n.t('No salary month has been published yet.') }}</span></li>
+            <li><strong>{{ i18n.t('Form 16') }}</strong><span class="muted">{{ i18n.t('No Form 16 has been published yet.') }}</span></li>
           </ul>
         </section>
       } @else {
-        <div class="seg-tabs page-tabs" role="tablist" aria-label="Salary sections">
+        <div class="seg-tabs page-tabs" role="tablist" [attr.aria-label]="i18n.t('Salary sections')">
           <button type="button" role="tab" [attr.aria-selected]="tab === 'ctc'" [class.is-on]="tab === 'ctc'" (click)="setTab('ctc')">
-            <i class="bi bi-pie-chart"></i> CTC breakup
+            <i class="bi bi-pie-chart"></i> {{ i18n.t('CTC breakup') }}
           </button>
           <button type="button" role="tab" [attr.aria-selected]="tab === 'months'" [class.is-on]="tab === 'months'" (click)="setTab('months')">
-            <i class="bi bi-calendar3"></i> Monthly breakup
+            <i class="bi bi-calendar3"></i> {{ i18n.t('Monthly breakup') }}
             @if (view.slips.length) { <span class="chip">{{ view.slips.length }}</span> }
           </button>
           <button type="button" role="tab" [attr.aria-selected]="tab === 'forms'" [class.is-on]="tab === 'forms'" (click)="setTab('forms')">
-            <i class="bi bi-file-earmark-text"></i> Form 16
+            <i class="bi bi-file-earmark-text"></i> {{ i18n.t('Form 16') }}
             @if (view.forms.length) { <span class="chip">{{ view.forms.length }}</span> }
           </button>
         </div>
 
         @if (tab === 'ctc') {
           <section class="card">
-            <h2><i class="bi bi-pie-chart"></i> CTC breakup</h2>
+            <h2><i class="bi bi-pie-chart"></i> {{ i18n.t('CTC breakup') }}</h2>
             @if (!view.structure) {
-              <p class="muted">Payroll has not published a CTC yet.</p>
+              <p class="muted">{{ i18n.t('Payroll has not published a CTC yet.') }}</p>
             } @else {
-              <p class="muted">From {{ view.structure.effectiveFrom }}</p>
+              <p class="muted">{{ i18n.t('From') }} {{ view.structure.effectiveFrom }}</p>
               <ul class="pay-lines">
                 @for (line of view.structure.lines; track line.name + line.side) {
                   <li><span>{{ line.name }} <span class="muted">{{ sideLabel(line.side) }}</span></span><strong>{{ line.amount }}</strong></li>
                 }
-                <li class="pay-net"><span>Annual CTC</span><strong>{{ view.structure.annual }}</strong></li>
+                <li class="pay-net"><span>{{ i18n.t('Annual CTC') }}</span><strong>{{ view.structure.annual }}</strong></li>
               </ul>
             }
           </section>
@@ -69,9 +70,9 @@ type PayTab = 'ctc' | 'months' | 'forms';
 
         @if (tab === 'months') {
           <section class="card">
-            <h2><i class="bi bi-calendar3"></i> Monthly breakup</h2>
+            <h2><i class="bi bi-calendar3"></i> {{ i18n.t('Monthly breakup') }}</h2>
             @if (!view.slips.length) {
-              <p class="muted">No salary month has been published yet.</p>
+              <p class="muted">{{ i18n.t('No salary month has been published yet.') }}</p>
             } @else {
               <div class="people-filters">
                 @for (slip of view.slips; track slip.id) {
@@ -89,12 +90,12 @@ type PayTab = 'ctc' | 'months' | 'forms';
                   @if (openSlip.facts.length) {
                     <dl class="slip-facts">
                       @for (fact of openSlip.facts; track fact.label) {
-                        <div><dt>{{ fact.label }}</dt><dd>{{ fact.value }}</dd></div>
+                        <div><dt>{{ i18n.t(fact.label) }}</dt><dd>{{ fact.value }}</dd></div>
                       }
                     </dl>
                   }
                   @for (group of slipGroups(openSlip.lines); track group.side) {
-                    <p class="slip-kicker">{{ group.label }}</p>
+                    <p class="slip-kicker">{{ i18n.t(group.label) }}</p>
                     <table>
                       <tbody>
                         @for (line of group.lines; track line.name) {
@@ -104,10 +105,10 @@ type PayTab = 'ctc' | 'months' | 'forms';
                     </table>
                   }
                   <table>
-                    <tbody><tr class="net"><td>Net pay</td><td class="amount">{{ openSlip.net }}</td></tr></tbody>
+                    <tbody><tr class="net"><td>{{ i18n.t('Net pay') }}</td><td class="amount">{{ openSlip.net }}</td></tr></tbody>
                   </table>
                   @if (openSlip.note) { <p class="muted">{{ openSlip.note }}</p> }
-                  <p class="muted">Net pay is the earnings minus the deductions payroll entered. A line left off this copy is still part of that net.</p>
+                  <p class="muted">{{ i18n.t('Net pay is the earnings minus the deductions payroll entered. A line left off this copy is still part of that net.') }}</p>
                 </section>
               }
             }
@@ -116,12 +117,12 @@ type PayTab = 'ctc' | 'months' | 'forms';
 
         @if (tab === 'forms') {
           <section class="card">
-            <h2><i class="bi bi-file-earmark-text"></i> Form 16</h2>
-            @if (!view.forms.length) { <p class="muted">No Form 16 has been published yet.</p> }
+            <h2><i class="bi bi-file-earmark-text"></i> {{ i18n.t('Form 16') }}</h2>
+            @if (!view.forms.length) { <p class="muted">{{ i18n.t('No Form 16 has been published yet.') }}</p> }
             @for (form of view.forms; track form.id) {
               <div class="row-between">
-                <strong>Financial year {{ form.year }}</strong>
-                <button type="button" class="btn btn-ghost" (click)="openForm(form.id, form.year)"><i class="bi bi-eye"></i> Preview</button>
+                <strong>{{ i18n.t('Financial year') }} {{ form.year }}</strong>
+                <button type="button" class="btn btn-ghost" (click)="openForm(form.id, form.year)"><i class="bi bi-eye"></i> {{ i18n.t('Preview') }}</button>
               </div>
             }
           </section>
@@ -133,6 +134,7 @@ type PayTab = 'ctc' | 'months' | 'forms';
 export class PayComponent implements OnInit {
   private readonly api = inject(ApiService);
   private readonly sweet = inject(Sweet);
+  readonly i18n = inject(I18n);
   private readonly tabKey = 'altamid.pay.tab';
   tab: PayTab = 'ctc';
   view: PayView | null = null;
@@ -141,9 +143,9 @@ export class PayComponent implements OnInit {
 
   get tabLede(): string {
     const lines: Record<PayTab, string> = {
-      ctc: 'Your annual CTC breakup as payroll published it. This screen does not calculate PF, ESI, or tax.',
-      months: 'Each published salary month with earnings, deductions, and net pay.',
-      forms: 'Tax certificates (Form 16) for financial years payroll has published.',
+      ctc: this.i18n.t('Your annual CTC breakup as payroll published it. This screen does not calculate PF, ESI, or tax.'),
+      months: this.i18n.t('Each published salary month with earnings, deductions, and net pay.'),
+      forms: this.i18n.t('Tax certificates (Form 16) for financial years payroll has published.'),
     };
     return lines[this.tab];
   }
@@ -163,9 +165,9 @@ export class PayComponent implements OnInit {
 
   slipGroups(lines: PayLine[]): Array<{ side: string; label: string; lines: PayLine[] }> {
     const order = [
-      { side: 'earning', label: 'Earnings' },
-      { side: 'deduction', label: 'Deductions' },
-      { side: 'employer', label: 'Employer contributions' },
+      { side: 'earning', label: this.i18n.t('Earnings') },
+      { side: 'deduction', label: this.i18n.t('Deductions') },
+      { side: 'employer', label: this.i18n.t('Employer contributions') },
     ];
     return order
       .map((group) => ({ ...group, lines: lines.filter((line) => line.side === group.side) }))
@@ -181,22 +183,22 @@ export class PayComponent implements OnInit {
       this.view = await this.api.get<PayView>('/v1/pay');
       this.selected = this.view.slips[0]?.id || '';
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not load your pay.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not load your pay.');
     }
   }
 
   sideLabel(side: string): string {
-    if (side === 'deduction') return 'deduction';
-    if (side === 'employer') return 'employer';
-    return 'earning';
+    if (side === 'deduction') return this.i18n.t('deduction');
+    if (side === 'employer') return this.i18n.t('employer');
+    return this.i18n.t('earning');
   }
 
   async openForm(id: string, year = ''): Promise<void> {
     try {
       const blob = await this.api.blob('/v1/pay/form/' + id);
-      await this.sweet.preview({ title: 'Form 16' + (year ? ' · FY ' + year : ''), subtitle: 'Tax certificate', blob, fileName: 'Form16' + (year ? '-' + year : '') + '.pdf' });
+      await this.sweet.preview({ title: this.i18n.t('Form 16') + (year ? ' · FY ' + year : ''), subtitle: this.i18n.t('Tax certificate'), blob, fileName: 'Form16' + (year ? '-' + year : '') + '.pdf' });
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not open that Form 16.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not open that Form 16.');
     }
   }
 }

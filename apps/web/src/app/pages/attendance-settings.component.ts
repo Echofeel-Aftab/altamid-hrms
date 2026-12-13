@@ -6,6 +6,7 @@ import { Person } from '../core/models';
 import { AttendanceSettings, OfficePoint, SettingsView, WEEKDAYS } from '../core/settings';
 import { Sweet } from '../shared/sweet';
 
+import { I18n } from '../core/i18n';
 const COUNTRIES = ('AE AF AL AM AO AR AT AU AZ BA BD BE BG BH BN BO BR BT BW BY CA CH CL CM CN CO CR CY CZ DE DK DZ EC EE EG ES ET FI FJ FR GB GE GH GR GT HK HR HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KR KW KZ LA LB LK LT LU LV MA MD MM MN MO MT MU MV MX MY MZ NA NG NL NO NP NZ OM PA PE PG PH PK PL PT PY QA RO RS RU RW SA SC SE SG SI SK SN TH TJ TN TR TT TW TZ UA UG US UY UZ VE VN YE ZA ZM ZW').split(' ');
 
 interface OfficeDraft extends OfficePoint { latText: string; lngText: string; busy: boolean; note: string; ok: boolean }
@@ -14,24 +15,24 @@ interface OfficeDraft extends OfficePoint { latText: string; lngText: string; bu
   selector: 'app-settings-attendance',
   imports: [FormsModule, RouterLink],
   template: `
-    @if (error) { <p class="form-error">{{ error }}</p> }
-    @if (ok) { <p class="form-ok">{{ ok }}</p> }
+    @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
+    @if (ok) { <p class="form-ok">{{ i18n.t(ok) }}</p> }
     <div class="att-stack">
       <section class="settings-card">
         <header class="settings-card-head">
           <span class="settings-icon"><i class="bi bi-geo-alt"></i></span>
           <div>
-            <h2>Where people can check in</h2>
-            <p>The server checks the location on every check-in. Check-out is always allowed and records where it happened.</p>
+            <h2>{{ i18n.t('Where people can check in') }}</h2>
+            <p>{{ i18n.t('The server checks the location on every check-in. Check-out is always allowed and records where it happened.') }}</p>
           </div>
         </header>
         <div class="settings-card-body">
-          <div class="scope-grid" role="radiogroup" aria-label="Check-in area">
+          <div class="scope-grid" role="radiogroup" [attr.aria-label]="i18n.t('Check-in area')">
             @for (item of scopes; track item.id) {
               <button type="button" role="radio" class="scope-tile" [class.is-active]="form.scope === item.id" [attr.aria-checked]="form.scope === item.id" (click)="form.scope = item.id">
                 <span class="scope-ico"><i [class]="item.icon"></i></span>
-                <strong>{{ item.label }}</strong>
-                <small>{{ item.hint }}</small>
+                <strong>{{ i18n.t(item.label) }}</strong>
+                <small>{{ i18n.t(item.hint) }}</small>
                 <i class="bi bi-check-circle-fill scope-tick" aria-hidden="true"></i>
               </button>
             }
@@ -39,11 +40,11 @@ interface OfficeDraft extends OfficePoint { latText: string; lngText: string; bu
 
           @if (form.scope === 'country') {
             <div class="scope-panel">
-              <label for="att-country">Country</label>
+              <label for="att-country">{{ i18n.t('Country') }}</label>
               <select id="att-country" name="country" [(ngModel)]="form.country">
                 @for (code of countries; track code) { <option [value]="code">{{ countryName(code) }}</option> }
               </select>
-              <p class="field-hint">The phone or browser shares its position, and the server looks up the country with OpenStreetMap. If the lookup is down, check-in waits and asks the person to try again.</p>
+              <p class="field-hint">{{ i18n.t('The phone or browser shares its position, and the server looks up the country with OpenStreetMap. If the lookup is down, check-in waits and asks the person to try again.') }}</p>
             </div>
           }
 
@@ -51,10 +52,10 @@ interface OfficeDraft extends OfficePoint { latText: string; lngText: string; bu
             <div class="scope-panel">
               <label class="check">
                 <input type="checkbox" name="ownOffice" [(ngModel)]="form.ownOffice">
-                <span><strong>Only at each person's own office</strong><small>Off lets anyone check in at any office below</small></span>
+                <span><strong>{{ i18n.t("Only at each person's own office") }}</strong><small>{{ i18n.t('Off lets anyone check in at any office below') }}</small></span>
               </label>
               @if (!offices.length) {
-                <p class="banner">No office locations exist yet. <a routerLink="/organisation">Add them in Organisation</a>, then set a check-in point here.</p>
+                <p class="banner">{{ i18n.t('No office locations exist yet.') }} <a routerLink="/organisation">{{ i18n.t('Add them in Organisation') }}</a>, then set a check-in point here.</p>
               }
               <div class="office-list">
                 @for (office of offices; track office.id) {
@@ -65,44 +66,44 @@ interface OfficeDraft extends OfficePoint { latText: string; lngText: string; bu
                         <strong>{{ office.name }}</strong>
                         <small>{{ where(office) }} · {{ office.people }} {{ office.people === 1 ? 'person' : 'people' }}</small>
                       </div>
-                      <span class="chip" [class.is-ok]="office.lat !== null" [class.is-warn]="office.lat === null">{{ office.lat !== null ? 'Point set' : 'Not set' }}</span>
+                      <span class="chip" [class.is-ok]="office.lat !== null" [class.is-warn]="office.lat === null">{{ office.lat !== null ? i18n.t('Point set') : i18n.t('Not set') }}</span>
                     </div>
                     <div class="office-fields">
-                      <div><label [for]="'lat-' + office.id">Latitude</label><input [id]="'lat-' + office.id" [name]="'lat-' + office.id" inputmode="decimal" [(ngModel)]="office.latText" placeholder="12.971599"></div>
-                      <div><label [for]="'lng-' + office.id">Longitude</label><input [id]="'lng-' + office.id" [name]="'lng-' + office.id" inputmode="decimal" [(ngModel)]="office.lngText" placeholder="77.594566"></div>
-                      <div><label [for]="'rad-' + office.id">Radius (metres)</label><input [id]="'rad-' + office.id" [name]="'rad-' + office.id" type="number" min="50" max="5000" step="10" [(ngModel)]="office.radius"></div>
+                      <div><label [for]="'lat-' + office.id">{{ i18n.t('Latitude') }}</label><input [id]="'lat-' + office.id" [name]="'lat-' + office.id" inputmode="decimal" [(ngModel)]="office.latText" placeholder="12.971599"></div>
+                      <div><label [for]="'lng-' + office.id">{{ i18n.t('Longitude') }}</label><input [id]="'lng-' + office.id" [name]="'lng-' + office.id" inputmode="decimal" [(ngModel)]="office.lngText" placeholder="77.594566"></div>
+                      <div><label [for]="'rad-' + office.id">{{ i18n.t('Radius (metres)') }}</label><input [id]="'rad-' + office.id" [name]="'rad-' + office.id" type="number" min="50" max="5000" step="10" [(ngModel)]="office.radius"></div>
                     </div>
                     <div class="actions">
-                      <button type="button" class="btn btn-ghost btn-sm" [disabled]="office.busy" (click)="here(office)"><i class="bi bi-crosshair"></i> Use my current location</button>
+                      <button type="button" class="btn btn-ghost btn-sm" [disabled]="office.busy" (click)="here(office)"><i class="bi bi-crosshair"></i> {{ i18n.t('Use my current location') }}</button>
                       @if (office.latText && office.lngText) {
-                        <a class="btn btn-ghost btn-sm" [href]="mapLink(office)" target="_blank" rel="noopener"><i class="bi bi-map"></i> Check on map</a>
+                        <a class="btn btn-ghost btn-sm" [href]="mapLink(office)" target="_blank" rel="noopener"><i class="bi bi-map"></i> {{ i18n.t('Check on map') }}</a>
                       }
-                      <button type="button" class="btn btn-primary btn-sm" [disabled]="office.busy" (click)="savePoint(office)"><i class="bi bi-check2"></i> Save point</button>
+                      <button type="button" class="btn btn-primary btn-sm" [disabled]="office.busy" (click)="savePoint(office)"><i class="bi bi-check2"></i> {{ i18n.t('Save point') }}</button>
                       @if (office.lat !== null) {
-                        <button type="button" class="btn btn-ghost btn-sm btn-danger" [disabled]="office.busy" (click)="clearPoint(office)">Remove point</button>
+                        <button type="button" class="btn btn-ghost btn-sm btn-danger" [disabled]="office.busy" (click)="clearPoint(office)">{{ i18n.t('Remove point') }}</button>
                       }
                     </div>
                     @if (office.note) { <p [class]="office.ok ? 'form-ok' : 'form-error'">{{ office.note }}</p> }
                   </article>
                 }
               </div>
-              <p class="field-hint">Stand inside the office and press “Use my current location”, or paste the coordinates from Google Maps (right-click the building). 150–300 m suits most offices; a large campus may need more.</p>
+              <p class="field-hint">{{ i18n.t('Stand inside the office and press “Use my current location”, or paste the coordinates from Google Maps (right-click the building). 150–300 m suits most offices; a large campus may need more.') }}</p>
             </div>
           }
 
           <div class="form-cols att-extra">
             <label class="check">
               <input type="checkbox" name="geo" [(ngModel)]="form.geo">
-              <span><strong>Record location on every check-in</strong><small>Also when anyone may check in from anywhere. The place shows in Who is in.</small></span>
+              <span><strong>{{ i18n.t('Record location on every check-in') }}</strong><small>{{ i18n.t('Also when anyone may check in from anywhere. The place shows in Who is in.') }}</small></span>
             </label>
             <div>
-              <label for="att-free">Can check in from anywhere</label>
+              <label for="att-free">{{ i18n.t('Can check in from anywhere') }}</label>
               <div class="free-picker">
                 @for (id of form.anywhere; track id) {
                   <span class="chip is-info">{{ personName(id) }} <button type="button" class="chip-x" [attr.aria-label]="'Remove ' + personName(id)" (click)="dropFree(id)"><i class="bi bi-x"></i></button></span>
                 }
                 <select id="att-free" name="free" [ngModel]="''" (ngModelChange)="addFree($event)">
-                  <option value="">Add a person — field sales, drivers…</option>
+                  <option value="">{{ i18n.t('Add a person — field sales, drivers…') }}</option>
                   @for (person of freeChoices; track person.id) { <option [value]="person.id">{{ person.name }} · {{ person.code }}</option> }
                 </select>
               </div>
@@ -114,20 +115,20 @@ interface OfficeDraft extends OfficePoint { latText: string; lngText: string; bu
               <div class="approval-head">
                 <span class="approval-ico"><i class="bi bi-geo-alt"></i></span>
                 <div>
-                  <h2 id="att-confirm">Change where people can check in?</h2>
+                  <h2 id="att-confirm">{{ i18n.t('Change where people can check in?') }}</h2>
                   <p>From the next check-in, {{ ruleLine }}. People outside it see a clear message and cannot check in until they are inside it.</p>
                 </div>
-                <span class="chip is-warn">Needs approval</span>
+                <span class="chip is-warn">{{ i18n.t('Needs approval') }}</span>
               </div>
               <div class="actions">
-                <button type="button" class="btn btn-primary" [disabled]="busy" (click)="save()"><i class="bi bi-check2"></i> {{ busy ? 'Saving…' : 'Approve and save' }}</button>
-                <button type="button" class="btn btn-ghost" (click)="confirming = false">Keep editing</button>
+                <button type="button" class="btn btn-primary" [disabled]="busy" (click)="save()"><i class="bi bi-check2"></i> {{ busy ? i18n.t('Saving…') : i18n.t('Approve and save') }}</button>
+                <button type="button" class="btn btn-ghost" (click)="confirming = false">{{ i18n.t('Keep editing') }}</button>
               </div>
             </section>
           }
           <div class="settings-savebar">
             <span>{{ ruleLine.charAt(0).toUpperCase() + ruleLine.slice(1) }}.</span>
-            <button class="btn btn-gold" type="button" [disabled]="busy" (click)="submit()"><i class="bi bi-check2"></i> Save check-in rules</button>
+            <button class="btn btn-gold" type="button" [disabled]="busy" (click)="submit()"><i class="bi bi-check2"></i> {{ i18n.t('Save check-in rules') }}</button>
           </div>
         </div>
       </section>
@@ -136,24 +137,24 @@ interface OfficeDraft extends OfficePoint { latText: string; lngText: string; bu
         <header class="settings-card-head">
           <span class="settings-icon"><i class="bi bi-clock"></i></span>
           <div>
-            <h2>Shift and capture</h2>
-            <p>The working day, late grace, and how people record time</p>
+            <h2>{{ i18n.t('Shift and capture') }}</h2>
+            <p>{{ i18n.t('The working day, late grace, and how people record time') }}</p>
           </div>
         </header>
         <div class="settings-card-body">
           <div class="settings-toggle-row">
-            <label class="check"><input type="checkbox" name="web" [(ngModel)]="form.web"> Web and phone check-in</label>
-            <label class="check"><input type="checkbox" name="biometric" [(ngModel)]="form.biometric"> Biometric readers</label>
-            <label class="check"><input type="checkbox" name="selfie" [(ngModel)]="form.selfie"> Selfie with check-in</label>
+            <label class="check"><input type="checkbox" name="web" [(ngModel)]="form.web"> {{ i18n.t('Web and phone check-in') }}</label>
+            <label class="check"><input type="checkbox" name="biometric" [(ngModel)]="form.biometric"> {{ i18n.t('Biometric readers') }}</label>
+            <label class="check"><input type="checkbox" name="selfie" [(ngModel)]="form.selfie"> {{ i18n.t('Selfie with check-in') }}</label>
           </div>
-          <p class="muted">Selfie capture is kept as a choice for when it is switched on. It is not collected yet.</p>
+          <p class="muted">{{ i18n.t('Selfie capture is kept as a choice for when it is switched on. It is not collected yet.') }}</p>
           <div class="field-grid">
-            <div><label for="shift-start">Shift start</label><input id="shift-start" name="shiftStart" type="time" [(ngModel)]="form.shiftStart"></div>
-            <div><label for="shift-end">Shift end</label><input id="shift-end" name="shiftEnd" type="time" [(ngModel)]="form.shiftEnd"></div>
-            <div><label for="grace">Late after (grace minutes)</label><input id="grace" name="graceMinutes" type="number" min="0" [(ngModel)]="form.graceMinutes"></div>
-            <div><label for="ot">Overtime after minutes</label><input id="ot" name="otAfterMinutes" type="number" min="0" [(ngModel)]="form.otAfterMinutes"></div>
+            <div><label for="shift-start">{{ i18n.t('Shift start') }}</label><input id="shift-start" name="shiftStart" type="time" [(ngModel)]="form.shiftStart"></div>
+            <div><label for="shift-end">{{ i18n.t('Shift end') }}</label><input id="shift-end" name="shiftEnd" type="time" [(ngModel)]="form.shiftEnd"></div>
+            <div><label for="grace">{{ i18n.t('Late after (grace minutes)') }}</label><input id="grace" name="graceMinutes" type="number" min="0" [(ngModel)]="form.graceMinutes"></div>
+            <div><label for="ot">{{ i18n.t('Overtime after minutes') }}</label><input id="ot" name="otAfterMinutes" type="number" min="0" [(ngModel)]="form.otAfterMinutes"></div>
           </div>
-          <h3 class="settings-subhead">Weekly off</h3>
+          <h3 class="settings-subhead">{{ i18n.t('Weekly off') }}</h3>
           <div class="settings-toggle-row">
             @for (day of days; track day.value) {
               <label class="check">
@@ -163,8 +164,8 @@ interface OfficeDraft extends OfficePoint { latText: string; lngText: string; bu
             }
           </div>
           <div class="settings-savebar">
-            <span>Times use Asia/Kolkata, the same clock as check-in. Saves shift, capture and weekly off together with the check-in rules above.</span>
-            <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> Save attendance</button>
+            <span>{{ i18n.t('Times use Asia/Kolkata, the same clock as check-in. Saves shift, capture and weekly off together with the check-in rules above.') }}</span>
+            <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ i18n.t('Save attendance') }}</button>
           </div>
         </div>
       </form>
@@ -172,6 +173,7 @@ interface OfficeDraft extends OfficePoint { latText: string; lngText: string; bu
   `,
 })
 export class SettingsAttendanceComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly sweet = inject(Sweet);
   readonly days = WEEKDAYS;

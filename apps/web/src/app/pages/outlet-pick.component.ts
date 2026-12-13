@@ -4,6 +4,7 @@ import { ApiService } from '../core/api.service';
 import { OutletChoice } from '../core/models';
 import { SessionStore } from '../core/session.store';
 
+import { I18n } from '../core/i18n';
 @Component({
   selector: 'app-outlet-pick',
   template: `
@@ -19,14 +20,14 @@ import { SessionStore } from '../core/session.store';
           <strong>{{ store.me?.company?.name }}</strong>
           <span>Hello {{ firstName }}</span>
         </div>
-        <h1>Which outlet are you working in?</h1>
-        <p class="auth-lead">Everything you see and add stays inside the outlet you choose. You can switch from the top bar at any time.</p>
+        <h1>{{ i18n.t('Which outlet are you working in?') }}</h1>
+        <p class="auth-lead">{{ i18n.t('Everything you see and add stays inside the outlet you choose. You can switch from the top bar at any time.') }}</p>
         <div class="outlet-pick-grid" role="list">
           @if (store.me?.outlets?.master) {
             <button type="button" class="outlet-pick-tile is-all" role="listitem" (click)="choose('all')">
               <i class="bi bi-diagram-3"></i>
-              <strong>All outlets</strong>
-              <small>See every outlet together. Choose one outlet to add records or run payroll.</small>
+              <strong>{{ i18n.t('All outlets') }}</strong>
+              <small>{{ i18n.t('See every outlet together. Choose one outlet to add records or run payroll.') }}</small>
             </button>
           }
           @for (outlet of outlets; track outlet.id) {
@@ -35,19 +36,20 @@ import { SessionStore } from '../core/session.store';
               <strong>{{ outlet.name }}</strong>
               <small>{{ place(outlet) }}</small>
               @if (!outlet.usable) {
-                <span class="outlet-pick-flag bad">Subscription paused</span>
+                <span class="outlet-pick-flag bad">{{ i18n.t('Subscription paused') }}</span>
               } @else if (!outlet.payroll) {
-                <span class="outlet-pick-flag">HR only, no payroll</span>
+                <span class="outlet-pick-flag">{{ i18n.t('HR only, no payroll') }}</span>
               }
             </button>
           }
         </div>
-        <button type="button" class="linkish outlet-pick-out" (click)="signOut()">Sign out</button>
+        <button type="button" class="linkish outlet-pick-out" (click)="signOut()">{{ i18n.t('Sign out') }}</button>
       </main>
     </div>
   `,
 })
 export class OutletPickComponent {
+  readonly i18n = inject(I18n);
   readonly store = inject(SessionStore);
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);

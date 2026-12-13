@@ -1,4 +1,5 @@
 import { Component, Injectable, NgZone, OnDestroy, inject, signal } from '@angular/core';
+import { I18n } from '../core/i18n';
 
 export type ToastKind = 'success' | 'error' | 'info' | 'warning';
 
@@ -16,6 +17,7 @@ let serial = 0;
 export class Toast {
   readonly items = signal<ToastItem[]>([]);
   private readonly timers = new Map<number, ReturnType<typeof setTimeout>>();
+  private readonly i18n = inject(I18n);
   private last = { text: '', at: 0 };
 
   success(text: string, title?: string): void { this.show('success', text, title); }
@@ -29,7 +31,14 @@ export class Toast {
     const now = Date.now();
     if (clean === this.last.text && now - this.last.at < 1500) return;
     this.last = { text: clean, at: now };
-    const item: ToastItem = { id: ++serial, kind, title: title || TITLES[kind], text: clean, ms: kind === 'error' ? 7000 : 4500, paused: false };
+    const item: ToastItem = {
+      id: ++serial,
+      kind,
+      title: this.i18n.t(title || TITLES[kind]),
+      text: clean,
+      ms: kind === 'error' ? 7000 : 4500,
+      paused: false,
+    };
     this.items.update((rows) => [...rows.slice(-3), item]);
     this.arm(item);
   }
@@ -71,7 +80,7 @@ export class Toast {
             <strong>{{ item.title }}</strong>
             <p>{{ item.text }}</p>
           </div>
-          <button type="button" class="toast-close" (click)="toast.close(item.id)" aria-label="Dismiss"><i class="bi bi-x"></i></button>
+          <button type="button" class="toast-close" (click)="toast.close(item.id)" [attr.aria-label]="i18n.t('Dismiss')"><i class="bi bi-x"></i></button>
           <span class="toast-timer" [style.animation-duration.ms]="item.ms"></span>
         </div>
       }
@@ -80,6 +89,7 @@ export class Toast {
 })
 export class ToastHostComponent implements OnDestroy {
   readonly toast = inject(Toast);
+  readonly i18n = inject(I18n);
   private readonly zone = inject(NgZone);
   private readonly seen = new WeakMap<Element, string>();
   private observer: MutationObserver | null = null;

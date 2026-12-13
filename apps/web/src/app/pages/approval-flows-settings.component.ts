@@ -4,6 +4,7 @@ import { ApiService } from '../core/api.service';
 import { errorText } from '../shared/kit';
 import { Toast } from '../shared/toast';
 
+import { I18n } from '../core/i18n';
 interface StepConfig { kind: string; personId?: string }
 interface FlowView {
   canEdit: boolean;
@@ -29,34 +30,34 @@ const HINTS: Record<string, string> = {
   template: `
     @if (view) {
       @if (!view.canEdit) {
-        <p class="banner" data-inline-message>You can view these flows. Only people with Settings access can change who approves each request.</p>
+        <p class="banner" data-inline-message>{{ i18n.t('You can view these flows. Only people with Settings access can change who approves each request.') }}</p>
       }
       <form class="settings-card" (ngSubmit)="save()">
         <header class="settings-card-head">
           <span class="settings-icon"><i class="bi bi-diagram-2"></i></span>
           <div>
-            <h2>Approval flows</h2>
-            <p>Choose who approves each request, in order, up to three steps. A request goes to the next step only after the one before approves it, and a decline at any step ends it. People see each step under My requests.</p>
+            <h2>{{ i18n.t('Approval flows') }}</h2>
+            <p>{{ i18n.t('Choose who approves each request, in order, up to three steps. A request goes to the next step only after the one before approves it, and a decline at any step ends it. People see each step under My requests.') }}</p>
           </div>
         </header>
         <div class="settings-card-body">
-          <p class="field-hint">Tip: pair this with <strong>Settings → Rules</strong> for leave types and reminder hours. Changes apply to <strong>new</strong> requests only.</p>
+          <p class="field-hint">{{ i18n.t('Tip: pair this with') }} <strong>{{ i18n.t('Settings → Rules') }}</strong> {{ i18n.t('for leave types and reminder hours. Changes apply to') }} <strong>{{ i18n.t('new') }}</strong> {{ i18n.t('requests only.') }}</p>
           <div class="af-list">
             @for (kind of view.kinds; track kind.key) {
               <div class="af-row">
-                <strong>{{ kind.label }}<small class="field-hint">{{ hint(kind.key) }}</small></strong>
+                <strong>{{ i18n.t(kind.label) }}<small class="field-hint">{{ hint(kind.key) }}</small></strong>
                 <div class="af-steps">
                   @for (step of view.flows[kind.key]; track $index; let last = $last) {
                     <span class="af-step">
                       <b>{{ $index + 1 }}</b>
-                      <label class="sr-only" [for]="'af-' + kind.key + '-' + $index">{{ kind.label }} step {{ $index + 1 }}</label>
+                      <label class="sr-only" [for]="'af-' + kind.key + '-' + $index">{{ i18n.t(kind.label) }} step {{ $index + 1 }}</label>
                       <select [id]="'af-' + kind.key + '-' + $index" [name]="'af-' + kind.key + '-' + $index" [(ngModel)]="step.kind" [disabled]="!view.canEdit">
-                        @for (option of view.steps; track option.key) { <option [value]="option.key">{{ option.label }}</option> }
+                        @for (option of view.steps; track option.key) { <option [value]="option.key">{{ i18n.t(option.label) }}</option> }
                       </select>
                       @if (step.kind === 'person') {
-                        <label class="sr-only" [for]="'af-p-' + kind.key + '-' + $index">Person</label>
+                        <label class="sr-only" [for]="'af-p-' + kind.key + '-' + $index">{{ i18n.t('Person') }}</label>
                         <select [id]="'af-p-' + kind.key + '-' + $index" [name]="'af-p-' + kind.key + '-' + $index" [(ngModel)]="step.personId" [disabled]="!view.canEdit">
-                          <option value="">Choose a person</option>
+                          <option value="">{{ i18n.t('Choose a person') }}</option>
                           @for (person of view.people; track person.id) { <option [value]="person.id">{{ person.name }} · {{ person.designation || person.code }}</option> }
                         </select>
                       }
@@ -67,27 +68,28 @@ const HINTS: Record<string, string> = {
                     @if (!last) { <i class="bi bi-arrow-right af-arrow" aria-hidden="true"></i> }
                   }
                   @if (view.canEdit && view.flows[kind.key].length < 3) {
-                    <button type="button" class="btn btn-ghost btn-sm" (click)="add(kind.key)"><i class="bi bi-plus-lg"></i> Add a step</button>
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="add(kind.key)"><i class="bi bi-plus-lg"></i> {{ i18n.t('Add a step') }}</button>
                   }
                 </div>
               </div>
             }
           </div>
-          <p class="field-hint">Reporting manager falls back to HR when someone has no manager. Manager's manager is skipped when there is none. HR and Payroll mean everyone with that role in the person's outlet. Owners and anyone with company-wide approvals can still decide at any step, and the request records it as an override. A change applies to new requests; ones already sent keep their steps.</p>
+          <p class="field-hint">{{ i18n.t("Reporting manager falls back to HR when someone has no manager. Manager's manager is skipped when there is none. HR and Payroll mean everyone with that role in the person's outlet. Owners and anyone with company-wide approvals can still decide at any step, and the request records it as an override. A change applies to new requests; ones already sent keep their steps.") }}</p>
           @if (view.canEdit) {
             <div class="settings-inline-save">
-              <button class="btn btn-ghost" type="button" (click)="reset()" [disabled]="busy">Use the defaults</button>
-              <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> Save approval flows</button>
+              <button class="btn btn-ghost" type="button" (click)="reset()" [disabled]="busy">{{ i18n.t('Use the defaults') }}</button>
+              <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ i18n.t('Save approval flows') }}</button>
             </div>
           }
         </div>
       </form>
     } @else if (failed) {
-      <p class="form-error">{{ failed }}</p>
+      <p class="form-error">{{ i18n.t(failed) }}</p>
     }
   `,
 })
 export class ApprovalFlowsSettingsComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly toast = inject(Toast);
   view: FlowView | null = null;

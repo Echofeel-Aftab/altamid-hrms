@@ -25,6 +25,7 @@ import { PasswordToggleDirective } from '../shared/password-toggle.directive';
 import { BrandSettingsComponent } from './brand-settings.component';
 import { SettingsAiComponent } from './settings-ai.component';
 
+import { I18n } from '../core/i18n';
 async function loadSettings(api: ApiService): Promise<SettingsView> {
   return api.get<SettingsView>('/v1/settings');
 }
@@ -38,78 +39,78 @@ function messageOf(error: unknown): string {
   imports: [FormsModule, BrandSettingsComponent],
   template: `
     <div class="settings-workspace">
-      <nav class="settings-toc" aria-label="General settings">
-        <p class="settings-toc-kicker">On this page</p>
+      <nav class="settings-toc" [attr.aria-label]="i18n.t('General settings')">
+        <p class="settings-toc-kicker">{{ i18n.t('On this page') }}</p>
         <button type="button" class="settings-toc-item" [class.is-active]="pane === 'company'" (click)="pane = 'company'">
           <i class="bi bi-building"></i>
-          <span><strong>Company</strong><small>Letterhead and tax ids</small></span>
+          <span><strong>{{ i18n.t('Company') }}</strong><small>{{ i18n.t('Letterhead and tax ids') }}</small></span>
         </button>
         <button type="button" class="settings-toc-item" [class.is-active]="pane === 'accounts'" (click)="pane = 'accounts'">
           <i class="bi bi-bank"></i>
-          <span><strong>Salary accounts</strong><small>{{ accounts.length ? accounts.length + ' account' + (accounts.length === 1 ? '' : 's') : 'Where salary is paid from' }}</small></span>
+          <span><strong>{{ i18n.t('Salary accounts') }}</strong><small>{{ accounts.length ? accounts.length + ' account' + (accounts.length === 1 ? '' : 's') : i18n.t('Where salary is paid from') }}</small></span>
         </button>
         <button type="button" class="settings-toc-item" [class.is-active]="pane === 'appearance'" (click)="pane = 'appearance'">
           <i class="bi bi-palette"></i>
-          <span><strong>Appearance</strong><small>Logo, colours, desk packing</small></span>
+          <span><strong>{{ i18n.t('Appearance') }}</strong><small>{{ i18n.t('Logo, colours, desk packing') }}</small></span>
         </button>
       </nav>
       <div class="settings-workspace-main">
         @if (pane === 'company') {
           <header class="settings-panel-head">
-            <h2><i class="bi bi-building"></i> Company</h2>
-            <p>Letterhead on payslips and letters, and the company's tax ids.</p>
+            <h2><i class="bi bi-building"></i> {{ i18n.t('Company') }}</h2>
+            <p>{{ i18n.t("Letterhead on payslips and letters, and the company's tax ids.") }}</p>
           </header>
-          @if (error) { <p class="form-error">{{ error }}</p> }
-          @if (ok) { <p class="form-ok">{{ ok }}</p> }
+          @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
+          @if (ok) { <p class="form-ok">{{ i18n.t(ok) }}</p> }
           <form class="settings-card" (ngSubmit)="save()">
             <header class="settings-card-head">
               <span class="settings-icon"><i class="bi bi-building"></i></span>
               <div>
-                <h2>Company</h2>
-                <p>Printed on payslips and letters</p>
+                <h2>{{ i18n.t('Company') }}</h2>
+                <p>{{ i18n.t('Printed on payslips and letters') }}</p>
               </div>
             </header>
             <div class="settings-card-body">
               <div class="field-grid">
-                <div><label for="co-name">Company name</label><input id="co-name" name="name" [(ngModel)]="name"></div>
-                <div><label for="co-legal">Legal name</label><input id="co-legal" name="legal" [(ngModel)]="legalName"></div>
-                <div class="span-2"><label for="co-address">Street address</label><textarea id="co-address" name="address" rows="2" [(ngModel)]="address"></textarea></div>
-                <div><label for="co-city">City</label><input id="co-city" name="city" [(ngModel)]="city"></div>
+                <div><label for="co-name">{{ i18n.t('Company name') }}</label><input id="co-name" name="name" [(ngModel)]="name"></div>
+                <div><label for="co-legal">{{ i18n.t('Legal name') }}</label><input id="co-legal" name="legal" [(ngModel)]="legalName"></div>
+                <div class="span-2"><label for="co-address">{{ i18n.t('Street address') }}</label><textarea id="co-address" name="address" rows="2" [(ngModel)]="address"></textarea></div>
+                <div><label for="co-city">{{ i18n.t('City') }}</label><input id="co-city" name="city" [(ngModel)]="city"></div>
                 <div>
-                  <label for="co-state">State</label>
+                  <label for="co-state">{{ i18n.t('State') }}</label>
                   <select id="co-state" name="state" [(ngModel)]="state">
                     @for (item of states; track item) { <option [value]="item">{{ item }}</option> }
                   </select>
                 </div>
-                <div><label for="co-zip">PIN / ZIP</label><input id="co-zip" name="zip" [(ngModel)]="zip"></div>
-                <div><label for="co-country">Country</label><input id="co-country" name="country" [(ngModel)]="country"></div>
-                <div><label for="co-phone">Phone</label><input id="co-phone" name="phone" [(ngModel)]="phone"></div>
-                <div><label for="co-email">Email</label><input id="co-email" name="email" type="email" [(ngModel)]="email"></div>
-                <div class="span-2"><label for="co-web">Website</label><input id="co-web" name="website" [(ngModel)]="website" placeholder="https://www.yourcompany.com"></div>
-                <div><label for="co-pan">Company PAN</label><input id="co-pan" name="pan" [(ngModel)]="pan"></div>
+                <div><label for="co-zip">{{ i18n.t('PIN / ZIP') }}</label><input id="co-zip" name="zip" [(ngModel)]="zip"></div>
+                <div><label for="co-country">{{ i18n.t('Country') }}</label><input id="co-country" name="country" [(ngModel)]="country"></div>
+                <div><label for="co-phone">{{ i18n.t('Phone') }}</label><input id="co-phone" name="phone" [(ngModel)]="phone"></div>
+                <div><label for="co-email">{{ i18n.t('Email') }}</label><input id="co-email" name="email" type="email" [(ngModel)]="email"></div>
+                <div class="span-2"><label for="co-web">{{ i18n.t('Website') }}</label><input id="co-web" name="website" [(ngModel)]="website" placeholder="https://www.yourcompany.com"></div>
+                <div><label for="co-pan">{{ i18n.t('Company PAN') }}</label><input id="co-pan" name="pan" [(ngModel)]="pan"></div>
                 <div><label for="co-gstin">GSTIN</label><input id="co-gstin" name="gstin" [(ngModel)]="gstin"></div>
                 <div><label for="co-tan">TAN</label><input id="co-tan" name="tan" [(ngModel)]="tan"></div>
               </div>
-              <p class="muted">The accounts salary is paid from are under <button type="button" class="link-btn" (click)="pane = 'accounts'">Salary accounts</button>.</p>
+              <p class="muted">{{ i18n.t('The accounts salary is paid from are under') }} <button type="button" class="link-btn" (click)="pane = 'accounts'">{{ i18n.t('Salary accounts') }}</button>.</p>
               <div class="settings-savebar">
-                <span>Existing payslips keep the letterhead they were issued with.</span>
-                <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> Save company</button>
+                <span>{{ i18n.t('Existing payslips keep the letterhead they were issued with.') }}</span>
+                <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ i18n.t('Save company') }}</button>
               </div>
             </div>
           </form>
         } @else if (pane === 'accounts') {
           <header class="settings-panel-head">
-            <h2><i class="bi bi-bank"></i> Salary accounts</h2>
-            <p>Company bank accounts that salary is paid from. Payroll makes one bank transfer file per account.</p>
+            <h2><i class="bi bi-bank"></i> {{ i18n.t('Salary accounts') }}</h2>
+            <p>{{ i18n.t('Company bank accounts that salary is paid from. Payroll makes one bank transfer file per account.') }}</p>
           </header>
-          @if (error) { <p class="form-error">{{ error }}</p> }
-          @if (ok) { <p class="form-ok">{{ ok }}</p> }
+          @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
+          @if (ok) { <p class="form-ok">{{ i18n.t(ok) }}</p> }
           <section class="settings-card">
             <header class="settings-card-head">
               <span class="settings-icon"><i class="bi bi-bank"></i></span>
               <div>
-                <h2>Accounts</h2>
-                <p>The default account pays everyone not tied to another account by location</p>
+                <h2>{{ i18n.t('Accounts') }}</h2>
+                <p>{{ i18n.t('The default account pays everyone not tied to another account by location') }}</p>
               </div>
             </header>
             <div class="settings-card-body">
@@ -119,46 +120,46 @@ function messageOf(error: unknown): string {
                     <div class="smtp-account-row" [class.is-off]="!row.active">
                       <div>
                         <strong>{{ row.label }}</strong>
-                        @if (row.isDefault) { <span class="pill warn">Default</span> }
-                        @if (!row.active) { <span class="pill">Off</span> }
-                        <div class="muted small">{{ row.name }} · {{ row.ifsc }} · {{ row.accountMask || 'No number' }}@if (row.accountName) { · {{ row.accountName }} }</div>
+                        @if (row.isDefault) { <span class="pill warn">{{ i18n.t('Default') }}</span> }
+                        @if (!row.active) { <span class="pill">{{ i18n.t('Off') }}</span> }
+                        <div class="muted small">{{ row.name }} · {{ row.ifsc }} · {{ row.accountMask || i18n.t('No number') }}@if (row.accountName) { · {{ row.accountName }} }</div>
                         <div class="muted small">{{ paysText(row) }}</div>
                       </div>
                       <div class="smtp-account-actions">
-                        @if (!row.isDefault && row.active) { <button type="button" class="btn btn-ghost btn-sm" (click)="makeDefault(row)" [disabled]="busy"><i class="bi bi-star"></i> Make default</button> }
-                        <button type="button" class="btn btn-ghost btn-sm" (click)="editAccount(row)"><i class="bi bi-pencil"></i> Edit</button>
-                        <button type="button" class="btn btn-ghost btn-sm" (click)="removeAccount(row)" [disabled]="busy"><i class="bi bi-trash"></i> Remove</button>
+                        @if (!row.isDefault && row.active) { <button type="button" class="btn btn-ghost btn-sm" (click)="makeDefault(row)" [disabled]="busy"><i class="bi bi-star"></i> {{ i18n.t('Make default') }}</button> }
+                        <button type="button" class="btn btn-ghost btn-sm" (click)="editAccount(row)"><i class="bi bi-pencil"></i> {{ i18n.t('Edit') }}</button>
+                        <button type="button" class="btn btn-ghost btn-sm" (click)="removeAccount(row)" [disabled]="busy"><i class="bi bi-trash"></i> {{ i18n.t('Remove') }}</button>
                       </div>
                     </div>
                   }
                 </div>
               } @else {
-                <p class="muted">No salary account yet. Add the current account salary is paid from. People keep their own bank details on their record.</p>
+                <p class="muted">{{ i18n.t('No salary account yet. Add the current account salary is paid from. People keep their own bank details on their record.') }}</p>
               }
               <form class="smtp-account-form" (ngSubmit)="saveAccount()">
-                <h3>{{ accountId ? 'Edit ' + accountDraft.label : 'Add a salary account' }}</h3>
+                <h3>{{ accountId ? i18n.t('Edit') + ' ' + accountDraft.label : i18n.t('Add a salary account') }}</h3>
                 <div class="field-grid">
-                  <div><label for="acc-label">Label</label><input id="acc-label" name="label" [(ngModel)]="accountDraft.label" placeholder="HDFC salary account" maxlength="60"></div>
-                  <div><label for="acc-bank">Bank name</label><input id="acc-bank" name="bankName" [(ngModel)]="accountDraft.bankName" list="acc-banks" placeholder="HDFC Bank" maxlength="80">
+                  <div><label for="acc-label">{{ i18n.t('Label') }}</label><input id="acc-label" name="label" [(ngModel)]="accountDraft.label" placeholder="HDFC salary account" maxlength="60"></div>
+                  <div><label for="acc-bank">{{ i18n.t('Bank name') }}</label><input id="acc-bank" name="bankName" [(ngModel)]="accountDraft.bankName" list="acc-banks" placeholder="HDFC Bank" maxlength="80">
                     <datalist id="acc-banks">@for (bank of banks; track bank) { <option [value]="bank"></option> }</datalist>
                   </div>
-                  <div><label for="acc-holder">Account name</label><input id="acc-holder" name="accountName" [(ngModel)]="accountDraft.accountName" [placeholder]="legalName || 'As printed on the cheque book'" maxlength="120"></div>
+                  <div><label for="acc-holder">{{ i18n.t('Account name') }}</label><input id="acc-holder" name="accountName" [(ngModel)]="accountDraft.accountName" [placeholder]="legalName || i18n.t('As printed on the cheque book')" maxlength="120"></div>
                   <div>
-                    <label for="acc-ifsc">IFSC</label>
+                    <label for="acc-ifsc">{{ i18n.t('IFSC') }}</label>
                     <input id="acc-ifsc" name="ifsc" [(ngModel)]="accountDraft.ifsc" (ngModelChange)="onAccountIfsc($event)" placeholder="HDFC0001234" maxlength="11" autocomplete="off">
                   </div>
                   <div>
-                    <label for="acc-no">Account number</label>
+                    <label for="acc-no">{{ i18n.t('Account number') }}</label>
                     <input id="acc-no" name="accountNumber" [(ngModel)]="accountDraft.accountNumber" inputmode="numeric" autocomplete="off" [placeholder]="accountHint || '9 to 18 digits'">
                   </div>
                   <div class="acc-flags">
-                    <label class="check"><input type="checkbox" name="isDefault" [(ngModel)]="accountDraft.isDefault"> Default account</label>
-                    <label class="check"><input type="checkbox" name="active" [(ngModel)]="accountDraft.active"> On</label>
+                    <label class="check"><input type="checkbox" name="isDefault" [(ngModel)]="accountDraft.isDefault"> {{ i18n.t('Default account') }}</label>
+                    <label class="check"><input type="checkbox" name="active" [(ngModel)]="accountDraft.active"> {{ i18n.t('On') }}</label>
                   </div>
                 </div>
                 @if (offices.length) {
-                  <h3 class="settings-subhead">Pays people at</h3>
-                  <p class="muted">Optional. Tick the locations this account pays. Anyone not covered is paid from the default account.</p>
+                  <h3 class="settings-subhead">{{ i18n.t('Pays people at') }}</h3>
+                  <p class="muted">{{ i18n.t('Optional. Tick the locations this account pays. Anyone not covered is paid from the default account.') }}</p>
                   <div class="acc-offices">
                     @for (office of offices; track office.id) {
                       <label class="check" [class.is-taken]="takenBy(office.id)">
@@ -169,36 +170,36 @@ function messageOf(error: unknown): string {
                   </div>
                 }
                 <div class="settings-savebar">
-                  <span>The number is stored encrypted and shown as the last four digits.</span>
-                  @if (accountId) { <button class="btn btn-ghost" type="button" (click)="resetAccount()">Cancel</button> }
-                  <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ accountId ? 'Save account' : 'Add account' }}</button>
+                  <span>{{ i18n.t('The number is stored encrypted and shown as the last four digits.') }}</span>
+                  @if (accountId) { <button class="btn btn-ghost" type="button" (click)="resetAccount()">{{ i18n.t('Cancel') }}</button> }
+                  <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ accountId ? i18n.t('Save account') : i18n.t('Add account') }}</button>
                 </div>
               </form>
             </div>
           </section>
         } @else {
           <header class="settings-panel-head">
-            <h2><i class="bi bi-palette"></i> Appearance</h2>
-            <p>Sidebar brand, document logo, colours, and how desk cards pack on Attendance and similar screens.</p>
+            <h2><i class="bi bi-palette"></i> {{ i18n.t('Appearance') }}</h2>
+            <p>{{ i18n.t('Sidebar brand, document logo, colours, and how desk cards pack on Attendance and similar screens.') }}</p>
           </header>
           <section class="settings-card">
             <header class="settings-card-head">
               <span class="settings-icon"><i class="bi bi-grid-1x2"></i></span>
               <div>
-                <h2>Desk card packing</h2>
-                <p>How multi-card desks fill the page. Saved on this browser.</p>
+                <h2>{{ i18n.t('Desk card packing') }}</h2>
+                <p>{{ i18n.t('How multi-card desks fill the page. Saved on this browser.') }}</p>
               </div>
             </header>
             <div class="settings-card-body">
-              <div class="fb-choice" role="radiogroup" aria-label="Desk card packing">
+              <div class="fb-choice" role="radiogroup" [attr.aria-label]="i18n.t('Desk card packing')">
                 <button type="button" class="btn" [class.btn-primary]="pack === 'masonry'" [class.btn-ghost]="pack !== 'masonry'" (click)="setDesk('masonry')">
-                  <i class="bi bi-grid-3x3-gap"></i> Masonry — fill gaps
+                  <i class="bi bi-grid-3x3-gap"></i> {{ i18n.t('Masonry — fill gaps') }}
                 </button>
                 <button type="button" class="btn" [class.btn-primary]="pack === 'classic'" [class.btn-ghost]="pack !== 'classic'" (click)="setDesk('classic')">
-                  <i class="bi bi-layout-sidebar-inset"></i> Classic — main + side
+                  <i class="bi bi-layout-sidebar-inset"></i> {{ i18n.t('Classic — main + side') }}
                 </button>
               </div>
-              <p class="muted" style="margin-top: 12px">Masonry packs punch clock, KPIs and lists into one dense board so empty space under the clock is filled. Classic keeps a left main card and a stacked right rail.</p>
+              <p class="muted" style="margin-top: 12px">{{ i18n.t('Masonry packs punch clock, KPIs and lists into one dense board so empty space under the clock is filled. Classic keeps a left main card and a stacked right rail.') }}</p>
             </div>
           </section>
           <app-brand-settings />
@@ -208,6 +209,7 @@ function messageOf(error: unknown): string {
   `,
 })
 export class SettingsGeneralComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly store = inject(SessionStore);
   private readonly sweet = inject(Sweet);
@@ -401,14 +403,14 @@ export class SettingsGeneralComponent implements OnInit {
   selector: 'app-settings-email',
   imports: [FormsModule, PasswordToggleDirective],
   template: `
-    @if (error) { <p class="form-error">{{ error }}</p> }
-    @if (ok) { <p class="form-ok">{{ ok }}</p> }
+    @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
+    @if (ok) { <p class="form-ok">{{ i18n.t(ok) }}</p> }
     <section class="settings-card">
       <header class="settings-card-head">
         <span class="settings-icon"><i class="bi bi-mailbox"></i></span>
         <div>
-          <h2>SMTP accounts</h2>
-          <p>Add one or more mailboxes, test each one, then map which mail type uses which sender</p>
+          <h2>{{ i18n.t('SMTP accounts') }}</h2>
+          <p>{{ i18n.t('Add one or more mailboxes, test each one, then map which mail type uses which sender') }}</p>
         </div>
       </header>
       <div class="settings-card-body">
@@ -418,9 +420,9 @@ export class SettingsGeneralComponent implements OnInit {
               <div class="smtp-account-row" [class.is-off]="!row.active">
                 <div>
                   <strong>{{ row.label }}</strong>
-                  @if (row.isDefault) { <span class="pill warn">Default</span> }
-                  @if (!row.active) { <span class="pill">Off</span> }
-                  @if (!row.hasPassword) { <span class="pill bad">No password</span> }
+                  @if (row.isDefault) { <span class="pill warn">{{ i18n.t('Default') }}</span> }
+                  @if (!row.active) { <span class="pill">{{ i18n.t('Off') }}</span> }
+                  @if (!row.hasPassword) { <span class="pill bad">{{ i18n.t('No password') }}</span> }
                   <div class="muted small">{{ row.fromName }} · {{ row.fromEmail || row.username }}</div>
                   <div class="muted small">{{ row.username }} · {{ row.host }}:{{ row.port }} · {{ row.encryption.toUpperCase() }}</div>
                   @if (usesOf(row.id).length) {
@@ -430,29 +432,29 @@ export class SettingsGeneralComponent implements OnInit {
                       }
                     </div>
                   } @else if (row.isDefault) {
-                    <div class="muted small">Fallback for any mail type without its own mailbox</div>
+                    <div class="muted small">{{ i18n.t('Fallback for any mail type without its own mailbox') }}</div>
                   }
                   @if (row.lastTest) {
                     <div class="muted small" data-inline-message [class.form-ok]="row.lastTest.ok" [class.form-error]="!row.lastTest.ok">{{ row.lastTest.message }}</div>
                   }
                 </div>
                 <div class="smtp-account-actions">
-                  <button type="button" class="btn btn-ghost btn-sm" (click)="test(row)" [disabled]="busy || !row.hasPassword"><i class="bi bi-send"></i> Test</button>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="test(row)" [disabled]="busy || !row.hasPassword"><i class="bi bi-send"></i> {{ i18n.t('Test') }}</button>
                   @if (!row.isDefault && row.active) {
-                    <button type="button" class="btn btn-ghost btn-sm" (click)="makeDefault(row)" [disabled]="busy"><i class="bi bi-star"></i> Default</button>
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="makeDefault(row)" [disabled]="busy"><i class="bi bi-star"></i> {{ i18n.t('Default') }}</button>
                   }
-                  <button type="button" class="btn btn-ghost btn-sm" (click)="edit(row)"><i class="bi bi-pencil"></i> Edit</button>
-                  <button type="button" class="btn btn-ghost btn-sm" (click)="remove(row)" [disabled]="busy"><i class="bi bi-trash"></i> Remove</button>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="edit(row)"><i class="bi bi-pencil"></i> {{ i18n.t('Edit') }}</button>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="remove(row)" [disabled]="busy"><i class="bi bi-trash"></i> {{ i18n.t('Remove') }}</button>
                 </div>
               </div>
             }
           </div>
         } @else {
-          <p class="muted">No SMTP accounts yet. Add Gmail (app password), Outlook, Zoho or any SMTP sender. Then map payslips, leave, hiring and more below.</p>
+          <p class="muted">{{ i18n.t('No SMTP accounts yet. Add Gmail (app password), Outlook, Zoho or any SMTP sender. Then map payslips, leave, hiring and more below.') }}</p>
         }
         <form class="smtp-account-form" (ngSubmit)="saveAccount()">
-          <h3>{{ editing ? 'Edit account' : 'Add SMTP account' }}</h3>
-          <div class="smtp-presets" role="group" aria-label="Provider presets">
+          <h3>{{ editing ? i18n.t('Edit account') : i18n.t('Add SMTP account') }}</h3>
+          <div class="smtp-presets" role="group" [attr.aria-label]="i18n.t('Provider presets')">
             @for (preset of presets; track preset.id) {
               <button type="button" class="smtp-preset" [class.is-active]="host === preset.host && encryption === preset.encryption" (click)="applyPreset(preset)">
                 <strong>{{ preset.label }}</strong>
@@ -461,32 +463,32 @@ export class SettingsGeneralComponent implements OnInit {
             }
           </div>
           <div class="field-grid">
-            <div><label for="smtp-label">Label</label><input id="smtp-label" name="label" [(ngModel)]="label" placeholder="Payslip mailbox" maxlength="60"></div>
-            <div><label for="smtp-user">Username / login email</label><input id="smtp-user" name="username" type="email" [(ngModel)]="username" placeholder="altamidsolutions@gmail.com"></div>
-            <div><label for="smtp-host">Host</label><input id="smtp-host" name="host" [(ngModel)]="host" maxlength="120"></div>
-            <div><label for="smtp-port">Port</label><input id="smtp-port" name="port" type="number" [(ngModel)]="port" min="1" max="65535"></div>
+            <div><label for="smtp-label">{{ i18n.t('Label') }}</label><input id="smtp-label" name="label" [(ngModel)]="label" [placeholder]="i18n.t('Payslip mailbox')" maxlength="60"></div>
+            <div><label for="smtp-user">{{ i18n.t('Username / login email') }}</label><input id="smtp-user" name="username" type="email" [(ngModel)]="username" placeholder="altamidsolutions@gmail.com"></div>
+            <div><label for="smtp-host">{{ i18n.t('Host') }}</label><input id="smtp-host" name="host" [(ngModel)]="host" maxlength="120"></div>
+            <div><label for="smtp-port">{{ i18n.t('Port') }}</label><input id="smtp-port" name="port" type="number" [(ngModel)]="port" min="1" max="65535"></div>
             <div>
-              <label for="smtp-enc">Encryption</label>
+              <label for="smtp-enc">{{ i18n.t('Encryption') }}</label>
               <select id="smtp-enc" name="encryption" [(ngModel)]="encryption" (ngModelChange)="onEncryption($event)">
-                <option value="tls">TLS (587)</option>
-                <option value="ssl">SSL (465)</option>
+                <option value="tls">{{ i18n.t('TLS (587)') }}</option>
+                <option value="ssl">{{ i18n.t('SSL (465)') }}</option>
               </select>
             </div>
             <div>
-              <label for="smtp-pass">App password</label>
-              <input id="smtp-pass" name="password" type="password" [(ngModel)]="password" [placeholder]="editing ? 'Saved — leave blank to keep' : 'App password or SMTP password'" autocomplete="new-password">
+              <label for="smtp-pass">{{ i18n.t('App password') }}</label>
+              <input id="smtp-pass" name="password" type="password" [(ngModel)]="password" [placeholder]="editing ? i18n.t('Saved — leave blank to keep') : i18n.t('App password or SMTP password')" autocomplete="new-password">
             </div>
-            <div><label for="smtp-from">From name</label><input id="smtp-from" name="fromName" [(ngModel)]="fromName" placeholder="Company HR" maxlength="80"></div>
-            <div><label for="smtp-reply">From / reply-to email</label><input id="smtp-reply" name="fromEmail" type="email" [(ngModel)]="fromEmail" placeholder="Usually the same as the username"></div>
+            <div><label for="smtp-from">{{ i18n.t('From name') }}</label><input id="smtp-from" name="fromName" [(ngModel)]="fromName" [placeholder]="i18n.t('Company HR')" maxlength="80"></div>
+            <div><label for="smtp-reply">{{ i18n.t('From / reply-to email') }}</label><input id="smtp-reply" name="fromEmail" type="email" [(ngModel)]="fromEmail" [placeholder]="i18n.t('Usually the same as the username')"></div>
           </div>
           <div class="settings-toggle-row">
-            <label class="check"><input type="checkbox" name="active" [(ngModel)]="active"> Active — can send mail</label>
-            <label class="check"><input type="checkbox" name="isDefault" [(ngModel)]="isDefault" [disabled]="!active"> System default / fallback</label>
+            <label class="check"><input type="checkbox" name="active" [(ngModel)]="active"> {{ i18n.t('Active — can send mail') }}</label>
+            <label class="check"><input type="checkbox" name="isDefault" [(ngModel)]="isDefault" [disabled]="!active"> {{ i18n.t('System default / fallback') }}</label>
           </div>
-          <p class="field-hint">Gmail needs an <strong>app password</strong> (Google Account → Security), not your normal login password. The default mailbox is used whenever a mail type has no specific account.</p>
+          <p class="field-hint">{{ i18n.t('Gmail needs an') }} <strong>{{ i18n.t('app password') }}</strong> (Google Account → Security), not your normal login password. The default mailbox is used whenever a mail type has no specific account.</p>
           <div class="settings-inline-save">
-            <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ editing ? 'Update account' : 'Add account' }}</button>
-            @if (editing) { <button class="btn btn-ghost" type="button" (click)="clear()">Cancel edit</button> }
+            <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ editing ? i18n.t('Update account') : i18n.t('Add account') }}</button>
+            @if (editing) { <button class="btn btn-ghost" type="button" (click)="clear()">{{ i18n.t('Cancel edit') }}</button> }
           </div>
         </form>
       </div>
@@ -495,21 +497,21 @@ export class SettingsGeneralComponent implements OnInit {
       <header class="settings-card-head">
         <span class="settings-icon"><i class="bi bi-diagram-3"></i></span>
         <div>
-          <h2>Default account by mail type</h2>
-          <p>Each group of emails can send from a different mailbox. Leave blank to use the default.</p>
+          <h2>{{ i18n.t('Default account by mail type') }}</h2>
+          <p>{{ i18n.t('Each group of emails can send from a different mailbox. Leave blank to use the default.') }}</p>
         </div>
       </header>
       <form class="settings-card-body" (ngSubmit)="savePurposes()">
         @if (!accounts.length) {
-          <p class="muted">Add at least one SMTP account first.</p>
+          <p class="muted">{{ i18n.t('Add at least one SMTP account first.') }}</p>
         } @else if (!readyAccounts.length) {
-          <p class="banner warn"><i class="bi bi-exclamation-triangle"></i> Turn on an account and save its password before mapping mail types.</p>
+          <p class="banner warn"><i class="bi bi-exclamation-triangle"></i> {{ i18n.t('Turn on an account and save its password before mapping mail types.') }}</p>
         } @else {
           <div class="smtp-purpose-grid">
             @for (item of purposeLabels; track item.key) {
               <div class="smtp-purpose-card">
-                <label [for]="'purpose-' + item.key">{{ item.label }}</label>
-                <p class="field-hint">{{ item.hint }}</p>
+                <label [for]="'purpose-' + item.key">{{ i18n.t(item.label) }}</label>
+                <p class="field-hint">{{ i18n.t(item.hint) }}</p>
                 <select [id]="'purpose-' + item.key" [name]="item.key" [(ngModel)]="purposes[item.key]">
                   <option value="">Use the default mailbox{{ defaultLabel }}</option>
                   @for (row of readyAccounts; track row.id) {
@@ -517,14 +519,14 @@ export class SettingsGeneralComponent implements OnInit {
                   }
                 </select>
                 @if (purposeWarning(item.key); as warn) {
-                  <p class="form-error" data-inline-message>{{ warn }}</p>
+                  <p class="form-error" data-inline-message>{{ i18n.t(warn) }}</p>
                 }
               </div>
             }
           </div>
-          <p class="field-hint">Templates in Settings → Templates follow these groups when they send. Test each mailbox above before publishing automatic mail.</p>
+          <p class="field-hint">{{ i18n.t('Templates in Settings → Templates follow these groups when they send. Test each mailbox above before publishing automatic mail.') }}</p>
           <div class="settings-inline-save">
-            <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> Save mail routing</button>
+            <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ i18n.t('Save mail routing') }}</button>
           </div>
         }
       </form>
@@ -532,6 +534,7 @@ export class SettingsGeneralComponent implements OnInit {
   `,
 })
 export class SettingsEmailComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly sweet = inject(Sweet);
   readonly purposeLabels = PURPOSE_LABELS;
@@ -739,13 +742,13 @@ export class SettingsEmailComponent implements OnInit {
   selector: 'app-settings-integrations',
   imports: [FormsModule, SettingsAiComponent, PasswordToggleDirective],
   template: `
-    @if (error) { <p class="form-error">{{ error }}</p> }
-    @if (ok) { <p class="form-ok">{{ ok }}</p> }
+    @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
+    @if (ok) { <p class="form-ok">{{ i18n.t(ok) }}</p> }
     @if (issuedKey) {
-      <p class="form-ok" data-inline-message>Copy this API key now. It will not be shown again.<br><strong>{{ issuedKey }}</strong></p>
+      <p class="form-ok" data-inline-message>{{ i18n.t('Copy this API key now. It will not be shown again.') }}<br><strong>{{ issuedKey }}</strong></p>
     }
     @if (showAi) {
-      <div class="int-back"><button type="button" class="btn btn-ghost btn-sm" (click)="closeAi()"><i class="bi bi-arrow-left"></i> All connections</button></div>
+      <div class="int-back"><button type="button" class="btn btn-ghost btn-sm" (click)="closeAi()"><i class="bi bi-arrow-left"></i> {{ i18n.t('All connections') }}</button></div>
       <app-settings-ai />
     } @else if (!current) {
       <div class="integration-cards">
@@ -754,19 +757,19 @@ export class SettingsEmailComponent implements OnInit {
           <div class="integration-card-main">
             <span class="integration-card-icon"><i class="bi bi-stars"></i></span>
             <span class="integration-card-body">
-              <strong>AI assistant</strong>
+              <strong>{{ i18n.t('AI assistant') }}</strong>
               <small>{{ aiBlurb }}</small>
             </span>
-            <span class="integration-status" [class.is-on]="aiOn" [class.is-off]="!aiOn">{{ aiOn ? 'On' : 'Off' }}</span>
+            <span class="integration-status" [class.is-on]="aiOn" [class.is-off]="!aiOn">{{ aiOn ? 'On' : i18n.t('Off') }}</span>
           </div>
           <p class="integration-card-last"><span class="pill pill-scope" [class.ok]="aiScope().kind === 'ok'" [class.warn]="aiScope().kind === 'warn'">{{ aiScope().label }}</span></p>
           @if (ai?.lastTest; as lastTest) {
             <p class="integration-card-last" [class.is-ok]="lastTest.ok" [class.is-err]="!lastTest.ok">{{ testLine(lastTest) }}</p>
           }
           <div class="integration-card-actions">
-            <button type="button" class="btn btn-ghost btn-sm" (click)="openAi()">Configure</button>
-            <button type="button" class="btn btn-sm" (click)="testAi()" [disabled]="busy || !ai?.accounts?.length">Test</button>
-            <button type="button" class="btn btn-ghost btn-sm" (click)="showAiInfo()"><i class="bi bi-info-circle"></i> Info</button>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="openAi()">{{ i18n.t('Configure') }}</button>
+            <button type="button" class="btn btn-sm" (click)="testAi()" [disabled]="busy || !ai?.accounts?.length">{{ i18n.t('Test') }}</button>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="showAiInfo()"><i class="bi bi-info-circle"></i> {{ i18n.t('Info') }}</button>
           </div>
         </article>
         }
@@ -775,7 +778,7 @@ export class SettingsEmailComponent implements OnInit {
             <div class="integration-card-main">
               <span class="integration-card-icon"><i [class]="icon(card.key)"></i></span>
               <span class="integration-card-body">
-                <strong>{{ card.title }}</strong>
+                <strong>{{ i18n.t(card.title) }}</strong>
                 <small>{{ card.key === 'api' ? card.blurb : card.providerLabel + ' · ' + card.blurb }}</small>
               </span>
               <span class="integration-status" [class.is-on]="card.status === 'on'" [class.is-off]="card.status !== 'on'">{{ card.statusLabel }}</span>
@@ -787,26 +790,24 @@ export class SettingsEmailComponent implements OnInit {
               <p class="integration-card-last" [class.is-ok]="card.lastTest.ok" [class.is-err]="!card.lastTest.ok">{{ testLine(card.lastTest) }}</p>
             }
             <div class="integration-card-actions">
-              <button type="button" class="btn btn-ghost btn-sm" (click)="open(card)">Configure</button>
-              <button type="button" class="btn btn-sm" (click)="test(card)" [disabled]="busy">Test</button>
-              <button type="button" class="btn btn-ghost btn-sm" (click)="showInfo(card)"><i class="bi bi-info-circle"></i> Info</button>
+              <button type="button" class="btn btn-ghost btn-sm" (click)="open(card)">{{ i18n.t('Configure') }}</button>
+              <button type="button" class="btn btn-sm" (click)="test(card)" [disabled]="busy">{{ i18n.t('Test') }}</button>
+              <button type="button" class="btn btn-ghost btn-sm" (click)="showInfo(card)"><i class="bi bi-info-circle"></i> {{ i18n.t('Info') }}</button>
             </div>
           </article>
         }
       </div>
       <p class="muted small">
-        <strong>On / Ready</strong> means credentials are saved and usable.
-        The pill under each title says whether HRMS already uses that link (AI, biometrics, bank file, webhooks, API) or only stores and tests it for now (WhatsApp, SMS, accounting).
-        Test checks the provider without sending staff messages.
+        <strong>{{ i18n.t('On / Ready') }}</strong> {{ i18n.t('means credentials are saved and usable. The pill under each title says whether HRMS already uses that link (AI, biometrics, bank file, webhooks, API) or only stores and tests it for now (WhatsApp, SMS, accounting). Test checks the provider without sending staff messages.') }}
       </p>
     } @else if (multiChannel(current.key)) {
-      <div class="int-back"><button type="button" class="btn btn-ghost btn-sm" (click)="close()"><i class="bi bi-arrow-left"></i> All connections</button></div>
+      <div class="int-back"><button type="button" class="btn btn-ghost btn-sm" (click)="close()"><i class="bi bi-arrow-left"></i> {{ i18n.t('All connections') }}</button></div>
       <section class="settings-card">
         <header class="settings-card-head">
           <span class="settings-icon"><i [class]="icon(current.key)"></i></span>
           <div>
-            <h2>{{ current.title }}</h2>
-            <p>{{ current.summary }}</p>
+            <h2>{{ i18n.t(current.title) }}</h2>
+            <p>{{ i18n.t(current.summary) }}</p>
           </div>
           <span class="integration-status" [class.is-on]="current.status === 'on'" [class.is-off]="current.status !== 'on'">{{ current.statusLabel }}</span>
         </header>
@@ -817,47 +818,47 @@ export class SettingsEmailComponent implements OnInit {
                 <div class="smtp-account-row" [class.is-off]="!row.enabled">
                   <div>
                     <strong>{{ row.label }}</strong>
-                    @if (row.isDefault) { <span class="pill warn">Default</span> }
-                    @if (!row.enabled) { <span class="pill">Off</span> }
+                    @if (row.isDefault) { <span class="pill warn">{{ i18n.t('Default') }}</span> }
+                    @if (!row.enabled) { <span class="pill">{{ i18n.t('Off') }}</span> }
                     <div class="muted small">{{ row.providerLabel }}@if (row.purpose) { · {{ row.purpose }} }</div>
                     @if (row.lastTest) {
                       <div class="muted small" data-inline-message [class.form-ok]="row.lastTest.ok" [class.form-error]="!row.lastTest.ok">{{ row.lastTest.message }}</div>
                     }
                   </div>
                   <div class="smtp-account-actions">
-                    @if (!row.isDefault && row.enabled) { <button type="button" class="btn btn-ghost btn-sm" (click)="makeDefault(row)" [disabled]="busy"><i class="bi bi-star"></i> Default</button> }
-                    <button type="button" class="btn btn-ghost btn-sm" (click)="testAccount(row)" [disabled]="busy">Test</button>
-                    <button type="button" class="btn btn-ghost btn-sm" (click)="editAccount(row)"><i class="bi bi-pencil"></i> Edit</button>
-                    <button type="button" class="btn btn-ghost btn-sm" (click)="removeAccount(row)" [disabled]="busy"><i class="bi bi-trash"></i> Remove</button>
+                    @if (!row.isDefault && row.enabled) { <button type="button" class="btn btn-ghost btn-sm" (click)="makeDefault(row)" [disabled]="busy"><i class="bi bi-star"></i> {{ i18n.t('Default') }}</button> }
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="testAccount(row)" [disabled]="busy">{{ i18n.t('Test') }}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="editAccount(row)"><i class="bi bi-pencil"></i> {{ i18n.t('Edit') }}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="removeAccount(row)" [disabled]="busy"><i class="bi bi-trash"></i> {{ i18n.t('Remove') }}</button>
                   </div>
                 </div>
               }
             </div>
           } @else {
-            <p class="muted">No accounts yet. Add one provider connection below.</p>
+            <p class="muted">{{ i18n.t('No accounts yet. Add one provider connection below.') }}</p>
           }
           <form class="smtp-account-form" (ngSubmit)="saveAccount()" novalidate>
-            <h3>{{ editingAccountId ? 'Edit connection' : 'Add connection' }}</h3>
+            <h3>{{ editingAccountId ? i18n.t('Edit connection') : i18n.t('Add connection') }}</h3>
             <div class="field-grid">
-              <div><label for="int-acc-label">Label</label><input id="int-acc-label" name="accLabel" [(ngModel)]="accountLabel" placeholder="Payslip WhatsApp"></div>
-              <div><label for="int-acc-purpose">Purpose tag (optional)</label><input id="int-acc-purpose" name="accPurpose" [(ngModel)]="accountPurpose" placeholder="payslip, leave, alerts…" maxlength="40"></div>
+              <div><label for="int-acc-label">{{ i18n.t('Label') }}</label><input id="int-acc-label" name="accLabel" [(ngModel)]="accountLabel" [placeholder]="i18n.t('Payslip WhatsApp')"></div>
+              <div><label for="int-acc-purpose">{{ i18n.t('Purpose tag (optional)') }}</label><input id="int-acc-purpose" name="accPurpose" [(ngModel)]="accountPurpose" [placeholder]="i18n.t('payslip, leave, alerts…')" maxlength="40"></div>
             </div>
-            <label class="check"><input type="checkbox" name="enabled" [(ngModel)]="enabled"> Use this connection</label>
+            <label class="check"><input type="checkbox" name="enabled" [(ngModel)]="enabled"> {{ i18n.t('Use this connection') }}</label>
             <div class="int-provider">
-              <label for="int-provider">{{ current.key === 'webhook' ? 'Where to post' : 'Provider' }}</label>
+              <label for="int-provider">{{ current.key === 'webhook' ? i18n.t('Where to post') : i18n.t('Provider') }}</label>
               <select id="int-provider" name="provider" [(ngModel)]="providerId" (ngModelChange)="errors = {}">
-                @for (item of providers; track item.id) { <option [value]="item.id">{{ item.label }} · {{ item.region }}</option> }
+                @for (item of providers; track item.id) { <option [value]="item.id">{{ i18n.t(item.label) }} · {{ item.region }}</option> }
               </select>
               @if (provider) {
                 <p class="int-check">
-                  <span class="chip" [class.is-ok]="provider.check === 'live'">{{ provider.check === 'live' ? 'Live check' : 'Format check' }}</span>
+                  <span class="chip" [class.is-ok]="provider.check === 'live'">{{ provider.check === 'live' ? i18n.t('Live check') : i18n.t('Format check') }}</span>
                   <span>{{ provider.checkNote }}</span>
                 </p>
               }
             </div>
             @if (provider && provider.setup.length) {
               <div class="int-setup">
-                <strong><i class="bi bi-signpost-split"></i> Where to find these</strong>
+                <strong><i class="bi bi-signpost-split"></i> {{ i18n.t('Where to find these') }}</strong>
                 <ol>@for (step of provider.setup; track step) { <li>{{ step }}</li> }</ol>
               </div>
             }
@@ -865,55 +866,55 @@ export class SettingsEmailComponent implements OnInit {
               <div class="field-grid">
                 @for (field of visible(); track field.key) {
                   <div [class.span-2]="field.kind === 'url' || field.kind === 'secret' && field.key !== 'authToken'">
-                    <label [for]="'int-' + field.key">{{ field.label }}@if (field.required) { <span class="int-req" aria-hidden="true">*</span> }</label>
+                    <label [for]="'int-' + field.key">{{ i18n.t(field.label) }}@if (field.required) { <span class="int-req" aria-hidden="true">*</span> }</label>
                     @if (field.kind === 'select') {
                       <select [id]="'int-' + field.key" [name]="'f-' + field.key" [ngModel]="draft().fields[field.key]" (ngModelChange)="setField(field, $event)">
-                        @for (option of field.options || []; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+                        @for (option of field.options || []; track option.value) { <option [value]="option.value">{{ i18n.t(option.label) }}</option> }
                       </select>
                     } @else if (field.kind === 'secret') {
-                      <input [id]="'int-' + field.key" [name]="'s-' + field.key" type="password" autocomplete="new-password" [ngModel]="draft().secrets[field.key]" (ngModelChange)="setSecret(field, $event)" [placeholder]="savedMask(field) ? 'Saved ' + savedMask(field) + ' — leave blank to keep' : field.placeholder || ''" [class.is-invalid]="errors[field.key]" [attr.aria-invalid]="!!errors[field.key]">
+                      <input [id]="'int-' + field.key" [name]="'s-' + field.key" type="password" autocomplete="new-password" [ngModel]="draft().secrets[field.key]" (ngModelChange)="setSecret(field, $event)" [placeholder]="savedMask(field) ? i18n.t('Saved ') + savedMask(field) + ' — leave blank to keep' : field.placeholder || ''" [class.is-invalid]="errors[field.key]" [attr.aria-invalid]="!!errors[field.key]">
                     } @else {
                       <input [id]="'int-' + field.key" [name]="'f-' + field.key" [type]="field.kind === 'url' ? 'url' : 'text'" [ngModel]="draft().fields[field.key]" (ngModelChange)="setField(field, $event)" [placeholder]="field.placeholder || ''" [attr.maxlength]="field.max || null" [class.is-invalid]="errors[field.key]" [attr.aria-invalid]="!!errors[field.key]">
                     }
                     @if (errors[field.key]) { <p class="int-error">{{ errors[field.key] }}</p> }
-                    @else if (field.hint) { <p class="field-hint">{{ field.hint }}</p> }
+                    @else if (field.hint) { <p class="field-hint">{{ i18n.t(field.hint) }}</p> }
                   </div>
                 }
               </div>
             }
             <div class="settings-toggle-row">
-              <label class="check"><input type="checkbox" name="isDefault" [(ngModel)]="accountDefault"> Default account</label>
+              <label class="check"><input type="checkbox" name="isDefault" [(ngModel)]="accountDefault"> {{ i18n.t('Default account') }}</label>
             </div>
             <div class="settings-inline-save">
-              <button class="btn btn-ghost" type="button" (click)="saveAccountAndTest()" [disabled]="busy"><i class="bi bi-plug"></i> Save and test</button>
-              <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ editingAccountId ? 'Update connection' : 'Add connection' }}</button>
-              @if (editingAccountId) { <button class="btn btn-ghost" type="button" (click)="resetAccountForm()">Cancel edit</button> }
+              <button class="btn btn-ghost" type="button" (click)="saveAccountAndTest()" [disabled]="busy"><i class="bi bi-plug"></i> {{ i18n.t('Save and test') }}</button>
+              <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ editingAccountId ? i18n.t('Update connection') : i18n.t('Add connection') }}</button>
+              @if (editingAccountId) { <button class="btn btn-ghost" type="button" (click)="resetAccountForm()">{{ i18n.t('Cancel edit') }}</button> }
             </div>
           </form>
         </div>
       </section>
     } @else {
-      <div class="int-back"><button type="button" class="btn btn-ghost btn-sm" (click)="close()"><i class="bi bi-arrow-left"></i> All connections</button></div>
+      <div class="int-back"><button type="button" class="btn btn-ghost btn-sm" (click)="close()"><i class="bi bi-arrow-left"></i> {{ i18n.t('All connections') }}</button></div>
       <form class="settings-card" (ngSubmit)="save()" novalidate>
         <header class="settings-card-head">
           <span class="settings-icon"><i [class]="icon(current.key)"></i></span>
           <div>
-            <h2>{{ current.title }}</h2>
-            <p>{{ current.summary }}</p>
+            <h2>{{ i18n.t(current.title) }}</h2>
+            <p>{{ i18n.t(current.summary) }}</p>
           </div>
           <span class="integration-status" [class.is-on]="current.status === 'on'" [class.is-off]="current.status !== 'on'">{{ current.statusLabel }}</span>
         </header>
         <div class="settings-card-body">
-          <label class="check"><input type="checkbox" name="enabled" [(ngModel)]="enabled"> Use this connection</label>
+          <label class="check"><input type="checkbox" name="enabled" [(ngModel)]="enabled"> {{ i18n.t('Use this connection') }}</label>
           @if (current.key !== 'api') {
             <div class="int-provider">
-              <label for="int-provider">{{ current.key === 'bank' ? 'Salary account bank' : current.key === 'biometric' ? 'Reader brand' : current.key === 'webhook' ? 'Where to post' : 'Provider' }}</label>
+              <label for="int-provider">{{ current.key === 'bank' ? i18n.t('Salary account bank') : current.key === 'biometric' ? i18n.t('Reader brand') : current.key === 'webhook' ? i18n.t('Where to post') : i18n.t('Provider') }}</label>
               <select id="int-provider" name="provider" [(ngModel)]="providerId" (ngModelChange)="errors = {}">
-                @for (item of providers; track item.id) { <option [value]="item.id">{{ item.label }} · {{ item.region }}</option> }
+                @for (item of providers; track item.id) { <option [value]="item.id">{{ i18n.t(item.label) }} · {{ item.region }}</option> }
               </select>
               @if (provider) {
                 <p class="int-check">
-                  <span class="chip" [class.is-ok]="provider.check === 'live'">{{ provider.check === 'live' ? 'Live check' : 'Format check' }}</span>
+                  <span class="chip" [class.is-ok]="provider.check === 'live'">{{ provider.check === 'live' ? i18n.t('Live check') : i18n.t('Format check') }}</span>
                   <span>{{ provider.checkNote }}</span>
                 </p>
               }
@@ -921,7 +922,7 @@ export class SettingsEmailComponent implements OnInit {
           }
           @if (provider && provider.setup.length) {
             <div class="int-setup">
-              <strong><i class="bi bi-signpost-split"></i> Where to find these</strong>
+              <strong><i class="bi bi-signpost-split"></i> {{ i18n.t('Where to find these') }}</strong>
               <ol>@for (step of provider.setup; track step) { <li>{{ step }}</li> }</ol>
             </div>
           }
@@ -929,32 +930,32 @@ export class SettingsEmailComponent implements OnInit {
             <div class="field-grid">
               @for (field of visible(); track field.key) {
                 <div [class.span-2]="field.kind === 'url' || field.kind === 'secret' && field.key !== 'authToken'">
-                  <label [for]="'int-' + field.key">{{ field.label }}@if (field.required) { <span class="int-req" aria-hidden="true">*</span> }</label>
+                  <label [for]="'int-' + field.key">{{ i18n.t(field.label) }}@if (field.required) { <span class="int-req" aria-hidden="true">*</span> }</label>
                   @if (field.kind === 'select') {
                     <select [id]="'int-' + field.key" [name]="'f-' + field.key" [ngModel]="draft().fields[field.key]" (ngModelChange)="setField(field, $event)">
-                      @for (option of field.options || []; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+                      @for (option of field.options || []; track option.value) { <option [value]="option.value">{{ i18n.t(option.label) }}</option> }
                     </select>
                   } @else if (field.kind === 'secret') {
-                    <input [id]="'int-' + field.key" [name]="'s-' + field.key" type="password" autocomplete="new-password" [ngModel]="draft().secrets[field.key]" (ngModelChange)="setSecret(field, $event)" [placeholder]="savedMask(field) ? 'Saved ' + savedMask(field) + ' — leave blank to keep' : field.placeholder || ''" [class.is-invalid]="errors[field.key]" [attr.aria-invalid]="!!errors[field.key]">
+                    <input [id]="'int-' + field.key" [name]="'s-' + field.key" type="password" autocomplete="new-password" [ngModel]="draft().secrets[field.key]" (ngModelChange)="setSecret(field, $event)" [placeholder]="savedMask(field) ? i18n.t('Saved ') + savedMask(field) + ' — leave blank to keep' : field.placeholder || ''" [class.is-invalid]="errors[field.key]" [attr.aria-invalid]="!!errors[field.key]">
                   } @else {
                     <input [id]="'int-' + field.key" [name]="'f-' + field.key" [type]="field.kind === 'url' ? 'url' : 'text'" [ngModel]="draft().fields[field.key]" (ngModelChange)="setField(field, $event)" [placeholder]="field.placeholder || ''" [attr.maxlength]="field.max || null" [class.is-invalid]="errors[field.key]" [attr.aria-invalid]="!!errors[field.key]">
                   }
                   @if (errors[field.key]) { <p class="int-error">{{ errors[field.key] }}</p> }
-                  @else if (field.hint) { <p class="field-hint">{{ field.hint }}</p> }
+                  @else if (field.hint) { <p class="field-hint">{{ i18n.t(field.hint) }}</p> }
                 </div>
               }
             </div>
           }
           @if (current.key === 'api') {
-            <p class="muted">{{ current.hasSecret ? 'A key is saved (' + current.secretMask + '). Generating a new one stops the old key at once.' : 'No key yet.' }}</p>
+            <p class="muted">{{ current.hasSecret ? i18n.t('A key is saved (') + current.secretMask + '). Generating a new one stops the old key at once.' : i18n.t('No key yet.') }}</p>
           }
           <div class="settings-inline-save">
             @if (current.key === 'api') {
-              <button class="btn btn-ghost" type="button" (click)="generate()" [disabled]="busy"><i class="bi bi-key"></i> Generate a new key</button>
+              <button class="btn btn-ghost" type="button" (click)="generate()" [disabled]="busy"><i class="bi bi-key"></i> {{ i18n.t('Generate a new key') }}</button>
             } @else {
-              <button class="btn btn-ghost" type="button" (click)="saveAndTest()" [disabled]="busy"><i class="bi bi-plug"></i> Save and test</button>
+              <button class="btn btn-ghost" type="button" (click)="saveAndTest()" [disabled]="busy"><i class="bi bi-plug"></i> {{ i18n.t('Save and test') }}</button>
             }
-            <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> Save connection</button>
+            <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ i18n.t('Save connection') }}</button>
           </div>
           @if (current.lastTest) {
             <p class="integration-card-last int-last" [class.is-ok]="current.lastTest.ok" [class.is-err]="!current.lastTest.ok">{{ testLine(current.lastTest) }}</p>
@@ -965,6 +966,7 @@ export class SettingsEmailComponent implements OnInit {
   `,
 })
 export class SettingsIntegrationsComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly sweet = inject(Sweet);
   private readonly route = inject(ActivatedRoute);
@@ -1441,61 +1443,62 @@ export class SettingsIntegrationsComponent implements OnInit {
   selector: 'app-settings-statutory',
   imports: [FormsModule],
   template: `
-    @if (error) { <p class="form-error">{{ error }}</p> }
-    @if (ok) { <p class="form-ok">{{ ok }}</p> }
+    @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
+    @if (ok) { <p class="form-ok">{{ i18n.t(ok) }}</p> }
     <form class="settings-card" (ngSubmit)="save()">
       <header class="settings-card-head">
         <span class="settings-icon"><i class="bi bi-percent"></i></span>
         <div>
-          <h2>India payroll setup</h2>
-          <p>Registration numbers and the rates this company follows for records and future payroll maths.</p>
+          <h2>{{ i18n.t('India payroll setup') }}</h2>
+          <p>{{ i18n.t('Registration numbers and the rates this company follows for records and future payroll maths.') }}</p>
         </div>
       </header>
       <div class="settings-card-body">
-        <p class="banner" data-inline-message>Payslips today use the CTC and slip lines you enter under Payroll — these statutory rates are saved for compliance records and are not auto-applied to slips yet.</p>
+        <p class="banner" data-inline-message>{{ i18n.t('Payslips today use the CTC and slip lines you enter under Payroll — these statutory rates are saved for compliance records and are not auto-applied to slips yet.') }}</p>
         <div class="field-grid">
           <div>
-            <label for="cycle">Pay cycle</label>
+            <label for="cycle">{{ i18n.t('Pay cycle') }}</label>
             <select id="cycle" name="payCycle" [(ngModel)]="form.payCycle">
-              <option value="monthly">Monthly</option>
-              <option value="weekly">Weekly</option>
+              <option value="monthly">{{ i18n.t('Monthly') }}</option>
+              <option value="weekly">{{ i18n.t('Weekly') }}</option>
             </select>
           </div>
-          <div><label for="payday">Pay day (1–28)</label><input id="payday" name="payDay" type="number" min="1" max="28" [(ngModel)]="form.payDay"></div>
+          <div><label for="payday">{{ i18n.t('Pay day (1–28)') }}</label><input id="payday" name="payDay" type="number" min="1" max="28" [(ngModel)]="form.payDay"></div>
         </div>
-        <h3 class="settings-subhead">Provident fund</h3>
-        <label class="check"><input type="checkbox" name="pfEnabled" [(ngModel)]="form.pfEnabled"> PF applies</label>
+        <h3 class="settings-subhead">{{ i18n.t('Provident fund') }}</h3>
+        <label class="check"><input type="checkbox" name="pfEnabled" [(ngModel)]="form.pfEnabled"> {{ i18n.t('PF applies') }}</label>
         <div class="field-grid">
-          <div><label for="pf-no">Establishment number</label><input id="pf-no" name="pfNumber" [(ngModel)]="form.pfNumber"></div>
-          <div><label for="pf-ee">Employee rate %</label><input id="pf-ee" name="pfEmployeeRate" [(ngModel)]="form.pfEmployeeRate"></div>
-          <div><label for="pf-er">Employer rate %</label><input id="pf-er" name="pfEmployerRate" [(ngModel)]="form.pfEmployerRate"></div>
-          <div><label for="pf-cap">Wage ceiling (₹)</label><input id="pf-cap" name="pfWageCeiling" [(ngModel)]="form.pfWageCeiling"></div>
+          <div><label for="pf-no">{{ i18n.t('Establishment number') }}</label><input id="pf-no" name="pfNumber" [(ngModel)]="form.pfNumber"></div>
+          <div><label for="pf-ee">{{ i18n.t('Employee rate %') }}</label><input id="pf-ee" name="pfEmployeeRate" [(ngModel)]="form.pfEmployeeRate"></div>
+          <div><label for="pf-er">{{ i18n.t('Employer rate %') }}</label><input id="pf-er" name="pfEmployerRate" [(ngModel)]="form.pfEmployerRate"></div>
+          <div><label for="pf-cap">{{ i18n.t('Wage ceiling (₹)') }}</label><input id="pf-cap" name="pfWageCeiling" [(ngModel)]="form.pfWageCeiling"></div>
         </div>
-        <h3 class="settings-subhead">ESI</h3>
-        <label class="check"><input type="checkbox" name="esiEnabled" [(ngModel)]="form.esiEnabled"> ESI applies</label>
+        <h3 class="settings-subhead">{{ i18n.t('ESI') }}</h3>
+        <label class="check"><input type="checkbox" name="esiEnabled" [(ngModel)]="form.esiEnabled"> {{ i18n.t('ESI applies') }}</label>
         <div class="field-grid">
-          <div><label for="esi-no">Employer code</label><input id="esi-no" name="esiNumber" [(ngModel)]="form.esiNumber"></div>
-          <div><label for="esi-ee">Employee rate %</label><input id="esi-ee" name="esiEmployeeRate" [(ngModel)]="form.esiEmployeeRate"></div>
-          <div><label for="esi-er">Employer rate %</label><input id="esi-er" name="esiEmployerRate" [(ngModel)]="form.esiEmployerRate"></div>
-          <div><label for="esi-cap">Wage ceiling (₹)</label><input id="esi-cap" name="esiWageCeiling" [(ngModel)]="form.esiWageCeiling"></div>
+          <div><label for="esi-no">{{ i18n.t('Employer code') }}</label><input id="esi-no" name="esiNumber" [(ngModel)]="form.esiNumber"></div>
+          <div><label for="esi-ee">{{ i18n.t('Employee rate %') }}</label><input id="esi-ee" name="esiEmployeeRate" [(ngModel)]="form.esiEmployeeRate"></div>
+          <div><label for="esi-er">{{ i18n.t('Employer rate %') }}</label><input id="esi-er" name="esiEmployerRate" [(ngModel)]="form.esiEmployerRate"></div>
+          <div><label for="esi-cap">{{ i18n.t('Wage ceiling (₹)') }}</label><input id="esi-cap" name="esiWageCeiling" [(ngModel)]="form.esiWageCeiling"></div>
         </div>
-        <h3 class="settings-subhead">Other statutory</h3>
+        <h3 class="settings-subhead">{{ i18n.t('Other statutory') }}</h3>
         <div class="settings-toggle-row">
-          <label class="check"><input type="checkbox" name="pt" [(ngModel)]="form.ptEnabled"> Professional tax, using the company state</label>
-          <label class="check"><input type="checkbox" name="lwf" [(ngModel)]="form.lwfEnabled"> Labour welfare fund</label>
-          <label class="check"><input type="checkbox" name="tds" [(ngModel)]="form.tdsEnabled"> TDS on salary</label>
-          <label class="check"><input type="checkbox" name="gratuity" [(ngModel)]="form.gratuityEnabled"> Gratuity</label>
+          <label class="check"><input type="checkbox" name="pt" [(ngModel)]="form.ptEnabled"> {{ i18n.t('Professional tax, using the company state') }}</label>
+          <label class="check"><input type="checkbox" name="lwf" [(ngModel)]="form.lwfEnabled"> {{ i18n.t('Labour welfare fund') }}</label>
+          <label class="check"><input type="checkbox" name="tds" [(ngModel)]="form.tdsEnabled"> {{ i18n.t('TDS on salary') }}</label>
+          <label class="check"><input type="checkbox" name="gratuity" [(ngModel)]="form.gratuityEnabled"> {{ i18n.t('Gratuity') }}</label>
         </div>
-        <p class="muted">The starting rates are the usual EPF and ESI percentages. Change them if this establishment follows a different notified rate. Nothing here is a payslip amount.</p>
+        <p class="muted">{{ i18n.t('The starting rates are the usual EPF and ESI percentages. Change them if this establishment follows a different notified rate. Nothing here is a payslip amount.') }}</p>
         <div class="settings-savebar">
-          <span>Payroll runs will read this setup. They do not calculate yet.</span>
-          <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> Save statutory setup</button>
+          <span>{{ i18n.t('Payroll runs will read this setup. They do not calculate yet.') }}</span>
+          <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ i18n.t('Save statutory setup') }}</button>
         </div>
       </div>
     </form>
   `,
 })
 export class SettingsStatutoryComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   form: StatutorySettings = {
     pfEnabled: true, pfNumber: '', pfEmployeeRate: '12', pfEmployerRate: '12', pfWageCeiling: '15000',
@@ -1534,27 +1537,27 @@ export class SettingsStatutoryComponent implements OnInit {
   selector: 'app-settings-numbering',
   imports: [FormsModule],
   template: `
-    @if (error) { <p class="form-error">{{ error }}</p> }
-    @if (ok) { <p class="form-ok">{{ ok }}</p> }
+    @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
+    @if (ok) { <p class="form-ok">{{ i18n.t(ok) }}</p> }
     <form class="settings-card" (ngSubmit)="save()">
       <header class="settings-card-head">
         <span class="settings-icon"><i class="bi bi-hash"></i></span>
         <div>
-          <h2>Document sequences</h2>
-          <p>The next number continues after the last issued id</p>
+          <h2>{{ i18n.t('Document sequences') }}</h2>
+          <p>{{ i18n.t('The next number continues after the last issued id') }}</p>
         </div>
       </header>
       <div class="settings-card-body">
         <table class="seq-table">
           <thead>
             <tr>
-              <th>Type</th>
-              <th>Prefix</th>
-              <th>Padding</th>
-              <th>Include year</th>
-              <th>Reset yearly</th>
-              <th>Last</th>
-              <th>Next</th>
+              <th>{{ i18n.t('Type') }}</th>
+              <th>{{ i18n.t('Prefix') }}</th>
+              <th>{{ i18n.t('Padding') }}</th>
+              <th>{{ i18n.t('Include year') }}</th>
+              <th>{{ i18n.t('Reset yearly') }}</th>
+              <th>{{ i18n.t('Last') }}</th>
+              <th>{{ i18n.t('Next') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -1563,8 +1566,8 @@ export class SettingsStatutoryComponent implements OnInit {
                 <td><strong>{{ row.label }}</strong></td>
                 <td><input [name]="'prefix-' + row.type" [(ngModel)]="row.prefix"></td>
                 <td><input [name]="'pad-' + row.type" type="number" min="1" max="8" [(ngModel)]="row.padding"></td>
-                <td><label class="check"><input type="checkbox" [name]="'year-' + row.type" [(ngModel)]="row.includeYear"> Year</label></td>
-                <td><label class="check"><input type="checkbox" [name]="'reset-' + row.type" [(ngModel)]="row.resetYearly"> Reset</label></td>
+                <td><label class="check"><input type="checkbox" [name]="'year-' + row.type" [(ngModel)]="row.includeYear"> {{ i18n.t('Year') }}</label></td>
+                <td><label class="check"><input type="checkbox" [name]="'reset-' + row.type" [(ngModel)]="row.resetYearly"> {{ i18n.t('Reset') }}</label></td>
                 <td class="muted">{{ row.lastNumber }}</td>
                 <td class="muted">{{ row.preview }}</td>
               </tr>
@@ -1572,14 +1575,15 @@ export class SettingsStatutoryComponent implements OnInit {
           </tbody>
         </table>
         <div class="settings-savebar">
-          <span>People already hired keep their employee codes. New people use the employee row.</span>
-          <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> Save numbering</button>
+          <span>{{ i18n.t('People already hired keep their employee codes. New people use the employee row.') }}</span>
+          <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ i18n.t('Save numbering') }}</button>
         </div>
       </div>
     </form>
   `,
 })
 export class SettingsNumberingComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   rows: NumberingRow[] = [];
   error = '';

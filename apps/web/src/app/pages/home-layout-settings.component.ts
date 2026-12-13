@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../core/api.service';
 
+import { I18n } from '../core/i18n';
 type Kind = 'company' | 'role' | 'department' | 'person';
 interface LayoutBlock {
   key: string;
@@ -31,35 +32,35 @@ interface LayoutView {
   selector: 'app-settings-home',
   imports: [FormsModule],
   template: `
-    @if (error) { <p class="form-error">{{ error }}</p> }
-    @if (ok) { <p class="form-ok">{{ ok }}</p> }
+    @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
+    @if (ok) { <p class="form-ok">{{ i18n.t(ok) }}</p> }
     <section class="settings-card">
       <header class="settings-card-head">
         <span class="settings-icon"><i class="bi bi-house-gear"></i></span>
         <div>
-          <h2>Who sees what on Home</h2>
-          <p>Set blocks for everyone, then change them for a role, a department, or one person. The most specific choice wins: person, then department, then role, then everyone.</p>
+          <h2>{{ i18n.t('Who sees what on Home') }}</h2>
+          <p>{{ i18n.t('Set blocks for everyone, then change them for a role, a department, or one person. The most specific choice wins: person, then department, then role, then everyone.') }}</p>
         </div>
       </header>
       <div class="settings-card-body">
-        <div class="seg-tabs" role="tablist" aria-label="Layout for">
+        <div class="seg-tabs" role="tablist" [attr.aria-label]="i18n.t('Layout for')">
           @for (item of kinds; track item.id) {
-            <button type="button" role="tab" [class.is-on]="kind === item.id" [attr.aria-selected]="kind === item.id" (click)="pickKind(item.id)"><i [class]="item.icon"></i> {{ item.label }}</button>
+            <button type="button" role="tab" [class.is-on]="kind === item.id" [attr.aria-selected]="kind === item.id" (click)="pickKind(item.id)"><i [class]="item.icon"></i> {{ i18n.t(item.label) }}</button>
           }
         </div>
         @if (view && kind !== 'company') {
           <div class="field-grid home-layout-pick">
             <div>
-              <label for="hl-subject">{{ kind === 'role' ? 'Role' : kind === 'department' ? 'Department' : 'Person' }}</label>
+              <label for="hl-subject">{{ kind === 'role' ? i18n.t('Role') : kind === 'department' ? i18n.t('Department') : i18n.t('Person') }}</label>
               <select id="hl-subject" name="subject" [ngModel]="subjectId" (ngModelChange)="pickSubject($event)">
-                @if (!options().length) { <option value="">{{ kind === 'department' ? 'Add a department first' : 'No one to choose' }}</option> }
+                @if (!options().length) { <option value="">{{ kind === 'department' ? i18n.t('Add a department first') : i18n.t('No one to choose') }}</option> }
                 @for (item of options(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }
               </select>
             </div>
           </div>
         }
         @if (view?.saved?.length) {
-          <p class="access-label">Saved layouts</p>
+          <p class="access-label">{{ i18n.t('Saved layouts') }}</p>
           <div class="note-filters">
             @for (item of view!.saved; track item.kind + item.id) {
               <button type="button" [class.is-on]="item.kind === kind && item.id === subjectId" (click)="openSaved(item)">{{ kindLabel(item.kind) }} · {{ item.name }} <small>({{ item.changes }})</small></button>
@@ -69,7 +70,7 @@ interface LayoutView {
       </div>
     </section>
 
-    @if (loading) { <p class="muted">Loading the layout…</p> }
+    @if (loading) { <p class="muted">{{ i18n.t('Loading the layout…') }}</p> }
     @if (view && !loading && (kind === 'company' || subjectId)) {
       @for (group of groups(); track group) {
         <section class="settings-card">
@@ -79,8 +80,8 @@ interface LayoutView {
               <div class="home-layout-row" [class.is-off]="effective(block) === 'off'">
                 <span class="bento-ico"><i [class]="'bi ' + block.icon"></i></span>
                 <div class="home-layout-text">
-                  <strong>{{ block.label }}</strong>
-                  <small>{{ block.hint }}</small>
+                  <strong>{{ i18n.t(block.label) }}</strong>
+                  <small>{{ i18n.t(block.hint) }}</small>
                   @if (meta(block)) { <small class="home-layout-meta">{{ meta(block) }}</small> }
                   @if (block.permitted === false && effective(block) === 'on') {
                     <span class="chip is-warn"><i class="bi bi-lock"></i> {{ subjectName() }} won't see this without {{ needText(block) }}</span>
@@ -90,8 +91,8 @@ interface LayoutView {
                   @if (kind !== 'company') {
                     <button type="button" role="radio" [class.is-on]="!draft[block.key]" [attr.aria-checked]="!draft[block.key]" (click)="set(block.key, '')">Inherit · {{ block.inherited === 'on' ? 'shown' : 'hidden' }}</button>
                   }
-                  <button type="button" role="radio" [class.is-on]="effective(block) === 'on' && (kind === 'company' || !!draft[block.key])" [attr.aria-checked]="draft[block.key] === 'on'" (click)="set(block.key, 'on')"><i class="bi bi-eye"></i> Show</button>
-                  <button type="button" role="radio" [class.is-on]="effective(block) === 'off' && (kind === 'company' || !!draft[block.key])" [attr.aria-checked]="draft[block.key] === 'off'" (click)="set(block.key, 'off')"><i class="bi bi-eye-slash"></i> Hide</button>
+                  <button type="button" role="radio" [class.is-on]="effective(block) === 'on' && (kind === 'company' || !!draft[block.key])" [attr.aria-checked]="draft[block.key] === 'on'" (click)="set(block.key, 'on')"><i class="bi bi-eye"></i> {{ i18n.t('Show') }}</button>
+                  <button type="button" role="radio" [class.is-on]="effective(block) === 'off' && (kind === 'company' || !!draft[block.key])" [attr.aria-checked]="draft[block.key] === 'off'" (click)="set(block.key, 'off')"><i class="bi bi-eye-slash"></i> {{ i18n.t('Hide') }}</button>
                 </div>
               </div>
             }
@@ -99,18 +100,19 @@ interface LayoutView {
         </section>
       }
       <div class="actions">
-        <button type="button" class="btn btn-gold" (click)="save()" [disabled]="busy"><i class="bi bi-check2"></i> {{ busy ? 'Saving…' : 'Save layout for ' + subjectName() }}</button>
+        <button type="button" class="btn btn-gold" (click)="save()" [disabled]="busy"><i class="bi bi-check2"></i> {{ busy ? i18n.t('Saving…') : i18n.t('Save layout for ') + subjectName() }}</button>
         @if (kind !== 'company' && hasOwn()) {
-          <button type="button" class="btn btn-ghost" (click)="reset()" [disabled]="busy"><i class="bi bi-arrow-counterclockwise"></i> Inherit everything</button>
+          <button type="button" class="btn btn-ghost" (click)="reset()" [disabled]="busy"><i class="bi bi-arrow-counterclockwise"></i> {{ i18n.t('Inherit everything') }}</button>
         }
         @if (kind === 'company') {
-          <button type="button" class="btn btn-ghost" (click)="reset()" [disabled]="busy"><i class="bi bi-arrow-counterclockwise"></i> Show every block</button>
+          <button type="button" class="btn btn-ghost" (click)="reset()" [disabled]="busy"><i class="bi bi-arrow-counterclockwise"></i> {{ i18n.t('Show every block') }}</button>
         }
       </div>
     }
   `,
 })
 export class HomeLayoutSettingsComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   readonly kinds: Array<{ id: Kind; label: string; icon: string }> = [
     { id: 'company', label: 'Everyone', icon: 'bi bi-buildings' },

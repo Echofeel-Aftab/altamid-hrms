@@ -1,5 +1,6 @@
-import { Component, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { I18n } from '../core/i18n';
 
 export interface ListingFilterOption {
   value: string;
@@ -28,12 +29,12 @@ const MAX_PINS = 3;
     @for (item of pinnedItems; track item.key) {
       <select
         class="listing-bar-filter"
-        [attr.aria-label]="item.label"
+        [attr.aria-label]="i18n.t(item.label)"
         [ngModel]="values[item.key] || ''"
         (ngModelChange)="setBar(item.key, $event)">
-        <option value="">{{ item.allLabel }}</option>
+        <option value="">{{ i18n.t(item.allLabel) }}</option>
         @for (option of item.options; track option.value) {
-          <option [value]="option.value">{{ option.label }}</option>
+          <option [value]="option.value">{{ i18n.t(option.label) }}</option>
         }
       </select>
     }
@@ -48,39 +49,39 @@ const MAX_PINS = 3;
           aria-haspopup="true"
           (click)="toggle($event)">
           <i class="bi bi-funnel" aria-hidden="true"></i>
-          <span class="listing-filters-label">Filters</span>
+          <span class="listing-filters-label">{{ i18n.t('Filters') }}</span>
           @if (activeCount > 0) { <span class="listing-filter-count">{{ activeCount }}</span> }
           <i class="bi bi-chevron-down listing-filters-caret" aria-hidden="true"></i>
         </button>
         @if (open) {
           <div class="listing-filters-menu" (click)="$event.stopPropagation()">
-            <div class="listing-filters-title">Narrow this list</div>
+            <div class="listing-filters-title">{{ i18n.t('Narrow this list') }}</div>
             <div class="listing-filters-grid">
               @for (item of menuItems; track item.key) {
                 <label class="listing-filters-field">
-                  <span>{{ item.label }}</span>
+                  <span>{{ i18n.t(item.label) }}</span>
                   <select [ngModel]="draft[item.key] || ''" (ngModelChange)="draft[item.key] = $event">
-                    <option value="">{{ item.allLabel }}</option>
+                    <option value="">{{ i18n.t(item.allLabel) }}</option>
                     @for (option of item.options; track option.value) {
-                      <option [value]="option.value">{{ option.label }}</option>
+                      <option [value]="option.value">{{ i18n.t(option.label) }}</option>
                     }
                   </select>
                 </label>
               }
               @if (!menuItems.length) {
-                <p class="listing-filters-hint">Every filter is on the toolbar. Unpin one below to edit it here.</p>
+                <p class="listing-filters-hint">{{ i18n.t('Every filter is on the toolbar. Unpin one below to edit it here.') }}</p>
               }
             </div>
             <div class="listing-filters-actions">
-              <button type="button" class="btn btn-gold btn-sm" (click)="applyDraft()">Apply</button>
+              <button type="button" class="btn btn-gold btn-sm" (click)="applyDraft()">{{ i18n.t('Apply') }}</button>
               @if (activeCount > 0) {
-                <button type="button" class="btn btn-ghost btn-sm" (click)="clearMenu()">Clear</button>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="clearMenu()">{{ i18n.t('Clear') }}</button>
               }
             </div>
             @if (catalog.length > 1) {
               <div class="listing-filters-pins">
-                <div class="listing-filters-title">On the table</div>
-                <p class="listing-filters-hint">Tick up to 3 filters to keep on the toolbar. The rest stay in this menu. Saved for your login.</p>
+                <div class="listing-filters-title">{{ i18n.t('On the table') }}</div>
+                <p class="listing-filters-hint">{{ i18n.t('Tick up to 3 filters to keep on the toolbar. The rest stay in this menu. Saved for your login.') }}</p>
                 @for (item of catalog; track item.key) {
                   <label class="listing-filters-pin">
                     <input
@@ -88,10 +89,10 @@ const MAX_PINS = 3;
                       [checked]="pins.includes(item.key)"
                       [disabled]="!pins.includes(item.key) && pins.length >= maxPins"
                       (change)="togglePin(item.key, $any($event.target).checked)">
-                    <span>{{ item.label }}</span>
+                    <span>{{ i18n.t(item.label) }}</span>
                   </label>
                 }
-                <button type="button" class="btn btn-ghost btn-sm listing-filters-pins-apply" (click)="savePins()">Save layout</button>
+                <button type="button" class="btn btn-ghost btn-sm listing-filters-pins-apply" (click)="savePins()">{{ i18n.t('Save layout') }}</button>
               </div>
             }
           </div>
@@ -101,6 +102,7 @@ const MAX_PINS = 3;
   `,
 })
 export class ListingFiltersComponent implements OnChanges {
+  readonly i18n = inject(I18n);
   readonly maxPins = MAX_PINS;
 
   @Input() storageKey = 'listing';

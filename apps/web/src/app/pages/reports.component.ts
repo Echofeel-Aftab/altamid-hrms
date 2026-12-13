@@ -6,6 +6,7 @@ import { ApiService } from '../core/api.service';
 import { SessionStore } from '../core/session.store';
 import { DataColumn, DataTableComponent } from '../shared/data-table.component';
 
+import { I18n } from '../core/i18n';
 type Period = 'none' | 'month' | 'range' | 'year';
 type ColumnType = 'text' | 'number' | 'money' | 'date' | 'status' | 'percent';
 type Cell = string | number | null;
@@ -98,26 +99,26 @@ function escapeHtml(value: string): string {
     <div class="page-head">
       <div>
         <span class="page-mark" aria-hidden="true"><i class="bi bi-bar-chart-line"></i></span>
-        <p class="eyebrow">Company</p>
-        <h1>Reports</h1>
-        <p class="muted">Employee, attendance, leave, payroll and hiring reports from your live records. Export to Excel or save as PDF.</p>
+        <p class="eyebrow">{{ i18n.t('Company') }}</p>
+        <h1>{{ i18n.t('Reports') }}</h1>
+        <p class="muted">{{ i18n.t('Employee, attendance, leave, payroll and hiring reports from your live records. Export to Excel or save as PDF.') }}</p>
       </div>
     </div>
     @if (!canOpen) {
-      <section class="card"><h2><i class="bi bi-bar-chart-line"></i> Reports</h2><p class="muted">Reports are turned off for your role.</p></section>
+      <section class="card"><h2><i class="bi bi-bar-chart-line"></i> {{ i18n.t('Reports') }}</h2><p class="muted">{{ i18n.t('Reports are turned off for your role.') }}</p></section>
     } @else {
-    @if (error) { <p class="form-error">{{ error }}</p> }
+    @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
 
-    @if (!catalog && !error) { <p class="muted">Loading reports…</p> }
+    @if (!catalog && !error) { <p class="muted">{{ i18n.t('Loading reports…') }}</p> }
 
     @if (catalog && !chosen) {
       <div class="rp-toolbar">
         <label class="rp-search">
           <i class="bi bi-search" aria-hidden="true"></i>
-          <input type="search" [(ngModel)]="search" placeholder="Search reports, for example salary, late, PAN" aria-label="Search reports" />
+          <input type="search" [(ngModel)]="search" [placeholder]="i18n.t('Search reports, for example salary, late, PAN')" [attr.aria-label]="i18n.t('Search reports')" />
         </label>
-        <div class="rp-chips" role="group" aria-label="Area">
-          <button type="button" class="rp-chip" [class.is-on]="!group" (click)="group = ''">All <span>{{ catalog.reports.length }}</span></button>
+        <div class="rp-chips" role="group" [attr.aria-label]="i18n.t('Area')">
+          <button type="button" class="rp-chip" [class.is-on]="!group" (click)="group = ''">{{ i18n.t('All') }} <span>{{ catalog.reports.length }}</span></button>
           @for (item of groups(); track item.name) {
             <button type="button" class="rp-chip" [class.is-on]="group === item.name" (click)="group = group === item.name ? '' : item.name">
               <i class="bi" [class]="'bi ' + item.icon"></i> {{ item.name }} <span>{{ item.count }}</span>
@@ -133,8 +134,8 @@ function escapeHtml(value: string): string {
               <button type="button" class="card rp-card" (click)="open(report.key)">
                 <span class="rp-card-ico" aria-hidden="true"><i class="bi" [class]="'bi ' + report.icon"></i></span>
                 <span class="rp-card-text">
-                  <strong>{{ report.title }}</strong>
-                  <small>{{ report.blurb }}</small>
+                  <strong>{{ i18n.t(report.title) }}</strong>
+                  <small>{{ i18n.t(report.blurb) }}</small>
                 </span>
                 <i class="bi bi-chevron-right rp-card-go" aria-hidden="true"></i>
               </button>
@@ -147,24 +148,24 @@ function escapeHtml(value: string): string {
     }
 
     @if (catalog && chosen) {
-      <button type="button" class="btn btn-ghost back-link" (click)="close()"><i class="bi bi-arrow-left"></i> All reports</button>
+      <button type="button" class="btn btn-ghost back-link" (click)="close()"><i class="bi bi-arrow-left"></i> {{ i18n.t('All reports') }}</button>
       <section class="card rp-filter">
         <div class="rp-filter-head">
           <span class="rp-card-ico" aria-hidden="true"><i class="bi" [class]="'bi ' + chosen.icon"></i></span>
           <div>
             <p class="eyebrow">{{ chosen.group }}</p>
-            <h2>{{ chosen.title }}</h2>
-            <p class="muted">{{ chosen.blurb }}</p>
+            <h2>{{ i18n.t(chosen.title) }}</h2>
+            <p class="muted">{{ i18n.t(chosen.blurb) }}</p>
           </div>
         </div>
         <div class="rp-fields">
           @if (chosen.period === 'month') {
             <label class="field">
-              <span>Month</span>
+              <span>{{ i18n.t('Month') }}</span>
               <input type="month" [(ngModel)]="month" [max]="catalog.today.slice(0, 7)" />
             </label>
             @if (chosen.group === 'Payroll' && catalog.payMonths.length) {
-              <div class="rp-quick" role="group" aria-label="Months with slips">
+              <div class="rp-quick" role="group" [attr.aria-label]="i18n.t('Months with slips')">
                 @for (item of catalog.payMonths.slice(0, 4); track item) {
                   <button type="button" class="rp-chip" [class.is-on]="month === item" (click)="month = item">{{ monthName(item) }}</button>
                 }
@@ -173,22 +174,22 @@ function escapeHtml(value: string): string {
           }
           @if (chosen.period === 'range') {
             <label class="field">
-              <span>From</span>
+              <span>{{ i18n.t('From') }}</span>
               <input type="date" [(ngModel)]="from" />
             </label>
             <label class="field">
-              <span>To</span>
+              <span>{{ i18n.t('To') }}</span>
               <input type="date" [(ngModel)]="to" />
             </label>
-            <div class="rp-quick" role="group" aria-label="Quick ranges">
+            <div class="rp-quick" role="group" [attr.aria-label]="i18n.t('Quick ranges')">
               @for (item of presets; track item.key) {
-                <button type="button" class="rp-chip" [class.is-on]="preset === item.key" (click)="usePreset(item.key)">{{ item.label }}</button>
+                <button type="button" class="rp-chip" [class.is-on]="preset === item.key" (click)="usePreset(item.key)">{{ i18n.t(item.label) }}</button>
               }
             </div>
           }
           @if (chosen.period === 'year') {
             <label class="field">
-              <span>Year</span>
+              <span>{{ i18n.t('Year') }}</span>
               <select [(ngModel)]="year">
                 @for (item of years(); track item) { <option [value]="item">{{ item }}</option> }
               </select>
@@ -196,17 +197,17 @@ function escapeHtml(value: string): string {
           }
           @if (chosen.people) {
             <label class="field">
-              <span>Department</span>
+              <span>{{ i18n.t('Department') }}</span>
               <select [(ngModel)]="department">
-                <option value="">Every department</option>
+                <option value="">{{ i18n.t('Every department') }}</option>
                 @for (item of catalog.departments; track item.id) { <option [value]="item.id">{{ item.name }}</option> }
               </select>
             </label>
             @if (catalog.locations.length) {
               <label class="field">
-                <span>Location</span>
+                <span>{{ i18n.t('Location') }}</span>
                 <select [(ngModel)]="location">
-                  <option value="">Every location</option>
+                  <option value="">{{ i18n.t('Every location') }}</option>
                   @for (item of catalog.locations; track item.id) { <option [value]="item.id">{{ item.name }}</option> }
                 </select>
               </label>
@@ -214,20 +215,20 @@ function escapeHtml(value: string): string {
           }
           @if (chosen.statuses.length) {
             <label class="field">
-              <span>Status</span>
+              <span>{{ i18n.t('Status') }}</span>
               <select [(ngModel)]="status">
-                @for (item of chosen.statuses; track item.key) { <option [value]="item.key">{{ item.label }}</option> }
+                @for (item of chosen.statuses; track item.key) { <option [value]="item.key">{{ i18n.t(item.label) }}</option> }
               </select>
             </label>
           }
         </div>
         <div class="actions rp-run">
           <button type="button" class="btn btn-primary" (click)="run()" [disabled]="busy">
-            <i class="bi" [class.bi-play-fill]="!busy" [class.bi-hourglass-split]="busy"></i> {{ busy ? 'Running…' : 'Run report' }}
+            <i class="bi" [class.bi-play-fill]="!busy" [class.bi-hourglass-split]="busy"></i> {{ busy ? i18n.t('Running…') : i18n.t('Run report') }}
           </button>
           @if (result) {
-            <button type="button" class="btn btn-ghost" (click)="exportCsv()"><i class="bi bi-file-earmark-spreadsheet"></i> Export to Excel (CSV)</button>
-            <button type="button" class="btn btn-ghost" (click)="print()"><i class="bi bi-printer"></i> Print or save as PDF</button>
+            <button type="button" class="btn btn-ghost" (click)="exportCsv()"><i class="bi bi-file-earmark-spreadsheet"></i> {{ i18n.t('Export to Excel (CSV)') }}</button>
+            <button type="button" class="btn btn-ghost" (click)="print()"><i class="bi bi-printer"></i> {{ i18n.t('Print or save as PDF') }}</button>
           }
         </div>
       </section>
@@ -243,22 +244,22 @@ function escapeHtml(value: string): string {
           <div class="rp-summary">
             @for (item of result.summary; track item.label) {
               <div class="card rp-tile">
-                <span class="muted">{{ item.label }}</span>
+                <span class="muted">{{ i18n.t(item.label) }}</span>
                 <strong>{{ item.value }}</strong>
               </div>
             }
           </div>
         }
         @if (result.note) { <p class="rp-note"><i class="bi bi-info-circle"></i> {{ result.note }}</p> }
-        @if (result.truncated) { <p class="form-error" data-inline-message>Only the first 5,000 rows are shown. Narrow the filters to see the rest.</p> }
+        @if (result.truncated) { <p class="form-error" data-inline-message>{{ i18n.t('Only the first 5,000 rows are shown. Narrow the filters to see the rest.') }}</p> }
         @for (shownResult of [result]; track shownResult.generatedAt) {
           <app-data-table [tableId]="'report-' + shownResult.key" [title]="shownResult.title" empty="No records for these filters." [rows]="shownResult.rows" [columns]="columns" />
         }
         @if (totalItems().length) {
           <section class="card rp-totals">
-            <strong>Totals</strong>
+            <strong>{{ i18n.t('Totals') }}</strong>
             @for (item of totalItems(); track item.label) {
-              <span><small class="muted">{{ item.label }}</small> {{ item.value }}</span>
+              <span><small class="muted">{{ i18n.t(item.label) }}</small> {{ item.value }}</span>
             }
           </section>
         }
@@ -268,6 +269,7 @@ function escapeHtml(value: string): string {
   `,
 })
 export class ReportsComponent implements OnInit, OnDestroy {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly store = inject(SessionStore);
   private readonly route = inject(ActivatedRoute);

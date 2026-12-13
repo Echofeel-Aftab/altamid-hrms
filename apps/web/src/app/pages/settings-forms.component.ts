@@ -6,6 +6,7 @@ import { ApiService } from '../core/api.service';
 import { FieldType, FieldWidth, FileKind, FormFieldDef, isChoiceParent, isLayout, LogicOp, needsOptions } from '../core/form-logic';
 import { Sweet } from '../shared/sweet';
 
+import { I18n } from '../core/i18n';
 interface FormSummary {
   id: string;
   name: string;
@@ -96,23 +97,23 @@ const OP_LABELS: Record<LogicOp, string> = { equals: 'is one of', not_equals: 'i
   selector: 'app-settings-forms',
   imports: [FormsModule, RouterLink],
   template: `
-    @if (error) { <p class="form-error"><i class="bi bi-exclamation-circle"></i> {{ error }}</p> }
-    @if (ok) { <p class="form-ok"><i class="bi bi-check-circle"></i> {{ ok }}</p> }
+    @if (error) { <p class="form-error"><i class="bi bi-exclamation-circle"></i> {{ i18n.t(error) }}</p> }
+    @if (ok) { <p class="form-ok"><i class="bi bi-check-circle"></i> {{ i18n.t(ok) }}</p> }
 
     @if (!form) {
       <section class="settings-card">
         <header class="settings-card-head">
           <span class="settings-icon"><i class="bi bi-ui-checks-grid"></i></span>
           <div>
-            <h2>Job application forms</h2>
-            <p>Pick a premade form, create it in one click, then preview how it looks on the website or in an embed. Applications land in <a routerLink="/hiring/applications">Hiring</a>.</p>
+            <h2>{{ i18n.t('Job application forms') }}</h2>
+            <p>{{ i18n.t('Pick a premade form, create it in one click, then preview how it looks on the website or in an embed. Applications land in') }} <a routerLink="/hiring/applications">{{ i18n.t('Hiring') }}</a>.</p>
           </div>
         </header>
         <div class="settings-card-body">
-          <h3 class="settings-subhead fb-first">Start a new form</h3>
-          <div class="fb-template-filters" role="tablist" aria-label="Template groups">
+          <h3 class="settings-subhead fb-first">{{ i18n.t('Start a new form') }}</h3>
+          <div class="fb-template-filters" role="tablist" [attr.aria-label]="i18n.t('Template groups')">
             @for (group of templateGroups; track group.key) {
-              <button type="button" class="fb-template-filter" [class.is-active]="templateGroup === group.key" (click)="templateGroup = group.key">{{ group.label }}</button>
+              <button type="button" class="fb-template-filter" [class.is-active]="templateGroup === group.key" (click)="templateGroup = group.key">{{ i18n.t(group.label) }}</button>
             }
           </div>
           <div class="fb-templates">
@@ -140,10 +141,10 @@ const OP_LABELS: Record<LogicOp, string> = { equals: 'is one of', not_equals: 'i
           }
           <form class="fb-new" (ngSubmit)="create()">
             <div>
-              <label for="new-form">Form name</label>
+              <label for="new-form">{{ i18n.t('Form name') }}</label>
               <input id="new-form" name="formName" [(ngModel)]="formName" maxlength="80" [placeholder]="templateName">
             </div>
-            <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-plus-lg"></i> Create form</button>
+            <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-plus-lg"></i> {{ i18n.t('Create form') }}</button>
           </form>
         </div>
       </section>
@@ -152,17 +153,17 @@ const OP_LABELS: Record<LogicOp, string> = { equals: 'is one of', not_equals: 'i
         <header class="settings-card-head">
           <span class="settings-icon"><i class="bi bi-collection"></i></span>
           <div>
-            <h2>Your forms</h2>
+            <h2>{{ i18n.t('Your forms') }}</h2>
             <p>{{ forms.length }} form{{ forms.length === 1 ? '' : 's' }} — preview drafts and published forms as a full page or iframe embed</p>
           </div>
         </header>
         <div class="settings-card-body">
           @if (!forms.length) {
-            <p class="muted">No forms yet. Pick a template above to start.</p>
+            <p class="muted">{{ i18n.t('No forms yet. Pick a template above to start.') }}</p>
           } @else {
             <table class="seq-table">
               <thead>
-                <tr><th>Form</th><th>Status</th><th>Fields</th><th>Applications</th><th>Updated</th><th></th></tr>
+                <tr><th>{{ i18n.t('Form') }}</th><th>{{ i18n.t('Status') }}</th><th>{{ i18n.t('Fields') }}</th><th>{{ i18n.t('Applications') }}</th><th>{{ i18n.t('Updated') }}</th><th></th></tr>
               </thead>
               <tbody>
                 @for (row of forms; track row.id) {
@@ -177,11 +178,11 @@ const OP_LABELS: Record<LogicOp, string> = { equals: 'is one of', not_equals: 'i
                     <td class="muted">{{ day(row.updatedAt) }}</td>
                     <td>
                       <div class="row-actions">
-                        <button type="button" class="btn btn-ghost btn-sm" (click)="open(row.id)"><i class="bi bi-pencil"></i> Edit</button>
-                        <button type="button" class="btn btn-ghost btn-sm" (click)="duplicate(row.id)" [disabled]="busy"><i class="bi bi-copy"></i> Duplicate</button>
+                        <button type="button" class="btn btn-ghost btn-sm" (click)="open(row.id)"><i class="bi bi-pencil"></i> {{ i18n.t('Edit') }}</button>
+                        <button type="button" class="btn btn-ghost btn-sm" (click)="duplicate(row.id)" [disabled]="busy"><i class="bi bi-copy"></i> {{ i18n.t('Duplicate') }}</button>
                         @if (row.status !== 'archived') {
-                          <button type="button" class="btn btn-ghost btn-sm" (click)="showListPreview(row)"><i class="bi bi-eye"></i> Preview</button>
-                          <a class="btn btn-ghost btn-sm" [href]="openHref(row)" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> {{ row.status === 'published' ? 'Open' : 'New tab' }}</a>
+                          <button type="button" class="btn btn-ghost btn-sm" (click)="showListPreview(row)"><i class="bi bi-eye"></i> {{ i18n.t('Preview') }}</button>
+                          <a class="btn btn-ghost btn-sm" [href]="openHref(row)" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> {{ row.status === 'published' ? i18n.t('Open') : i18n.t('New tab') }}</a>
                         }
                       </div>
                     </td>
@@ -199,64 +200,64 @@ const OP_LABELS: Record<LogicOp, string> = { equals: 'is one of', not_equals: 'i
             <header class="fb-preview-head">
               <div>
                 <h2 id="fb-preview-title">{{ preview.name }}</h2>
-                <p>See how applicants will see this on the website or inside an iframe embed.</p>
+                <p>{{ i18n.t('See how applicants will see this on the website or inside an iframe embed.') }}</p>
               </div>
-              <button type="button" class="btn btn-ghost btn-sm" (click)="closeListPreview()" aria-label="Close preview"><i class="bi bi-x-lg"></i></button>
+              <button type="button" class="btn btn-ghost btn-sm" (click)="closeListPreview()" [attr.aria-label]="i18n.t('Close preview')"><i class="bi bi-x-lg"></i></button>
             </header>
             <div class="fb-preview-toolbar">
-              <div class="fb-choice" role="radiogroup" aria-label="Preview layout">
-                <label class="check"><input type="radio" name="listEmbed" value="form" [(ngModel)]="listEmbedMode"> Form only (iframe)</label>
-                <label class="check"><input type="radio" name="listEmbed" value="page" [(ngModel)]="listEmbedMode"> Full website page</label>
+              <div class="fb-choice" role="radiogroup" [attr.aria-label]="i18n.t('Preview layout')">
+                <label class="check"><input type="radio" name="listEmbed" value="form" [(ngModel)]="listEmbedMode"> {{ i18n.t('Form only (iframe)') }}</label>
+                <label class="check"><input type="radio" name="listEmbed" value="page" [(ngModel)]="listEmbedMode"> {{ i18n.t('Full website page') }}</label>
               </div>
-              <div class="fb-devices" role="group" aria-label="Preview size">
+              <div class="fb-devices" role="group" [attr.aria-label]="i18n.t('Preview size')">
                 @for (item of devices; track item.key) {
                   <button type="button" [class.is-active]="listDevice === item.key" (click)="listDevice = item.key"><i class="bi" [class]="item.icon"></i> {{ item.label }}</button>
                 }
               </div>
-              <a class="btn btn-ghost btn-sm" [href]="listPreviewHref" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open in new tab</a>
+              <a class="btn btn-ghost btn-sm" [href]="listPreviewHref" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> {{ i18n.t('Open in new tab') }}</a>
             </div>
             <div class="fb-live-preview fb-list-preview" [attr.data-device]="listDevice">
               <iframe [src]="listPreviewUrl" [title]="preview.name + ' preview'" loading="lazy"></iframe>
             </div>
-            <p class="fb-hint">Form-only matches the embed code on a careers page. Full page matches the public /apply link with the side panel.</p>
+            <p class="fb-hint">{{ i18n.t('Form-only matches the embed code on a careers page. Full page matches the public /apply link with the side panel.') }}</p>
           </div>
         </div>
       }
     } @else {
       <div class="fb-top">
-        <button type="button" class="btn btn-ghost btn-sm" (click)="close()"><i class="bi bi-arrow-left"></i> All forms</button>
-        @if (dirty) { <span class="pill warn">Unsaved changes</span> }
+        <button type="button" class="btn btn-ghost btn-sm" (click)="close()"><i class="bi bi-arrow-left"></i> {{ i18n.t('All forms') }}</button>
+        @if (dirty) { <span class="pill warn">{{ i18n.t('Unsaved changes') }}</span> }
       </div>
 
       <section class="settings-card">
         <header class="settings-card-head">
           <span class="settings-icon"><i class="bi bi-ui-checks-grid"></i></span>
           <div>
-            <h2>{{ form.name || 'Untitled form' }}</h2>
+            <h2>{{ form.name || i18n.t('Untitled form') }}</h2>
             <p>{{ form.submissions }} application{{ form.submissions === 1 ? '' : 's' }} · {{ fieldCount }} field{{ fieldCount === 1 ? '' : 's' }}</p>
           </div>
           <span class="pill fb-head-pill" [class.ok]="form.status === 'published'" [class.warn]="form.status === 'draft'" [class.bad]="form.status === 'archived'">{{ statusLabel(form.status) }}</span>
         </header>
         <div class="settings-card-body">
           <div class="field-grid">
-            <div><label for="fb-name">Form name</label><input id="fb-name" name="name" [(ngModel)]="form.name" maxlength="80"></div>
+            <div><label for="fb-name">{{ i18n.t('Form name') }}</label><input id="fb-name" name="name" [(ngModel)]="form.name" maxlength="80"></div>
             <div>
-              <label for="fb-slug">Public address</label>
+              <label for="fb-slug">{{ i18n.t('Public address') }}</label>
               <div class="fb-slug"><span>/apply/</span><input id="fb-slug" name="slug" [(ngModel)]="form.slug" maxlength="60" (blur)="form.slug = cleanSlug(form.slug)"></div>
             </div>
             <div>
-              <label for="fb-status">Status</label>
+              <label for="fb-status">{{ i18n.t('Status') }}</label>
               <select id="fb-status" name="status" [(ngModel)]="form.status">
-                <option value="draft">Draft: only you can see it</option>
-                <option value="published">Published: anyone with the link can apply</option>
-                <option value="archived">Archived: closed to new applications</option>
+                <option value="draft">{{ i18n.t('Draft: only you can see it') }}</option>
+                <option value="published">{{ i18n.t('Published: anyone with the link can apply') }}</option>
+                <option value="archived">{{ i18n.t('Archived: closed to new applications') }}</option>
               </select>
             </div>
             <div>
-              <label for="fb-url">Public link</label>
+              <label for="fb-url">{{ i18n.t('Public link') }}</label>
               <div class="copy-row">
                 <input id="fb-url" [value]="publicUrl" readonly>
-                <button type="button" class="btn btn-ghost btn-sm" (click)="copy(publicUrl, 'Link copied.')"><i class="bi bi-clipboard"></i> Copy</button>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="copy(publicUrl, 'Link copied.')"><i class="bi bi-clipboard"></i> {{ i18n.t('Copy') }}</button>
               </div>
             </div>
           </div>
@@ -267,15 +268,15 @@ const OP_LABELS: Record<LogicOp, string> = { equals: 'is one of', not_equals: 'i
         <header class="settings-card-head">
           <span class="settings-icon"><i class="bi bi-grid-1x2"></i></span>
           <div>
-            <h2>Fields</h2>
-            <p>Add fields from the left, arrange them on the canvas, and change the selected field on the right. Full name and email stay on every form.</p>
+            <h2>{{ i18n.t('Fields') }}</h2>
+            <p>{{ i18n.t('Add fields from the left, arrange them on the canvas, and change the selected field on the right. Full name and email stay on every form.') }}</p>
           </div>
         </header>
         <div class="settings-card-body">
           <div class="fb-builder">
-            <aside class="fb-palette" aria-label="Add a field">
+            <aside class="fb-palette" [attr.aria-label]="i18n.t('Add a field')">
               @for (group of palette; track group.title) {
-                <p class="fb-label">{{ group.title }}</p>
+                <p class="fb-label">{{ i18n.t(group.title) }}</p>
                 <div class="fb-palette-list">
                   @for (type of group.types; track type) {
                     <button type="button" class="fb-add" (click)="addField(type)"><i class="bi" [class]="icon(type)"></i> {{ typeLabel(type) }}</button>
@@ -283,26 +284,26 @@ const OP_LABELS: Record<LogicOp, string> = { equals: 'is one of', not_equals: 'i
                 </div>
               }
               @if (!hasField('role')) {
-                <p class="fb-label">Shortcuts</p>
+                <p class="fb-label">{{ i18n.t('Shortcuts') }}</p>
                 <div class="fb-palette-list">
-                  <button type="button" class="fb-add" (click)="addJobList()"><i class="bi bi-briefcase"></i> Open jobs list</button>
+                  <button type="button" class="fb-add" (click)="addJobList()"><i class="bi bi-briefcase"></i> {{ i18n.t('Open jobs list') }}</button>
                 </div>
               }
             </aside>
 
             <div class="fb-canvas-wrap">
               <div class="fb-canvas-bar">
-                <div class="fb-builder-tabs" role="tablist" aria-label="Builder view">
-                  <button type="button" role="tab" [class.is-active]="builderTab === 'build'" [attr.aria-selected]="builderTab === 'build'" (click)="builderTab = 'build'"><i class="bi bi-grid-1x2"></i> Build</button>
-                  <button type="button" role="tab" [class.is-active]="builderTab === 'preview'" [attr.aria-selected]="builderTab === 'preview'" (click)="builderTab = 'preview'"><i class="bi bi-eye"></i> Preview</button>
+                <div class="fb-builder-tabs" role="tablist" [attr.aria-label]="i18n.t('Builder view')">
+                  <button type="button" role="tab" [class.is-active]="builderTab === 'build'" [attr.aria-selected]="builderTab === 'build'" (click)="builderTab = 'build'"><i class="bi bi-grid-1x2"></i> {{ i18n.t('Build') }}</button>
+                  <button type="button" role="tab" [class.is-active]="builderTab === 'preview'" [attr.aria-selected]="builderTab === 'preview'" (click)="builderTab = 'preview'"><i class="bi bi-eye"></i> {{ i18n.t('Preview') }}</button>
                 </div>
                 @if (builderTab === 'preview') {
-                  <div class="fb-choice fb-preview-modes" role="radiogroup" aria-label="Preview layout">
-                    <label class="check"><input type="radio" name="embedModePreview" value="form" [(ngModel)]="embedMode"> Form only</label>
-                    <label class="check"><input type="radio" name="embedModePreview" value="page" [(ngModel)]="embedMode"> Full page</label>
+                  <div class="fb-choice fb-preview-modes" role="radiogroup" [attr.aria-label]="i18n.t('Preview layout')">
+                    <label class="check"><input type="radio" name="embedModePreview" value="form" [(ngModel)]="embedMode"> {{ i18n.t('Form only') }}</label>
+                    <label class="check"><input type="radio" name="embedModePreview" value="page" [(ngModel)]="embedMode"> {{ i18n.t('Full page') }}</label>
                   </div>
                 }
-                <div class="fb-devices" role="group" aria-label="Preview size">
+                <div class="fb-devices" role="group" [attr.aria-label]="i18n.t('Preview size')">
                   @for (item of devices; track item.key) {
                     <button type="button" [class.is-active]="device === item.key" (click)="device = item.key" [attr.aria-pressed]="device === item.key"><i class="bi" [class]="item.icon"></i> {{ item.label }}</button>
                   }
@@ -313,13 +314,13 @@ const OP_LABELS: Record<LogicOp, string> = { equals: 'is one of', not_equals: 'i
                   <iframe [src]="livePreviewUrl" [title]="form.name + ' preview'" loading="lazy"></iframe>
                 </div>
                 <p class="fb-hint">
-                  @if (dirty) { Save the form to refresh this preview with your latest fields and wording. }
-                  @else if (embedMode === 'form') { Iframe / embed preview — how the form looks inside a website careers page. }
+                  @if (dirty) { {{ i18n.t('Save the form to refresh this preview with your latest fields and wording.') }} }
+                  @else if (embedMode === 'form') { {{ i18n.t('Iframe / embed preview — how the form looks inside a website careers page.') }} }
                   @else if (form.status === 'published') { Full website page preview. Applicants use {{ publicUrl }}. }
-                  @else { Full website page preview of the saved draft. Publish when you are ready for applicants. }
+                  @else { {{ i18n.t('Full website page preview of the saved draft. Publish when you are ready for applicants.') }} }
                 </p>
               } @else if (builderTab === 'preview') {
-                <p class="banner warn"><i class="bi bi-info-circle"></i> Save the form once to preview it as applicants will see it. Archived forms cannot be previewed until you set them back to draft or published.</p>
+                <p class="banner warn"><i class="bi bi-info-circle"></i> {{ i18n.t('Save the form once to preview it as applicants will see it. Archived forms cannot be previewed until you set them back to draft or published.') }}</p>
               }
               <div class="fb-canvas" [class.is-preview-note]="builderTab === 'preview'" [attr.data-device]="device" [hidden]="builderTab === 'preview' && canLivePreview">
                 @for (field of form.fields; track field.key; let index = $index, first = $first, last = $last) {
@@ -327,14 +328,14 @@ const OP_LABELS: Record<LogicOp, string> = { equals: 'is one of', not_equals: 'i
                     <div class="fb-field-top">
                       <span class="fb-field-title">
                         <i class="bi" [class]="icon(field.type)"></i>
-                        <strong>{{ field.label }}</strong>@if (field.required) { <em aria-label="required">*</em> }
+                        <strong>{{ field.label }}</strong>@if (field.required) { <em [attr.aria-label]="i18n.t('required')">*</em> }
                       </span>
                       <span class="fb-field-tools">
-                        <button type="button" (click)="move(index, -1, $event)" [disabled]="first" aria-label="Move up"><i class="bi bi-arrow-up"></i></button>
-                        <button type="button" (click)="move(index, 1, $event)" [disabled]="last" aria-label="Move down"><i class="bi bi-arrow-down"></i></button>
+                        <button type="button" (click)="move(index, -1, $event)" [disabled]="first" [attr.aria-label]="i18n.t('Move up')"><i class="bi bi-arrow-up"></i></button>
+                        <button type="button" (click)="move(index, 1, $event)" [disabled]="last" [attr.aria-label]="i18n.t('Move down')"><i class="bi bi-arrow-down"></i></button>
                         @if (!field.locked) {
-                          <button type="button" (click)="duplicateField(index, $event)" aria-label="Copy field"><i class="bi bi-copy"></i></button>
-                          <button type="button" class="is-danger" (click)="removeField(index, $event)" aria-label="Remove field"><i class="bi bi-trash"></i></button>
+                          <button type="button" (click)="duplicateField(index, $event)" [attr.aria-label]="i18n.t('Copy field')"><i class="bi bi-copy"></i></button>
+                          <button type="button" class="is-danger" (click)="removeField(index, $event)" [attr.aria-label]="i18n.t('Remove field')"><i class="bi bi-trash"></i></button>
                         }
                       </span>
                     </div>
@@ -342,9 +343,9 @@ const OP_LABELS: Record<LogicOp, string> = { equals: 'is one of', not_equals: 'i
                       <span>{{ typeLabel(field.type) }}</span>
                       @if (!isLayout(field)) { <span>{{ widthLabel(field.width) }}</span> }
                       @if (field.map && field.map !== 'custom') { <span class="is-map">{{ mapLabel(field.map) }}</span> }
-                      @if (field.source === 'jobs') { <span class="is-map">Open jobs</span> }
+                      @if (field.source === 'jobs') { <span class="is-map">{{ i18n.t('Open jobs') }}</span> }
                       @if (field.showWhen) { <span class="is-logic"><i class="bi bi-diagram-2"></i> Shown when {{ parentLabel(field) }}</span> }
-                      @if (field.locked) { <span><i class="bi bi-lock"></i> Always on</span> }
+                      @if (field.locked) { <span><i class="bi bi-lock"></i> {{ i18n.t('Always on') }}</span> }
                     </div>
                     @if (!isLayout(field)) { <div class="fb-width-bar"><span></span></div> }
                   </div>
@@ -352,17 +353,17 @@ const OP_LABELS: Record<LogicOp, string> = { equals: 'is one of', not_equals: 'i
               </div>
             </div>
 
-            <aside class="fb-settings" aria-label="Field settings">
+            <aside class="fb-settings" [attr.aria-label]="i18n.t('Field settings')">
               @if (current; as field) {
-                <p class="fb-label">Field settings</p>
-                <label for="fs-label">{{ field.type === 'paragraph' ? 'Text' : field.type === 'terms' ? 'What they agree to' : 'Label' }}</label>
+                <p class="fb-label">{{ i18n.t('Field settings') }}</p>
+                <label for="fs-label">{{ field.type === 'paragraph' ? i18n.t('Text') : field.type === 'terms' ? i18n.t('What they agree to') : i18n.t('Label') }}</label>
                 @if (field.type === 'paragraph' || field.type === 'terms' || field.type === 'question') {
                   <textarea id="fs-label" rows="3" [(ngModel)]="field.label" maxlength="300"></textarea>
                 } @else {
                   <input id="fs-label" [(ngModel)]="field.label" maxlength="300">
                 }
 
-                <label for="fs-type">Type</label>
+                <label for="fs-type">{{ i18n.t('Type') }}</label>
                 <select id="fs-type" [ngModel]="field.type" (ngModelChange)="changeType(field, $event)" [disabled]="!!field.locked">
                   @for (group of palette; track group.title) {
                     <optgroup [label]="group.title">
@@ -372,95 +373,95 @@ const OP_LABELS: Record<LogicOp, string> = { equals: 'is one of', not_equals: 'i
                 </select>
 
                 @if (field.type === 'question') {
-                  <label for="fs-mode">Answer with</label>
+                  <label for="fs-mode">{{ i18n.t('Answer with') }}</label>
                   <select id="fs-mode" [(ngModel)]="field.answerMode" (ngModelChange)="ensureOptions(field)">
-                    <option value="radio">One choice (buttons)</option>
-                    <option value="select">One choice (dropdown)</option>
-                    <option value="text">Short text</option>
-                    <option value="textarea">Long text</option>
+                    <option value="radio">{{ i18n.t('One choice (buttons)') }}</option>
+                    <option value="select">{{ i18n.t('One choice (dropdown)') }}</option>
+                    <option value="text">{{ i18n.t('Short text') }}</option>
+                    <option value="textarea">{{ i18n.t('Long text') }}</option>
                   </select>
                 }
 
                 @if (field.type === 'select' && !field.locked) {
-                  <label class="check"><input type="checkbox" [ngModel]="field.source === 'jobs'" (ngModelChange)="setJobs(field, $event)"> Fill with the open jobs</label>
-                  @if (field.source === 'jobs') { <p class="fb-hint">Shows the open jobs of this outlet. When none are open, visitors type the job instead.</p> }
+                  <label class="check"><input type="checkbox" [ngModel]="field.source === 'jobs'" (ngModelChange)="setJobs(field, $event)"> {{ i18n.t('Fill with the open jobs') }}</label>
+                  @if (field.source === 'jobs') { <p class="fb-hint">{{ i18n.t('Shows the open jobs of this outlet. When none are open, visitors type the job instead.') }}</p> }
                 }
 
                 @if (needsOptions(field)) {
-                  <label for="fs-options">Choices, one per line</label>
+                  <label for="fs-options">{{ i18n.t('Choices, one per line') }}</label>
                   <textarea id="fs-options" rows="5" [ngModel]="field.options.join('\\n')" (ngModelChange)="setOptions(field, $event)"></textarea>
                 }
 
                 @if (field.type === 'question' && (field.answerMode === 'radio' || field.answerMode === 'select')) {
-                  <label class="check"><input type="checkbox" [(ngModel)]="field.allowOther"> Add an "Other" choice with a text box</label>
+                  <label class="check"><input type="checkbox" [(ngModel)]="field.allowOther"> {{ i18n.t('Add an "Other" choice with a text box') }}</label>
                 }
 
                 @if (hasPlaceholder(field)) {
-                  <label for="fs-placeholder">Placeholder</label>
+                  <label for="fs-placeholder">{{ i18n.t('Placeholder') }}</label>
                   <input id="fs-placeholder" [(ngModel)]="field.placeholder" maxlength="300">
                 }
 
                 @if (field.type !== 'paragraph') {
-                  <label for="fs-help">Help text</label>
-                  <input id="fs-help" [(ngModel)]="field.help" maxlength="300" placeholder="Shown under the field">
+                  <label for="fs-help">{{ i18n.t('Help text') }}</label>
+                  <input id="fs-help" [(ngModel)]="field.help" maxlength="300" [placeholder]="i18n.t('Shown under the field')">
                 }
 
                 @if (field.type === 'file') {
                   <fieldset class="fb-fieldset">
-                    <legend>Files allowed</legend>
+                    <legend>{{ i18n.t('Files allowed') }}</legend>
                     @for (kind of kinds; track kind) {
                       <label class="check"><input type="checkbox" [checked]="field.accept.includes(kind)" (change)="toggleKind(field, kind)"> {{ kindLabel(kind) }}</label>
                     }
                   </fieldset>
-                  <label for="fs-max">Most files</label>
+                  <label for="fs-max">{{ i18n.t('Most files') }}</label>
                   <input id="fs-max" type="number" min="1" max="5" [(ngModel)]="field.maxFiles">
-                  <p class="fb-hint">Each file up to 5 MB, 12 MB in total per application.</p>
+                  <p class="fb-hint">{{ i18n.t('Each file up to 5 MB, 12 MB in total per application.') }}</p>
                 }
 
                 @if (!isLayout(field)) {
-                  <label for="fs-width">Width on desktop</label>
+                  <label for="fs-width">{{ i18n.t('Width on desktop') }}</label>
                   <select id="fs-width" [(ngModel)]="field.width">
                     @for (width of widths; track width) { <option [value]="width">{{ widthLabel(width) }}</option> }
                   </select>
-                  <p class="fb-hint">Phones always show one field per row.</p>
+                  <p class="fb-hint">{{ i18n.t('Phones always show one field per row.') }}</p>
 
                   @if (!field.locked) {
-                    <label for="fs-map">Saves to</label>
+                    <label for="fs-map">{{ i18n.t('Saves to') }}</label>
                     <select id="fs-map" [ngModel]="field.map || 'custom'" (ngModelChange)="field.map = $event">
                       @for (map of mapsFor(field); track map) { <option [value]="map">{{ mapLabel(map) }}</option> }
                     </select>
                   }
 
-                  <label for="fs-key">Field name</label>
+                  <label for="fs-key">{{ i18n.t('Field name') }}</label>
                   <input id="fs-key" [ngModel]="field.key" (change)="rename(field, $any($event.target).value)" [disabled]="!!field.locked" maxlength="32">
-                  <p class="fb-hint">Lowercase letters, numbers and underscores. Used in exports.</p>
+                  <p class="fb-hint">{{ i18n.t('Lowercase letters, numbers and underscores. Used in exports.') }}</p>
 
-                  <label class="check"><input type="checkbox" [(ngModel)]="field.required" [disabled]="!!field.locked"> Required</label>
+                  <label class="check"><input type="checkbox" [(ngModel)]="field.required" [disabled]="!!field.locked"> {{ i18n.t('Required') }}</label>
                 }
 
                 @if (!field.locked) {
                   <fieldset class="fb-fieldset">
-                    <legend>Show this field</legend>
-                    <select [ngModel]="field.showWhen?.field || ''" (ngModelChange)="setParent(field, $event)" aria-label="Show when">
-                      <option value="">Always</option>
+                    <legend>{{ i18n.t('Show this field') }}</legend>
+                    <select [ngModel]="field.showWhen?.field || ''" (ngModelChange)="setParent(field, $event)" [attr.aria-label]="i18n.t('Show when')">
+                      <option value="">{{ i18n.t('Always') }}</option>
                       @for (parent of parentsFor(field); track parent.key) { <option [value]="parent.key">When "{{ short(parent.label) }}"…</option> }
                     </select>
                     @if (field.showWhen; as rule) {
-                      <select [(ngModel)]="rule.op" aria-label="Condition">
+                      <select [(ngModel)]="rule.op" [attr.aria-label]="i18n.t('Condition')">
                         @for (op of opsFor(rule.field); track op) { <option [value]="op">{{ opLabel(op) }}</option> }
                       </select>
                       @if (rule.op === 'equals' || rule.op === 'not_equals') {
                         @for (option of parentOptions(rule.field); track option) {
                           <label class="check"><input type="checkbox" [checked]="rule.values.includes(option)" (change)="toggleValue(rule, option)"> {{ option }}</label>
                         }
-                        @if (!parentOptions(rule.field).length) { <p class="fb-hint">Add choices to that field first.</p> }
+                        @if (!parentOptions(rule.field).length) { <p class="fb-hint">{{ i18n.t('Add choices to that field first.') }}</p> }
                       }
                     }
                   </fieldset>
                 }
               } @else {
-                <p class="fb-label">Field settings</p>
-                <p class="muted">Select a field on the canvas to change it.</p>
+                <p class="fb-label">{{ i18n.t('Field settings') }}</p>
+                <p class="muted">{{ i18n.t('Select a field on the canvas to change it.') }}</p>
               }
             </aside>
           </div>
@@ -471,32 +472,32 @@ const OP_LABELS: Record<LogicOp, string> = { equals: 'is one of', not_equals: 'i
         <header class="settings-card-head">
           <span class="settings-icon"><i class="bi bi-layout-text-sidebar"></i></span>
           <div>
-            <h2>Page text</h2>
-            <p>The heading and button on the form, and the side panel shown on the full page.</p>
+            <h2>{{ i18n.t('Page text') }}</h2>
+            <p>{{ i18n.t('The heading and button on the form, and the side panel shown on the full page.') }}</p>
           </div>
         </header>
         <div class="settings-card-body">
           <div class="field-grid">
-            <div><label for="fb-title">Heading</label><input id="fb-title" [(ngModel)]="form.title" maxlength="120"></div>
-            <div><label for="fb-button">Button label</label><input id="fb-button" [(ngModel)]="form.submitLabel" maxlength="40"></div>
-            <div class="span-2"><label for="fb-intro">Introduction</label><textarea id="fb-intro" rows="2" [(ngModel)]="form.intro" maxlength="1200"></textarea></div>
+            <div><label for="fb-title">{{ i18n.t('Heading') }}</label><input id="fb-title" [(ngModel)]="form.title" maxlength="120"></div>
+            <div><label for="fb-button">{{ i18n.t('Button label') }}</label><input id="fb-button" [(ngModel)]="form.submitLabel" maxlength="40"></div>
+            <div class="span-2"><label for="fb-intro">{{ i18n.t('Introduction') }}</label><textarea id="fb-intro" rows="2" [(ngModel)]="form.intro" maxlength="1200"></textarea></div>
           </div>
-          <h3 class="settings-subhead">Side panel on the full page</h3>
-          <div class="fb-choice" role="radiogroup" aria-label="Side panel text">
-            <label class="check"><input type="radio" name="aside" [value]="false" [(ngModel)]="form.settings.aside.custom"> Standard text</label>
-            <label class="check"><input type="radio" name="aside" [value]="true" [(ngModel)]="form.settings.aside.custom"> Write my own</label>
+          <h3 class="settings-subhead">{{ i18n.t('Side panel on the full page') }}</h3>
+          <div class="fb-choice" role="radiogroup" [attr.aria-label]="i18n.t('Side panel text')">
+            <label class="check"><input type="radio" name="aside" [value]="false" [(ngModel)]="form.settings.aside.custom"> {{ i18n.t('Standard text') }}</label>
+            <label class="check"><input type="radio" name="aside" [value]="true" [(ngModel)]="form.settings.aside.custom"> {{ i18n.t('Write my own') }}</label>
           </div>
           @if (form.settings.aside.custom) {
             <div class="field-grid fb-aside">
-              <div><label for="as-kicker">Small line above</label><input id="as-kicker" [(ngModel)]="form.settings.aside.kicker" [placeholder]="form.standardAside.kicker" maxlength="80"></div>
-              <div><label for="as-title">Heading</label><input id="as-title" [(ngModel)]="form.settings.aside.title" [placeholder]="form.standardAside.title" maxlength="120"></div>
-              <div class="span-2"><label for="as-lead">Text</label><textarea id="as-lead" rows="2" [(ngModel)]="form.settings.aside.lead" [placeholder]="form.standardAside.lead" maxlength="400"></textarea></div>
+              <div><label for="as-kicker">{{ i18n.t('Small line above') }}</label><input id="as-kicker" [(ngModel)]="form.settings.aside.kicker" [placeholder]="form.standardAside.kicker" maxlength="80"></div>
+              <div><label for="as-title">{{ i18n.t('Heading') }}</label><input id="as-title" [(ngModel)]="form.settings.aside.title" [placeholder]="form.standardAside.title" maxlength="120"></div>
+              <div class="span-2"><label for="as-lead">{{ i18n.t('Text') }}</label><textarea id="as-lead" rows="2" [(ngModel)]="form.settings.aside.lead" [placeholder]="form.standardAside.lead" maxlength="400"></textarea></div>
               @for (step of form.settings.aside.steps; track $index; let index = $index) {
                 <div><label [for]="'as-step-' + index">Step {{ index + 1 }}</label><input [id]="'as-step-' + index" [(ngModel)]="step.title" [placeholder]="stepHint(index, 'title')" maxlength="80"></div>
                 <div><label [for]="'as-body-' + index">Step {{ index + 1 }} text</label><input [id]="'as-body-' + index" [(ngModel)]="step.body" [placeholder]="stepHint(index, 'body')" maxlength="200"></div>
               }
             </div>
-            <p class="fb-hint">Empty boxes use the standard text shown in grey.</p>
+            <p class="fb-hint">{{ i18n.t('Empty boxes use the standard text shown in grey.') }}</p>
           } @else {
             <div class="fb-aside-preview">
               <small>{{ form.standardAside.kicker }}</small>
@@ -511,17 +512,17 @@ const OP_LABELS: Record<LogicOp, string> = { equals: 'is one of', not_equals: 'i
         <header class="settings-card-head">
           <span class="settings-icon"><i class="bi bi-send-check"></i></span>
           <div>
-            <h2>After sending</h2>
-            <p>What the applicant sees and who hears about it.</p>
+            <h2>{{ i18n.t('After sending') }}</h2>
+            <p>{{ i18n.t('What the applicant sees and who hears about it.') }}</p>
           </div>
         </header>
         <div class="settings-card-body">
           <div class="field-grid">
-            <div class="span-2"><label for="fb-thanks">Thank-you message</label><input id="fb-thanks" [(ngModel)]="form.thanks" maxlength="600"></div>
-            <div><label for="fb-redirect">Or send them to a page</label><input id="fb-redirect" [(ngModel)]="form.settings.redirectUrl" placeholder="https://yourcompany.com/thank-you" maxlength="500"></div>
-            <div><label for="fb-notify">Email new applications to</label><input id="fb-notify" [(ngModel)]="notifyText" placeholder="hr@yourcompany.com, lead@yourcompany.com"></div>
+            <div class="span-2"><label for="fb-thanks">{{ i18n.t('Thank-you message') }}</label><input id="fb-thanks" [(ngModel)]="form.thanks" maxlength="600"></div>
+            <div><label for="fb-redirect">{{ i18n.t('Or send them to a page') }}</label><input id="fb-redirect" [(ngModel)]="form.settings.redirectUrl" placeholder="https://yourcompany.com/thank-you" maxlength="500"></div>
+            <div><label for="fb-notify">{{ i18n.t('Email new applications to') }}</label><input id="fb-notify" [(ngModel)]="notifyText" [placeholder]="i18n.t('hr@yourcompany.com, lead@yourcompany.com')"></div>
           </div>
-          <label class="check"><input type="checkbox" [(ngModel)]="form.settings.showLogo"> Show the company logo above the form</label>
+          <label class="check"><input type="checkbox" [(ngModel)]="form.settings.showLogo"> {{ i18n.t('Show the company logo above the form') }}</label>
         </div>
       </section>
 
@@ -529,52 +530,52 @@ const OP_LABELS: Record<LogicOp, string> = { equals: 'is one of', not_equals: 'i
         <header class="settings-card-head">
           <span class="settings-icon"><i class="bi bi-code-slash"></i></span>
           <div>
-            <h2>Public link and embed</h2>
-            <p>Paste the code into any website: WordPress, Wix, Webflow, Shopify or plain HTML. The form resizes itself and follows the site's light or dark background.</p>
+            <h2>{{ i18n.t('Public link and embed') }}</h2>
+            <p>{{ i18n.t("Paste the code into any website: WordPress, Wix, Webflow, Shopify or plain HTML. The form resizes itself and follows the site's light or dark background.") }}</p>
           </div>
         </header>
         <div class="settings-card-body">
-          @if (form.status !== 'published') { <p class="banner warn"><i class="bi bi-info-circle"></i> Publish the form before you embed it on a public website. Draft and archived forms stay private; use Preview while you configure.</p> }
-          <div class="fb-choice" role="radiogroup" aria-label="Embed type">
-            <label class="check"><input type="radio" name="embedMode" value="form" [(ngModel)]="embedMode"> Form only (fits inside your page)</label>
-            <label class="check"><input type="radio" name="embedMode" value="page" [(ngModel)]="embedMode"> Full page (form with the side panel)</label>
+          @if (form.status !== 'published') { <p class="banner warn"><i class="bi bi-info-circle"></i> {{ i18n.t('Publish the form before you embed it on a public website. Draft and archived forms stay private; use Preview while you configure.') }}</p> }
+          <div class="fb-choice" role="radiogroup" [attr.aria-label]="i18n.t('Embed type')">
+            <label class="check"><input type="radio" name="embedMode" value="form" [(ngModel)]="embedMode"> {{ i18n.t('Form only (fits inside your page)') }}</label>
+            <label class="check"><input type="radio" name="embedMode" value="page" [(ngModel)]="embedMode"> {{ i18n.t('Full page (form with the side panel)') }}</label>
           </div>
-          <label for="fb-embed">Embed code</label>
+          <label for="fb-embed">{{ i18n.t('Embed code') }}</label>
           <textarea id="fb-embed" class="mono" rows="6" [value]="embedCode" readonly></textarea>
           <div class="settings-inline-save">
-            <button type="button" class="btn btn-ghost btn-sm" (click)="copy(embedCode, 'Embed code copied.')"><i class="bi bi-clipboard"></i> Copy embed code</button>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="copy(embedCode, 'Embed code copied.')"><i class="bi bi-clipboard"></i> {{ i18n.t('Copy embed code') }}</button>
             <a class="btn btn-ghost btn-sm" [href]="staffPreviewHref" target="_blank" rel="noopener"><i class="bi bi-eye"></i> Preview {{ embedMode === 'form' ? 'form only' : 'full page' }}</a>
           </div>
-          <p class="fb-hint">Ad and campaign tags on your page (utm_source, gclid, fbclid) are passed into the form, so you can see in Hiring where each applicant came from.</p>
+          <p class="fb-hint">{{ i18n.t('Ad and campaign tags on your page (utm_source, gclid, fbclid) are passed into the form, so you can see in Hiring where each applicant came from.') }}</p>
         </div>
       </section>
 
       <div class="fb-savebar">
-        <button class="btn btn-gold" type="button" (click)="save()" [disabled]="busy"><i class="bi bi-check2"></i> {{ busy ? 'Saving…' : 'Save form' }}</button>
+        <button class="btn btn-gold" type="button" (click)="save()" [disabled]="busy"><i class="bi bi-check2"></i> {{ busy ? i18n.t('Saving…') : i18n.t('Save form') }}</button>
         @if (form.status !== 'published') {
-          <button class="btn" type="button" (click)="save('published')" [disabled]="busy"><i class="bi bi-globe"></i> Save and publish</button>
+          <button class="btn" type="button" (click)="save('published')" [disabled]="busy"><i class="bi bi-globe"></i> {{ i18n.t('Save and publish') }}</button>
         }
-        <a class="btn btn-ghost" [href]="openFormHref" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> {{ form.status === 'published' ? 'Open form' : 'Preview form' }}</a>
+        <a class="btn btn-ghost" [href]="openFormHref" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> {{ form.status === 'published' ? i18n.t('Open form') : i18n.t('Preview form') }}</a>
         <span class="fb-savebar-gap"></span>
-        <button class="btn btn-ghost" type="button" (click)="duplicate(form.id)" [disabled]="busy"><i class="bi bi-copy"></i> Duplicate</button>
-        <button class="btn btn-ghost" type="button" (click)="remove()" [disabled]="busy"><i class="bi bi-archive"></i> {{ form.submissions ? 'Archive' : 'Delete' }}</button>
+        <button class="btn btn-ghost" type="button" (click)="duplicate(form.id)" [disabled]="busy"><i class="bi bi-copy"></i> {{ i18n.t('Duplicate') }}</button>
+        <button class="btn btn-ghost" type="button" (click)="remove()" [disabled]="busy"><i class="bi bi-archive"></i> {{ form.submissions ? i18n.t('Archive') : i18n.t('Delete') }}</button>
       </div>
 
       <section class="settings-card">
         <header class="settings-card-head">
           <span class="settings-icon"><i class="bi bi-inboxes"></i></span>
           <div>
-            <h2>Applications</h2>
+            <h2>{{ i18n.t('Applications') }}</h2>
             <p>{{ form.submissions }} received on this form</p>
           </div>
         </header>
         <div class="settings-card-body">
           @if (!rows.length) {
-            <p class="muted">No applications yet.</p>
+            <p class="muted">{{ i18n.t('No applications yet.') }}</p>
           } @else {
             <table class="seq-table">
               <thead>
-                <tr><th>Applicant</th><th>Job</th><th>Came from</th><th>Status</th><th>Received</th></tr>
+                <tr><th>{{ i18n.t('Applicant') }}</th><th>{{ i18n.t('Job') }}</th><th>{{ i18n.t('Came from') }}</th><th>{{ i18n.t('Status') }}</th><th>{{ i18n.t('Received') }}</th></tr>
               </thead>
               <tbody>
                 @for (row of rows; track row.id) {
@@ -598,6 +599,7 @@ const OP_LABELS: Record<LogicOp, string> = { equals: 'is one of', not_equals: 'i
   `,
 })
 export class SettingsFormsComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly sweet = inject(Sweet);
   private readonly sanitizer = inject(DomSanitizer);
@@ -1053,7 +1055,7 @@ export class SettingsFormsComponent implements OnInit {
     return status === 'published' ? 'Published' : status === 'archived' ? 'Archived' : 'Draft';
   }
 
-  typeLabel(type: FieldType): string { return TYPE_LABELS[type] || type; }
+  typeLabel(type: FieldType): string { return this.i18n.t(TYPE_LABELS[type] || type); }
   icon(type: FieldType): string { return TYPE_ICONS[type] || 'bi-input-cursor'; }
   widthLabel(width: FieldWidth): string { return WIDTH_LABELS[width] || width; }
   mapLabel(map: string): string { return MAP_LABELS[map] || map; }

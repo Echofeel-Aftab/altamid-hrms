@@ -136,7 +136,7 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
   imports: [RouterLink, FormsModule, RichViewComponent, RichEditorComponent, ModalComponent, PunchClockComponent, AttendanceMonthComponent, CelebrateComponent, PhotoComponent],
   template: `
     @if (data) {
-      <section class="hb" aria-label="Today">
+      <section class="hb" [attr.aria-label]="i18n.t('Today')">
         <span class="hb-art" aria-hidden="true"><i></i><i></i><i></i></span>
         <div class="hb-main">
           <p class="hb-kicker"><i [class]="'bi ' + dayIcon()"></i> {{ i18n.t(data.greeting) }} · {{ todayLabel() }}</p>
@@ -204,7 +204,7 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
         }
       </section>
 
-      <section class="card home-links" aria-label="Everyday links">
+      <section class="card home-links" [attr.aria-label]="i18n.t('Everyday links')">
         <h2><i class="bi bi-grid"></i> {{ i18n.t('For you') }}</h2>
         <div class="home-link-grid">
           <a class="home-link" routerLink="/recognition">
@@ -256,13 +256,13 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
         <section class="card home-editbar" aria-live="polite">
           <div class="home-editbar-head">
             <div>
-              <h2><i class="bi bi-grid-3x2-gap"></i> Arrange my Home</h2>
-              <p class="muted">Drag a box by its handle <i class="bi bi-grip-vertical"></i> to move it, or use the arrows. On a keyboard, focus the handle and press the arrow keys. Set the columns, change a box's width, or hide boxes you don't need. Only your Home changes.</p>
+              <h2><i class="bi bi-grid-3x2-gap"></i> {{ i18n.t('Arrange my Home') }}</h2>
+              <p class="muted">{{ i18n.t('Drag a box by its handle') }} <i class="bi bi-grip-vertical"></i> {{ i18n.t('to move it, or use the arrows. On a keyboard, focus the handle and press the arrow keys. Set the columns, change a box\\'s width, or hide boxes you don\\'t need. Only your Home changes.') }}</p>
             </div>
             <div class="home-editbar-actions">
-              <div class="home-cols" role="radiogroup" aria-label="Home columns">
+              <div class="home-cols" role="radiogroup" [attr.aria-label]="i18n.t('Home columns')">
                 @for (option of columnChoices; track option.value) {
-                  <button type="button" role="radio" [attr.aria-checked]="columns === option.value" [class.is-on]="columns === option.value" (click)="setColumns(option.value)" [title]="option.title">
+                  <button type="button" role="radio" [attr.aria-checked]="columns === option.value" [class.is-on]="columns === option.value" (click)="setColumns(option.value)" [title]="i18n.t(option.title)">
                     <span class="home-cols-mark" aria-hidden="true">
                       @for (bar of option.bars; track $index) { <i></i> }
                     </span>
@@ -270,21 +270,21 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                   </button>
                 }
               </div>
-              @if (changed()) { <span class="chip is-warn">Unsaved changes</span> }
-              <button type="button" class="btn btn-ghost" (click)="cancelEdit()" [disabled]="busy === 'mine'">Cancel</button>
-              <button type="button" class="btn btn-ghost" (click)="resetLayout()" [disabled]="busy === 'mine' || !data.personal" [title]="data.personal ? 'Drop your arrangement and use the company layout' : 'Your Home already uses the company layout'"><i class="bi bi-arrow-counterclockwise"></i> Company default</button>
-              <button type="button" class="btn btn-gold" (click)="saveLayout()" [disabled]="busy === 'mine' || !changed()"><i class="bi bi-check2"></i> {{ busy === 'mine' ? 'Saving…' : 'Save my Home' }}</button>
+              @if (changed()) { <span class="chip is-warn">{{ i18n.t('Unsaved changes') }}</span> }
+              <button type="button" class="btn btn-ghost" (click)="cancelEdit()" [disabled]="busy === 'mine'">{{ i18n.t('Cancel') }}</button>
+              <button type="button" class="btn btn-ghost" (click)="resetLayout()" [disabled]="busy === 'mine' || !data.personal" [title]="data.personal ? i18n.t('Drop your arrangement and use the company layout') : i18n.t('Your Home already uses the company layout')"><i class="bi bi-arrow-counterclockwise"></i> {{ i18n.t('Company default') }}</button>
+              <button type="button" class="btn btn-gold" (click)="saveLayout()" [disabled]="busy === 'mine' || !changed()"><i class="bi bi-check2"></i> {{ busy === 'mine' ? i18n.t('Saving…') : i18n.t('Save my Home') }}</button>
             </div>
           </div>
           <span class="sr" aria-live="assertive">{{ moveNote }}</span>
           @if (searchAvailable()) {
-            <label class="home-search-toggle"><input type="checkbox" [checked]="!draftHidden.has('directory')" (change)="toggleSearch()"> Show the "Find a colleague" search at the top</label>
+            <label class="home-search-toggle"><input type="checkbox" [checked]="!draftHidden.has('directory')" (change)="toggleSearch()"> {{ i18n.t('Show the "Find a colleague" search at the top') }}</label>
           }
           @if (hiddenBoxes().length) {
-            <p class="access-label">Hidden boxes. Select one to add it back</p>
+            <p class="access-label">{{ i18n.t('Hidden boxes. Select one to add it back') }}</p>
             <div class="home-tray">
               @for (block of hiddenBoxes(); track block.key) {
-                <button type="button" class="home-tray-item" (click)="unhide(block.key)"><i [class]="'bi ' + block.icon"></i> {{ block.label }} <i class="bi bi-plus-lg"></i></button>
+                <button type="button" class="home-tray-item" (click)="unhide(block.key)"><i [class]="'bi ' + block.icon"></i> {{ i18n.t(block.label) }} <i class="bi bi-plus-lg"></i></button>
               }
             </div>
           }
@@ -298,21 +298,21 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
             <div [class]="'home-box size-' + block.size + (dragKey === block.key ? ' is-dragged' : '')" [attr.data-key]="block.key" (dragover)="dragOver($event, block.key)" (drop)="$event.preventDefault(); stopDrag?.()">
               @if (editing) {
                 <div class="home-box-bar">
-                  <button type="button" class="home-grip" draggable="true" (dragstart)="dragStart($event, block.key)" (dragend)="stopDrag?.()" (pointerdown)="startDrag($event, block.key)" (keydown)="keyMove($event, block.key)" [attr.aria-label]="'Move ' + block.label + '. Use the arrow keys'" title="Drag to move"><i class="bi bi-grip-vertical"></i></button>
-                  <span class="home-box-name"><i [class]="'bi ' + block.icon"></i> {{ block.label }}</span>
+                  <button type="button" class="home-grip" draggable="true" (dragstart)="dragStart($event, block.key)" (dragend)="stopDrag?.()" (pointerdown)="startDrag($event, block.key)" (keydown)="keyMove($event, block.key)" [attr.aria-label]="i18n.t('Move') + ' ' + i18n.t(block.label) + '. ' + i18n.t('Use the arrow keys')" [title]="i18n.t('Drag to move')"><i class="bi bi-grip-vertical"></i></button>
+                  <span class="home-box-name"><i [class]="'bi ' + block.icon"></i> {{ i18n.t(block.label) }}</span>
                   <span class="home-box-tools">
-                    <button type="button" (click)="move(block.key, -1)" [disabled]="index === 0" [attr.aria-label]="'Move ' + block.label + ' earlier'" title="Move earlier"><i class="bi bi-arrow-left"></i></button>
-                    <button type="button" (click)="move(block.key, 1)" [disabled]="last" [attr.aria-label]="'Move ' + block.label + ' later'" title="Move later"><i class="bi bi-arrow-right"></i></button>
+                    <button type="button" (click)="move(block.key, -1)" [disabled]="index === 0" [attr.aria-label]="i18n.t('Move') + ' ' + i18n.t(block.label) + ' ' + i18n.t('earlier')" [title]="i18n.t('Move earlier')"><i class="bi bi-arrow-left"></i></button>
+                    <button type="button" (click)="move(block.key, 1)" [disabled]="last" [attr.aria-label]="i18n.t('Move') + ' ' + i18n.t(block.label) + ' ' + i18n.t('later')" [title]="i18n.t('Move later')"><i class="bi bi-arrow-right"></i></button>
                     @if (block.sizes.length > 1) {
-                      <button type="button" class="home-resize" (click)="resize(block)" [attr.aria-label]="'Width of ' + block.label + ': ' + sizeLabel(block.size) + '. Change'" [title]="'Width: ' + sizeLabel(block.size)"><i [class]="block.size === 'l' ? 'bi bi-arrows-angle-contract' : 'bi bi-arrows-angle-expand'"></i></button>
+                      <button type="button" class="home-resize" (click)="resize(block)" [attr.aria-label]="i18n.t('Width of') + ' ' + i18n.t(block.label) + ': ' + sizeLabel(block.size) + '. ' + i18n.t('Change')" [title]="i18n.t('Width:') + ' ' + sizeLabel(block.size)"><i [class]="block.size === 'l' ? 'bi bi-arrows-angle-contract' : 'bi bi-arrows-angle-expand'"></i></button>
                     }
-                    <button type="button" (click)="hide(block.key)" [attr.aria-label]="'Hide ' + block.label" title="Hide"><i class="bi bi-eye-slash"></i></button>
+                    <button type="button" (click)="hide(block.key)" [attr.aria-label]="i18n.t('Hide') + ' ' + i18n.t(block.label)" [title]="i18n.t('Hide')"><i class="bi bi-eye-slash"></i></button>
                   </span>
                 </div>
               }
               @if (!hasContent(block.key)) {
                 <section class="card home-box-empty">
-                  <p class="muted"><i [class]="'bi ' + block.icon"></i> {{ block.label }} is empty right now. It shows once there is something in it.</p>
+                  <p class="muted"><i [class]="'bi ' + block.icon"></i> {{ i18n.t(block.label) }} {{ i18n.t('is empty right now. It shows once there is something in it.') }}</p>
                 </section>
               } @else {
                 @switch (block.key) {
@@ -323,8 +323,8 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                       <section class="clock-card is-empty">
                         <span class="bento-ico"><i class="bi bi-person-exclamation"></i></span>
                         <div>
-                          <strong>No person record linked</strong>
-                          <p class="muted">Check-in starts once HR links this sign-in to a person.</p>
+                          <strong>{{ i18n.t('No person record linked') }}</strong>
+                          <p class="muted">{{ i18n.t('Check-in starts once HR links this sign-in to a person.') }}</p>
                         </div>
                       </section>
                     }
@@ -366,7 +366,7 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                       </div>
                       <div class="home-panel-hero">
                         <strong>{{ tally('present') + tally('onduty') + tally('wfh') }}<em> {{ i18n.t('present') }}</em></strong>
-                        <p>{{ monthDaysLogged() }} of {{ data.days.length }} {{ i18n.t('working days logged') }}</p>
+                        <p>{{ monthDaysLogged() }} {{ i18n.t('of') }} {{ data.days.length }} {{ i18n.t('working days logged') }}</p>
                       </div>
                       <div class="home-panel-mix" role="img" [attr.aria-label]="monthMixLabel()">
                         @if (monthShare('present')) { <span class="is-present" [style.flex-grow]="monthShare('present')"></span> }
@@ -387,17 +387,17 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                       <div class="home-panel-top">
                         <span class="home-panel-ico"><i class="bi bi-wallet2"></i></span>
                         <div>
-                          <small>Net pay · {{ data.myPay!.label }}</small>
-                          <span class="home-panel-cta">Open payslip <i class="bi bi-arrow-right"></i></span>
+                          <small>{{ i18n.t('Net pay') }} · {{ data.myPay!.label }}</small>
+                          <span class="home-panel-cta">{{ i18n.t('Open payslip') }} <i class="bi bi-arrow-right"></i></span>
                         </div>
                       </div>
                       <div class="home-panel-hero">
                         <strong>{{ data.myPay!.net }}</strong>
-                        <p>{{ data.myPay!.paidDays }} paid {{ data.myPay!.paidDays === 1 ? 'day' : 'days' }} in this slip</p>
+                        <p>{{ data.myPay!.paidDays }} {{ i18n.t('paid') }} {{ data.myPay!.paidDays === 1 ? i18n.t('day') : i18n.t('days') }} {{ i18n.t('in this slip') }}</p>
                       </div>
                       <div class="home-panel-foot">
-                        <span>Published by payroll</span>
-                        <span>View breakup</span>
+                        <span>{{ i18n.t('Published by payroll') }}</span>
+                        <span>{{ i18n.t('View breakup') }}</span>
                       </div>
                     </a>
                   }
@@ -414,7 +414,7 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                         <a routerLink="/exceptions"><strong>{{ co.leave }}</strong><span>{{ i18n.t('On leave') }}</span></a>
                         <a routerLink="/exceptions" [class.is-warn]="co.notIn > 0"><strong>{{ co.notIn }}</strong><span>{{ i18n.t('Not checked in') }}</span></a>
                       </div>
-                      <small class="muted">{{ co.onboarding }} onboarding · {{ co.joiningSoon }} joining in the next 30 days</small>
+                      <small class="muted">{{ co.onboarding }} {{ i18n.t('onboarding') }} · {{ co.joiningSoon }} {{ i18n.t('joining in the next 30 days') }}</small>
                       </div>
                     </section>
                   }
@@ -425,9 +425,9 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                       <div class="dash-body">
                       @if (team.dayNote) { <p class="muted">{{ team.dayNote }}</p> }
                       <div class="chip-row desk-chips">
-                        <span class="chip is-ok">{{ team.in }} of {{ team.total }} working</span>
-                        <span class="chip is-info">{{ team.leave }} on leave</span>
-                        @if (team.working) { <span class="chip" [class.is-warn]="team.notIn > 0">{{ team.notIn }} not checked in</span> }
+                        <span class="chip is-ok">{{ team.in }} {{ i18n.t('of') }} {{ team.total }} {{ i18n.t('working') }}</span>
+                        <span class="chip is-info">{{ team.leave }} {{ i18n.t('on leave') }}</span>
+                        @if (team.working) { <span class="chip" [class.is-warn]="team.notIn > 0">{{ team.notIn }} {{ i18n.t('not checked in') }}</span> }
                       </div>
                       @for (person of team.people; track person.id) {
                         <div class="people-hit">
@@ -436,25 +436,25 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                           <span [class]="'chip chip-dot desk-state ' + stateClass(person.state)">{{ person.note }}</span>
                         </div>
                       }
-                      @if (team.total > team.people.length) { <a class="desk-more" routerLink="/team">{{ team.total - team.people.length }} more in my team</a> }
+                      @if (team.total > team.people.length) { <a class="desk-more" routerLink="/team">{{ team.total - team.people.length }} {{ i18n.t('more in my team') }}</a> }
                       </div>
                     </section>
                   }
                   @case ('payroll-desk') {
                     @let pay = data.payrollDesk!;
                     <section class="card dash-card">
-                      <div class="card-head"><h2><i class="bi bi-cash-stack"></i> Payroll · {{ pay.label }}</h2><a routerLink="/payroll">Open payroll</a></div>
+                      <div class="card-head"><h2><i class="bi bi-cash-stack"></i> {{ i18n.t('Payroll') }} · {{ pay.label }}</h2><a routerLink="/payroll">{{ i18n.t('Open payroll') }}</a></div>
                       <div class="dash-body">
                       <div class="desk-stats">
-                        <a routerLink="/payroll"><strong>{{ pay.people }}</strong><span>On payroll</span></a>
-                        <a routerLink="/payroll" [class.is-warn]="pay.withCtc < pay.people"><strong>{{ pay.people - pay.withCtc }}</strong><span>Without a CTC</span></a>
-                        <a routerLink="/payroll"><strong>{{ pay.drafts }}</strong><span>Draft slips</span></a>
-                        <a routerLink="/payroll"><strong>{{ pay.published }}</strong><span>Published</span></a>
-                        <a routerLink="/people" [class.is-warn]="pay.missingBank > 0"><strong>{{ pay.missingBank }}</strong><span>Missing bank or IFSC</span></a>
+                        <a routerLink="/payroll"><strong>{{ pay.people }}</strong><span>{{ i18n.t('On payroll') }}</span></a>
+                        <a routerLink="/payroll" [class.is-warn]="pay.withCtc < pay.people"><strong>{{ pay.people - pay.withCtc }}</strong><span>{{ i18n.t('Without a CTC') }}</span></a>
+                        <a routerLink="/payroll"><strong>{{ pay.drafts }}</strong><span>{{ i18n.t('Draft slips') }}</span></a>
+                        <a routerLink="/payroll"><strong>{{ pay.published }}</strong><span>{{ i18n.t('Published') }}</span></a>
+                        <a routerLink="/people" [class.is-warn]="pay.missingBank > 0"><strong>{{ pay.missingBank }}</strong><span>{{ i18n.t('Missing bank or IFSC') }}</span></a>
                       </div>
                       <small class="muted">
-                        {{ pay.locked ? 'This month is locked.' : 'This month is open.' }}
-                        {{ pay.previous.label }}: {{ pay.previous.published }} published, {{ pay.previous.drafts }} in draft{{ pay.previous.locked ? ', locked' : ', not locked' }}.
+                        {{ pay.locked ? i18n.t('This month is locked.') : i18n.t('This month is open.') }}
+                        {{ pay.previous.label }}: {{ pay.previous.published }} {{ i18n.t('published') }}, {{ pay.previous.drafts }} {{ i18n.t('in draft') }}{{ pay.previous.locked ? ', ' + i18n.t('locked') : ', ' + i18n.t('not locked') }}.
                       </small>
                       </div>
                     </section>
@@ -462,14 +462,14 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                   @case ('hiring-desk') {
                     @let hire = data.hiringDesk!;
                     <section class="card dash-card">
-                      <div class="card-head"><h2><i class="bi bi-briefcase"></i> Hiring</h2><a routerLink="/hiring/applications">Applications</a></div>
+                      <div class="card-head"><h2><i class="bi bi-briefcase"></i> {{ i18n.t('Hiring') }}</h2><a routerLink="/hiring/applications">{{ i18n.t('Applications') }}</a></div>
                       <div class="dash-body">
                       <div class="desk-stats">
-                        <a routerLink="/hiring"><strong>{{ hire.openJobs }}</strong><span>Open jobs</span></a>
-                        <a routerLink="/hiring/applications"><strong>{{ hire.fresh }}</strong><span>New this week</span></a>
-                        <a routerLink="/hiring/applications" [class.is-warn]="hire.waiting > 0"><strong>{{ hire.waiting }}</strong><span>To review</span></a>
-                        <a routerLink="/hiring/applications"><strong>{{ hire.shortlisted }}</strong><span>Shortlisted</span></a>
-                        <a routerLink="/hiring/applications"><strong>{{ hire.interview }}</strong><span>Interview</span></a>
+                        <a routerLink="/hiring"><strong>{{ hire.openJobs }}</strong><span>{{ i18n.t('Open jobs') }}</span></a>
+                        <a routerLink="/hiring/applications"><strong>{{ hire.fresh }}</strong><span>{{ i18n.t('New this week') }}</span></a>
+                        <a routerLink="/hiring/applications" [class.is-warn]="hire.waiting > 0"><strong>{{ hire.waiting }}</strong><span>{{ i18n.t('To review') }}</span></a>
+                        <a routerLink="/hiring/applications"><strong>{{ hire.shortlisted }}</strong><span>{{ i18n.t('Shortlisted') }}</span></a>
+                        <a routerLink="/hiring/applications"><strong>{{ hire.interview }}</strong><span>{{ i18n.t('Interview') }}</span></a>
                       </div>
                       @for (row of hire.latest; track row.id) {
                         <a class="job-line" [routerLink]="['/hiring/applications', row.id]"><strong>{{ row.name }}</strong><small>{{ applicationLine(row) }}</small></a>
@@ -480,22 +480,22 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                   @case ('people-watch') {
                     @let watch = data.peopleWatch!;
                     <section class="card dash-card">
-                      <div class="card-head"><h2><i class="bi bi-person-lines-fill"></i> People to watch</h2><a routerLink="/people">People</a></div>
+                      <div class="card-head"><h2><i class="bi bi-person-lines-fill"></i> {{ i18n.t('People to watch') }}</h2><a routerLink="/people">{{ i18n.t('People') }}</a></div>
                       <div class="dash-body">
                       <div class="desk-stats">
-                        <a routerLink="/people"><strong>{{ watch.onboarding }}</strong><span>Onboarding</span></a>
-                        <a routerLink="/people" [class.is-warn]="watch.openTasks > 0"><strong>{{ watch.openTasks }}</strong><span>Open joining tasks</span></a>
-                        <a routerLink="/approvals" [class.is-warn]="watch.exitRequests > 0"><strong>{{ watch.exitRequests }}</strong><span>Resignations to decide</span></a>
-                        <a routerLink="/approvals" [class.is-warn]="watch.detailChanges > 0"><strong>{{ watch.detailChanges }}</strong><span>Detail changes</span></a>
+                        <a routerLink="/people"><strong>{{ watch.onboarding }}</strong><span>{{ i18n.t('Onboarding') }}</span></a>
+                        <a routerLink="/people" [class.is-warn]="watch.openTasks > 0"><strong>{{ watch.openTasks }}</strong><span>{{ i18n.t('Open joining tasks') }}</span></a>
+                        <a routerLink="/approvals" [class.is-warn]="watch.exitRequests > 0"><strong>{{ watch.exitRequests }}</strong><span>{{ i18n.t('Resignations to decide') }}</span></a>
+                        <a routerLink="/approvals" [class.is-warn]="watch.detailChanges > 0"><strong>{{ watch.detailChanges }}</strong><span>{{ i18n.t('Detail changes') }}</span></a>
                       </div>
                       @if (watch.probation.length) {
-                        <p class="access-label">Probation ends in 30 days</p>
+                        <p class="access-label">{{ i18n.t('Probation ends in 30 days') }}</p>
                         @for (row of watch.probation; track row.id) {
                           <a class="job-line" [routerLink]="['/people', row.id]"><strong>{{ row.name }}</strong><small>{{ row.code }} · {{ joinedLabel(row.day) }}</small></a>
                         }
                       }
                       @if (watch.leaving.length) {
-                        <p class="access-label">Last day in 30 days</p>
+                        <p class="access-label">{{ i18n.t('Last day in 30 days') }}</p>
                         @for (row of watch.leaving; track row.id) {
                           <a class="job-line" [routerLink]="['/people', row.id]"><strong>{{ row.name }}</strong><small>{{ row.code }} · {{ joinedLabel(row.day) }}</small></a>
                         }
@@ -506,27 +506,27 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                   @case ('assets-desk') {
                     @let kit = data.assetsDesk!;
                     <section class="card dash-card">
-                      <div class="card-head"><h2><i class="bi bi-pc-display"></i> Assets desk</h2><a routerLink="/assets">Assets</a></div>
+                      <div class="card-head"><h2><i class="bi bi-pc-display"></i> {{ i18n.t('Assets desk') }}</h2><a routerLink="/assets">{{ i18n.t('Assets') }}</a></div>
                       <div class="dash-body">
                       <div class="desk-stats">
-                        <a routerLink="/assets"><strong>{{ kit.stock }}</strong><span>In stock</span></a>
-                        <a routerLink="/assets"><strong>{{ kit.issued }}</strong><span>Issued</span></a>
-                        <a routerLink="/assets" [class.is-warn]="kit.repair > 0"><strong>{{ kit.repair }}</strong><span>In repair</span></a>
-                        <a routerLink="/assets" [class.is-warn]="kit.lost > 0"><strong>{{ kit.lost }}</strong><span>Lost</span></a>
+                        <a routerLink="/assets"><strong>{{ kit.stock }}</strong><span>{{ i18n.t('In stock') }}</span></a>
+                        <a routerLink="/assets"><strong>{{ kit.issued }}</strong><span>{{ i18n.t('Issued') }}</span></a>
+                        <a routerLink="/assets" [class.is-warn]="kit.repair > 0"><strong>{{ kit.repair }}</strong><span>{{ i18n.t('In repair') }}</span></a>
+                        <a routerLink="/assets" [class.is-warn]="kit.lost > 0"><strong>{{ kit.lost }}</strong><span>{{ i18n.t('Lost') }}</span></a>
                       </div>
                       @if (kit.renewals.length) {
-                        <p class="access-label">Licence renewals</p>
+                        <p class="access-label">{{ i18n.t('Licence renewals') }}</p>
                         @for (row of kit.renewals; track row.id) {
-                          <a class="job-line" routerLink="/assets"><strong>{{ row.name }}</strong><small>{{ row.tag }} · @if (row.overdue) { <span class="chip is-bad">Overdue {{ joinedLabel(row.day) }}</span> } @else { Renews {{ joinedLabel(row.day) }} }</small></a>
+                          <a class="job-line" routerLink="/assets"><strong>{{ row.name }}</strong><small>{{ row.tag }} · @if (row.overdue) { <span class="chip is-bad">{{ i18n.t('Overdue') }} {{ joinedLabel(row.day) }}</span> } @else { {{ i18n.t('Renews') }} {{ joinedLabel(row.day) }} }</small></a>
                         }
                       }
                       @if (kit.warranty.length) {
-                        <p class="access-label">Warranty ends in 30 days</p>
+                        <p class="access-label">{{ i18n.t('Warranty ends in 30 days') }}</p>
                         @for (row of kit.warranty; track row.id) {
                           <a class="job-line" routerLink="/assets"><strong>{{ row.name }}</strong><small>{{ row.tag }} · {{ joinedLabel(row.day) }}</small></a>
                         }
                       }
-                      @if (!kit.renewals.length && !kit.warranty.length) { <small class="muted">No renewals or warranties ending in the next 30 days.</small> }
+                      @if (!kit.renewals.length && !kit.warranty.length) { <small class="muted">{{ i18n.t('No renewals or warranties ending in the next 30 days.') }}</small> }
                       </div>
                     </section>
                   }
@@ -536,20 +536,20 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                   @case ('leave') {
                     <section class="card dash-card">
                       <div class="card-head">
-                        <h2><i class="bi bi-calendar2-week"></i> Leave left</h2>
-                        <a routerLink="/leave"><i class="bi bi-plus-lg"></i> Apply</a>
+                        <h2><i class="bi bi-calendar2-week"></i> {{ i18n.t('Leave left') }}</h2>
+                        <a routerLink="/leave"><i class="bi bi-plus-lg"></i> {{ i18n.t('Apply') }}</a>
                       </div>
                       <div class="dash-body">
                       @if (data.leave.length) {
                         @for (item of data.leave; track item.id) {
                           <div class="leave-line">
-                            <div><span>{{ item.name }}</span><strong>{{ item.entitled ? item.left : 'Open' }}</strong></div>
+                            <div><span>{{ item.name }}</span><strong>{{ item.entitled ? item.left : i18n.t('Open') }}</strong></div>
                             <span class="balance-meter"><i [style.width.%]="leftShare(item)"></i></span>
-                            <small>{{ item.entitled ? item.left + ' of ' + item.entitled + ' left' : 'No yearly limit' }}</small>
+                            <small>{{ item.entitled ? item.left + ' ' + i18n.t('of') + ' ' + item.entitled + ' ' + i18n.t('left') : i18n.t('No yearly limit') }}</small>
                           </div>
                         }
                       } @else {
-                        <p class="muted">Leave balances appear once your sign-in is linked to a person.</p>
+                        <p class="muted">{{ i18n.t('Leave balances appear once your sign-in is linked to a person.') }}</p>
                       }
                       </div>
                     </section>
@@ -557,12 +557,12 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                   @case ('my-requests') {
                     @let mine = data.myRequests!;
                     <section class="card dash-card">
-                      <div class="card-head"><h2><i class="bi bi-send"></i> My requests</h2><a routerLink="/requests">All requests</a></div>
+                      <div class="card-head"><h2><i class="bi bi-send"></i> {{ i18n.t('My requests') }}</h2><a routerLink="/requests">{{ i18n.t('All requests') }}</a></div>
                       <div class="dash-body">
                       @if (!mine.items.length) {
-                        <p class="muted">Nothing waiting and nothing decided in the last 14 days.</p>
+                        <p class="muted">{{ i18n.t('Nothing waiting and nothing decided in the last 14 days.') }}</p>
                       } @else {
-                        <p class="muted">{{ mine.pending ? mine.pending + ' waiting for a decision' : 'Nothing waiting for a decision' }}</p>
+                        <p class="muted">{{ mine.pending ? mine.pending + ' ' + i18n.t('waiting for a decision') : i18n.t('Nothing waiting for a decision') }}</p>
                       }
                       @for (item of mine.items; track item.title + item.at) {
                         <a class="job-line home-request" [routerLink]="item.link">
@@ -575,11 +575,11 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                   }
                   @case ('shortcuts') {
                     <section class="card dash-card">
-                      <h2><i class="bi bi-lightning-charge"></i> Shortcuts</h2>
+                      <h2><i class="bi bi-lightning-charge"></i> {{ i18n.t('Shortcuts') }}</h2>
                       <div class="dash-body">
                       <div class="home-shortcuts">
                         @for (item of shortcuts; track item.link) {
-                          <a class="btn btn-ghost btn-sm" [routerLink]="item.link"><i [class]="'bi ' + item.icon"></i> {{ item.label }}</a>
+                          <a class="btn btn-ghost btn-sm" [routerLink]="item.link"><i [class]="'bi ' + item.icon"></i> {{ i18n.t(item.label) }}</a>
                         }
                       </div>
                       </div>
@@ -587,17 +587,17 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                   }
                   @case ('my-assets') {
                     <section class="card dash-card">
-                      <div class="card-head"><h2><i class="bi bi-laptop"></i> My assets</h2><a routerLink="/profile">My details</a></div>
+                      <div class="card-head"><h2><i class="bi bi-laptop"></i> {{ i18n.t('My assets') }}</h2><a routerLink="/profile">{{ i18n.t('My details') }}</a></div>
                       <div class="dash-body">
                       @for (item of data.myAssets; track item.id) {
-                        <div class="job-line"><strong>{{ item.name }}</strong><small>{{ item.tag }} · {{ item.kind }}@if (item.issuedOn) { · Issued {{ joinedLabel(item.issuedOn) }} }</small></div>
+                        <div class="job-line"><strong>{{ item.name }}</strong><small>{{ item.tag }} · {{ item.kind }}@if (item.issuedOn) { · {{ i18n.t('Issued') }} {{ joinedLabel(item.issuedOn) }} }</small></div>
                       }
                       </div>
                     </section>
                   }
                   @case ('holidays') {
                     <section class="card dash-card">
-                      <div class="card-head"><h2><i class="bi bi-balloon"></i> Upcoming holidays</h2><a routerLink="/attendance">Calendar</a></div>
+                      <div class="card-head"><h2><i class="bi bi-balloon"></i> {{ i18n.t('Upcoming holidays') }}</h2><a routerLink="/attendance">{{ i18n.t('Calendar') }}</a></div>
                       <div class="dash-body holiday-list">
                       @for (item of data.holidays; track item.day) {
                         <a class="holiday-line" routerLink="/attendance" [attr.aria-label]="item.name + ', ' + holidayLabel(item.day)">
@@ -616,7 +616,7 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                   }
                   @case ('celebrations') {
                     <section class="card dash-card">
-                      <h2><i class="bi bi-gift"></i> Birthdays and anniversaries</h2>
+                      <h2><i class="bi bi-gift"></i> {{ i18n.t('Birthdays and anniversaries') }}</h2>
                       <div class="dash-body">
                       <p class="muted">{{ data.celebrations.note }}</p>
                       @for (person of data.celebrations.items; track person.id + person.kind + person.day) {
@@ -624,14 +624,14 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                           <app-photo size="md" [personId]="person.id || ''" [name]="person.name" />
                           <div>
                             <strong>{{ person.name }}</strong>
-                            <small>{{ person.label }}@if (person.years) { · {{ person.years }} years } · {{ person.when }}</small>
+                            <small>{{ i18n.t(person.label) }}@if (person.years) { · {{ person.years }} {{ i18n.t('years') }} } · {{ person.when }}</small>
                           </div>
                           @if (person.mine) {
-                            <span class="pill">You</span>
+                            <span class="pill">{{ i18n.t('You') }}</span>
                           } @else if (person.sent) {
-                            <span class="pill gold">Sent</span>
+                            <span class="pill gold">{{ i18n.t('Sent') }}</span>
                           } @else {
-                            <button class="btn btn-gold" type="button" (click)="wishTo(person)"><i class="bi bi-gift"></i> Congrats</button>
+                            <button class="btn btn-gold" type="button" (click)="wishTo(person)"><i class="bi bi-gift"></i> {{ i18n.t('Congrats') }}</button>
                           }
                         </div>
                       }
@@ -640,21 +640,21 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                   }
                   @case ('joiners') {
                     <section class="card dash-card">
-                      <h2><i class="bi bi-person-plus"></i> New joiners</h2>
+                      <h2><i class="bi bi-person-plus"></i> {{ i18n.t('New joiners') }}</h2>
                       <div class="dash-body">
                       @for (person of data.joiners; track person.id) {
                         <div class="people-hit">
                           <app-photo size="md" [personId]="person.id || ''" [name]="person.name" />
                           <div>
                             <strong>{{ person.name }}</strong>
-                            <small>{{ person.designation || person.department || 'Team member' }} · {{ joinedLabel(person.joined) }}</small>
+                            <small>{{ person.designation || person.department || i18n.t('Team member') }} · {{ joinedLabel(person.joined) }}</small>
                           </div>
                           @if (person.mine) {
-                            <span class="pill">You</span>
+                            <span class="pill">{{ i18n.t('You') }}</span>
                           } @else if (person.wished) {
-                            <span class="pill gold">Sent</span>
+                            <span class="pill gold">{{ i18n.t('Sent') }}</span>
                           } @else {
-                            <button class="btn btn-gold" type="button" (click)="welcome(person)"><i class="bi bi-gift"></i> Congrats</button>
+                            <button class="btn btn-gold" type="button" (click)="welcome(person)"><i class="bi bi-gift"></i> {{ i18n.t('Congrats') }}</button>
                           }
                         </div>
                       }
@@ -663,12 +663,12 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                   }
                   @case ('jobs') {
                     <section class="card dash-card">
-                      <div class="card-head"><h2><i class="bi bi-door-open"></i> Open inside the company</h2><a routerLink="/jobs">All jobs</a></div>
+                      <div class="card-head"><h2><i class="bi bi-door-open"></i> {{ i18n.t('Open inside the company') }}</h2><a routerLink="/jobs">{{ i18n.t('All jobs') }}</a></div>
                       <div class="dash-body">
                       @for (job of data.jobs; track job.id) {
                         <a class="job-line" routerLink="/jobs">
                           <strong>{{ job.title }}</strong>
-                          <small>{{ job.code }}@if (job.internal) { · Apply }@if (job.referral) { · Refer }</small>
+                          <small>{{ job.code }}@if (job.internal) { · {{ i18n.t('Apply') }} }@if (job.referral) { · {{ i18n.t('Refer') }} }</small>
                         </a>
                       }
                       </div>
@@ -677,14 +677,14 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                   @case ('announcements') {
                     <section class="card dash-card dash-news">
                       <div class="card-head">
-                        <h2><i class="bi bi-megaphone"></i> Announcements</h2>
-                        <a routerLink="/news">View all</a>
+                        <h2><i class="bi bi-megaphone"></i> {{ i18n.t('Announcements') }}</h2>
+                        <a routerLink="/news">{{ i18n.t('View all') }}</a>
                       </div>
                       <div class="dash-body">
-                      @if (!data.announcements.length) { <p class="muted">Nothing has been posted yet.</p> }
+                      @if (!data.announcements.length) { <p class="muted">{{ i18n.t('Nothing has been posted yet.') }}</p> }
                       @for (item of data.announcements; track item.id) {
                         <article class="feed-item">
-                          <div class="row-between"><h3>{{ item.title }}</h3>@if (item.pinned) { <span class="pill gold">Pinned</span> }</div>
+                          <div class="row-between"><h3>{{ item.title }}</h3>@if (item.pinned) { <span class="pill gold">{{ i18n.t('Pinned') }}</span> }</div>
                           <app-rich-view class="rte-clamp" [value]="item.body" />
                           <small>{{ item.authorName }} · {{ posted(item.createdAt) }}</small>
                         </article>
@@ -698,24 +698,24 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
           }
         }
         @if (editing && !boxes().length) {
-          <section class="card home-box-empty size-l"><p class="muted">Every box is hidden. Add some back from the list above.</p></section>
+          <section class="card home-box-empty size-l"><p class="muted">{{ i18n.t('Every box is hidden. Add some back from the list above.') }}</p></section>
         }
       </div>
       @if (!editing && !visibleCount()) {
-        <section class="card"><p class="muted">Your Home has no boxes. Choose <strong>Edit my Home</strong> to add some back.</p></section>
+        <section class="card"><p class="muted">{{ i18n.t('Your Home has no boxes. Choose') }} <strong>{{ i18n.t('Edit my Home') }}</strong> {{ i18n.t('to add some back.') }}</p></section>
       }
     } @else if (error) {
       <p class="form-error" data-inline-message>{{ error }}</p>
     } @else {
-      <p class="muted">Loading your day…</p>
+      <p class="muted">{{ i18n.t('Loading your day…') }}</p>
     }
-    <app-modal [open]="faqsOpen" size="lg" title="FAQs" subtitle="Answers for your role. Search, then open one." icon="bi-question-circle" tone="navy" (closed)="faqsOpen = false">
+    <app-modal [open]="faqsOpen" size="lg" [title]="i18n.t('FAQs')" [subtitle]="i18n.t('Answers for your role. Search, then open one.')" icon="bi-question-circle" tone="navy" (closed)="faqsOpen = false">
       <label class="faq-search" for="faq-q">
         <i class="bi bi-search"></i>
-        <input id="faq-q" name="faqQuery" type="search" [(ngModel)]="faqQuery" placeholder="Search your FAQs" autocomplete="off">
+        <input id="faq-q" name="faqQuery" type="search" [(ngModel)]="faqQuery" [placeholder]="i18n.t('Search your FAQs')" autocomplete="off">
       </label>
       @if (!faqList().length) {
-        <p class="muted">{{ faqQuery.trim() ? 'Nothing matches that search.' : 'No FAQs for you yet. Owner and HR add them in Library, and can aim each one at employees, managers, payroll, or HR.' }}</p>
+        <p class="muted">{{ faqQuery.trim() ? i18n.t('Nothing matches that search.') : i18n.t('No FAQs for you yet. Owner and HR add them in Library, and can aim each one at employees, managers, payroll, or HR.') }}</p>
       }
       @for (item of faqList(); track item.id) {
         <article class="faq-item" [class.is-open]="faqOpenId === item.id">
@@ -730,19 +730,19 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
         </article>
       }
       <footer modalFooter class="md-foot">
-        @if (shelf?.canEdit) { <a class="btn btn-ghost" routerLink="/library" (click)="faqsOpen = false"><i class="bi bi-plus-lg"></i> Add an answer</a> }
-        <button type="button" class="btn btn-ghost" (click)="faqsOpen = false">Close</button>
+        @if (shelf?.canEdit) { <a class="btn btn-ghost" routerLink="/library" (click)="faqsOpen = false"><i class="bi bi-plus-lg"></i> {{ i18n.t('Add an answer') }}</a> }
+        <button type="button" class="btn btn-ghost" (click)="faqsOpen = false">{{ i18n.t('Close') }}</button>
       </footer>
     </app-modal>
     @if (fresh.length) { <app-celebrate [badges]="fresh" (closed)="celebrated()" /> }
-    <app-modal [open]="wishOpen" size="xl" title="Send wishes" subtitle="Read the message before it goes out. Change anything you like." icon="bi-gift" tone="gold" [flush]="true" (closed)="closeWishes()">
+    <app-modal [open]="wishOpen" size="xl" [title]="i18n.t('Send wishes')" [subtitle]="i18n.t('Read the message before it goes out. Change anything you like.')" icon="bi-gift" tone="gold" [flush]="true" (closed)="closeWishes()">
       <div class="wish-modal">
-        <nav class="wish-list" aria-label="People to wish">
+        <nav class="wish-list" [attr.aria-label]="i18n.t('People to wish')">
           @for (entry of wishList; track entry.key) {
             <button type="button" class="wish-person" [class.is-active]="entry.key === wishActive?.key" [attr.aria-current]="entry.key === wishActive?.key ? 'true' : null" (click)="pickWish(entry)">
               <app-photo size="sm" [personId]="entry.id" [name]="entry.name" />
               <span><strong>{{ entry.name }}</strong><small>{{ entry.sub }}</small></span>
-              @if (entry.done) { <span class="pill gold">Sent</span> }
+              @if (entry.done) { <span class="pill gold">{{ i18n.t('Sent') }}</span> }
             </button>
           }
         </nav>
@@ -750,7 +750,7 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
           @if (draftError) {
             <p class="form-error" data-inline-message>{{ draftError }}</p>
           } @else if (!wishDraft) {
-            <p class="muted">Loading the message…</p>
+            <p class="muted">{{ i18n.t('Loading the message…') }}</p>
           } @else {
             <header class="wish-to">
               <app-photo size="md" [personId]="wishDraft.person.id" [name]="wishDraft.person.name" />
@@ -760,46 +760,46 @@ const COLUMN_CHOICES: Array<{ value: HomeColumns; split: string; title: string; 
                 @if (wishDraft.person.email && wishDraft.mailbox) {
                   <small class="wish-mail"><i class="bi bi-envelope"></i> {{ wishDraft.person.email }}</small>
                 } @else if (wishDraft.person.email) {
-                  <small class="wish-mail is-off"><i class="bi bi-envelope-slash"></i> No mailbox is set up, so this goes to their notifications only.</small>
+                  <small class="wish-mail is-off"><i class="bi bi-envelope-slash"></i> {{ i18n.t('No mailbox is set up, so this goes to their notifications only.') }}</small>
                 } @else {
-                  <small class="wish-mail is-off"><i class="bi bi-bell"></i> No email on file. This goes to their notifications.</small>
+                  <small class="wish-mail is-off"><i class="bi bi-bell"></i> {{ i18n.t('No email on file. This goes to their notifications.') }}</small>
                 }
               </div>
             </header>
             <div class="wish-tabs" role="tablist">
-              <button type="button" role="tab" [class.is-on]="wishTab === 'write'" [attr.aria-selected]="wishTab === 'write'" (click)="wishTab = 'write'"><i class="bi bi-pencil"></i> Write</button>
-              <button type="button" role="tab" [class.is-on]="wishTab === 'preview'" [attr.aria-selected]="wishTab === 'preview'" (click)="showPreview()"><i class="bi bi-eye"></i> Preview email</button>
+              <button type="button" role="tab" [class.is-on]="wishTab === 'write'" [attr.aria-selected]="wishTab === 'write'" (click)="wishTab = 'write'"><i class="bi bi-pencil"></i> {{ i18n.t('Write') }}</button>
+              <button type="button" role="tab" [class.is-on]="wishTab === 'preview'" [attr.aria-selected]="wishTab === 'preview'" (click)="showPreview()"><i class="bi bi-eye"></i> {{ i18n.t('Preview email') }}</button>
             </div>
             @if (wishTab === 'write') {
               <div class="wish-fields">
                 <div>
-                  <label for="wish-subject">Subject</label>
+                  <label for="wish-subject">{{ i18n.t('Subject') }}</label>
                   <input id="wish-subject" name="wishSubject" maxlength="160" [(ngModel)]="wishDraft.subject" [disabled]="wishActive?.done || false">
                 </div>
                 <div>
-                  <label for="wish-heading">Heading</label>
+                  <label for="wish-heading">{{ i18n.t('Heading') }}</label>
                   <input id="wish-heading" name="wishHeading" maxlength="160" [(ngModel)]="wishDraft.heading" [disabled]="wishActive?.done || false">
                 </div>
                 <div>
-                  <label for="wish-body">Message</label>
-                  <app-rich-editor inputId="wish-body" name="wishBody" label="Message" [max]="4000" [minHeight]="200" [(ngModel)]="wishDraft.body" [disabled]="wishActive?.done || false" />
+                  <label for="wish-body">{{ i18n.t('Message') }}</label>
+                  <app-rich-editor inputId="wish-body" name="wishBody" [label]="i18n.t('Message')" [max]="4000" [minHeight]="200" [(ngModel)]="wishDraft.body" [disabled]="wishActive?.done || false" />
                 </div>
               </div>
             } @else {
               <div class="wish-preview">
-                @if (previewing) { <p class="muted">Building the preview…</p> }
-                <iframe title="Email preview" sandbox="allow-same-origin" [srcdoc]="wishHtml"></iframe>
+                @if (previewing) { <p class="muted">{{ i18n.t('Building the preview…') }}</p> }
+                <iframe [title]="i18n.t('Email preview')" sandbox="allow-same-origin" [srcdoc]="wishHtml"></iframe>
               </div>
             }
           }
         </div>
       </div>
       <footer modalFooter class="md-foot">
-        <button type="button" class="btn btn-ghost" (click)="closeWishes()">Cancel</button>
+        <button type="button" class="btn btn-ghost" (click)="closeWishes()">{{ i18n.t('Cancel') }}</button>
         @if (wishActive?.done) {
-          <span class="pill gold"><i class="bi bi-check2"></i> Already sent</span>
+          <span class="pill gold"><i class="bi bi-check2"></i> {{ i18n.t('Already sent') }}</span>
         } @else {
-          <button type="button" class="btn btn-gold" [disabled]="!wishDraft || !!busy" (click)="sendWish()"><i class="bi bi-send"></i> {{ busy ? 'Sending…' : 'Send' }}</button>
+          <button type="button" class="btn btn-gold" [disabled]="!wishDraft || !!busy" (click)="sendWish()"><i class="bi bi-send"></i> {{ busy ? i18n.t('Sending…') : i18n.t('Send') }}</button>
         }
       </footer>
     </app-modal>
@@ -878,10 +878,10 @@ export class HomeComponent implements OnInit, OnDestroy {
   async mayLeave(): Promise<boolean> {
     if (!this.changed()) return true;
     return this.sweet.confirm({
-      title: 'Leave without saving?',
-      text: 'Your Home arrangement is not saved. Leave without saving?',
-      confirmText: 'Leave',
-      cancelText: 'Stay',
+      title: this.i18n.t('Leave without saving?'),
+      text: this.i18n.t('Your Home arrangement is not saved. Leave without saving?'),
+      confirmText: this.i18n.t('Leave'),
+      cancelText: this.i18n.t('Stay'),
       danger: true,
     });
   }
@@ -913,7 +913,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       }
       this.shortcuts = this.buildShortcuts();
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not load home.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not load home.');
     }
   }
 
@@ -972,9 +972,9 @@ export class HomeComponent implements OnInit, OnDestroy {
   async openHandbook(): Promise<void> {
     try {
       const blob = await this.api.blob('/v1/library/handbook/file');
-      await this.sweet.preview({ title: this.shelf?.handbook?.title || 'HR handbook', subtitle: 'Handbook', blob });
+      await this.sweet.preview({ title: this.shelf?.handbook?.title || this.i18n.t('HR handbook'), subtitle: this.i18n.t('Handbook'), blob });
     } catch (error) {
-      this.toast.error(error instanceof Error ? error.message : 'Could not open the handbook.');
+      this.toast.error(error instanceof Error ? error.message : this.i18n.t('Could not open the handbook.'));
     }
   }
 
@@ -1051,7 +1051,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.move(key, step);
     const order = this.boxes();
     const at = order.findIndex((block) => block.key === key);
-    this.moveNote = order[at].label + ' is now box ' + (at + 1) + ' of ' + order.length + '.';
+    this.moveNote = this.i18n.t(order[at].label) + ' ' + this.i18n.t('is now box') + ' ' + (at + 1) + ' ' + this.i18n.t('of') + ' ' + order.length + '.';
     setTimeout(() => (document.querySelector('.home-box[data-key="' + key + '"] .home-grip') as HTMLElement | null)?.focus());
   }
 
@@ -1069,9 +1069,9 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   sizeLabel(size: BoxSize): string {
-    if (this.columns === 1 || size === 'l') return 'Full width';
-    if (this.columns < 4) return 'One column';
-    return SIZE_LABEL[size];
+    if (this.columns === 1 || size === 'l') return this.i18n.t('Full width');
+    if (this.columns < 4) return this.i18n.t('One column');
+    return this.i18n.t(SIZE_LABEL[size]);
   }
 
   hide(key: string): void {
@@ -1177,11 +1177,11 @@ export class HomeComponent implements OnInit, OnDestroy {
     const sizes: Record<string, BoxSize> = {};
     for (const block of this.draft) sizes[block.key] = block.size;
     const offForNow = this.allBlocks().filter((block) => block.hiddenByMe && !block.available).map((block) => block.key);
-    await this.sendLayout({ order: this.draft.map((block) => block.key), hidden: [...this.draftHidden, ...offForNow], sizes, columns: this.columns }, 'Saved. Your Home keeps this arrangement on every device.');
+    await this.sendLayout({ order: this.draft.map((block) => block.key), hidden: [...this.draftHidden, ...offForNow], sizes, columns: this.columns }, this.i18n.t('Saved. Your Home keeps this arrangement on every device.'));
   }
 
   async resetLayout(): Promise<void> {
-    await this.sendLayout({}, 'Your Home is back to the company layout.');
+    await this.sendLayout({}, this.i18n.t('Your Home is back to the company layout.'));
   }
 
   private async sendLayout(body: object, message: string): Promise<void> {
@@ -1195,7 +1195,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.layoutNote = message;
     } catch (error) {
       this.layoutFailed = true;
-      this.layoutNote = error instanceof Error ? error.message : 'Could not save your Home.';
+      this.layoutNote = error instanceof Error ? error.message : this.i18n.t('Could not save your Home.');
     } finally {
       this.busy = '';
     }
@@ -1205,25 +1205,25 @@ export class HomeComponent implements OnInit, OnDestroy {
     const access = this.store.me?.access || [];
     const linked = !!this.store.me?.employeeId || !!this.data?.attendance;
     const all: Array<Shortcut & { show: boolean }> = [
-      { link: '/leave', label: 'Apply for leave', icon: 'bi-calendar-plus', show: linked },
-      { link: '/requests', label: 'Attendance request', icon: 'bi-clock-history', show: linked },
-      { link: '/pay', label: 'My payslips', icon: 'bi-wallet2', show: linked && access.includes('pay') },
-      { link: '/profile', label: 'My details', icon: 'bi-person-vcard', show: linked },
-      { link: '/approvals', label: 'Approvals', icon: 'bi-check2-square', show: access.includes('approvals') },
-      { link: '/exceptions', label: 'Exceptions', icon: 'bi-exclamation-triangle', show: access.includes('exceptions') },
-      { link: '/people', label: 'People', icon: 'bi-people', show: access.includes('people') },
-      { link: '/payroll', label: 'Run payroll', icon: 'bi-cash-stack', show: access.includes('pay') },
-      { link: '/hiring', label: 'Hiring', icon: 'bi-briefcase', show: access.includes('hiring') },
-      { link: '/assets', label: 'Assets', icon: 'bi-pc-display', show: access.includes('assets') },
-      { link: '/reports', label: 'Reports', icon: 'bi-bar-chart', show: access.includes('reports') },
-      { link: '/news', label: 'Post news', icon: 'bi-megaphone', show: access.includes('news') },
-      { link: '/settings', label: 'Settings', icon: 'bi-gear', show: access.includes('settings') },
+      { link: '/leave', label: this.i18n.t('Apply for leave'), icon: 'bi-calendar-plus', show: linked },
+      { link: '/requests', label: this.i18n.t('Attendance request'), icon: 'bi-clock-history', show: linked },
+      { link: '/pay', label: this.i18n.t('My payslips'), icon: 'bi-wallet2', show: linked && access.includes('pay') },
+      { link: '/profile', label: this.i18n.t('My details'), icon: 'bi-person-vcard', show: linked },
+      { link: '/approvals', label: this.i18n.t('Approvals'), icon: 'bi-check2-square', show: access.includes('approvals') },
+      { link: '/exceptions', label: this.i18n.t('Exceptions'), icon: 'bi-exclamation-triangle', show: access.includes('exceptions') },
+      { link: '/people', label: this.i18n.t('People'), icon: 'bi-people', show: access.includes('people') },
+      { link: '/payroll', label: this.i18n.t('Run payroll'), icon: 'bi-cash-stack', show: access.includes('pay') },
+      { link: '/hiring', label: this.i18n.t('Hiring'), icon: 'bi-briefcase', show: access.includes('hiring') },
+      { link: '/assets', label: this.i18n.t('Assets'), icon: 'bi-pc-display', show: access.includes('assets') },
+      { link: '/reports', label: this.i18n.t('Reports'), icon: 'bi-bar-chart', show: access.includes('reports') },
+      { link: '/news', label: this.i18n.t('Post news'), icon: 'bi-megaphone', show: access.includes('news') },
+      { link: '/settings', label: this.i18n.t('Settings'), icon: 'bi-gear', show: access.includes('settings') },
     ];
     return all.filter((item) => item.show).slice(0, 8).map(({ link, label, icon }) => ({ link, label, icon }));
   }
 
   firstName(): string {
-    return (this.store.me?.name || '').split(' ')[0] || 'there';
+    return (this.store.me?.name || '').split(' ')[0] || this.i18n.t('there');
   }
 
   todayLabel(): string {
@@ -1322,31 +1322,31 @@ export class HomeComponent implements OnInit, OnDestroy {
   joinedLabel(day: string): string {
     const date = new Date(day + 'T12:00:00+05:30');
     if (Number.isNaN(date.getTime())) return day;
-    return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(date);
+    return new Intl.DateTimeFormat(this.i18n.locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(date);
   }
 
   holidayLabel(day: string): string {
     const date = new Date(day + 'T12:00:00+05:30');
     if (Number.isNaN(date.getTime())) return day;
-    return new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(date);
+    return new Intl.DateTimeFormat(this.i18n.locale(), { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(date);
   }
 
   holidayDay(day: string): string {
     const date = new Date(day + 'T12:00:00+05:30');
     if (Number.isNaN(date.getTime())) return day.slice(8);
-    return new Intl.DateTimeFormat('en-IN', { day: 'numeric', timeZone: 'Asia/Kolkata' }).format(date);
+    return new Intl.DateTimeFormat(this.i18n.locale(), { day: 'numeric', timeZone: 'Asia/Kolkata' }).format(date);
   }
 
   holidayMonth(day: string): string {
     const date = new Date(day + 'T12:00:00+05:30');
     if (Number.isNaN(date.getTime())) return '';
-    return new Intl.DateTimeFormat('en-IN', { month: 'short', timeZone: 'Asia/Kolkata' }).format(date);
+    return new Intl.DateTimeFormat(this.i18n.locale(), { month: 'short', timeZone: 'Asia/Kolkata' }).format(date);
   }
 
   holidayWeekday(day: string): string {
     const date = new Date(day + 'T12:00:00+05:30');
     if (Number.isNaN(date.getTime())) return '';
-    return new Intl.DateTimeFormat('en-IN', { weekday: 'long', timeZone: 'Asia/Kolkata' }).format(date);
+    return new Intl.DateTimeFormat(this.i18n.locale(), { weekday: 'long', timeZone: 'Asia/Kolkata' }).format(date);
   }
 
   stateClass(state: string): string {
@@ -1358,12 +1358,12 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   requestLabel(status: string): string {
-    return status === 'pending' ? 'Waiting' : status === 'approved' ? 'Approved' : status === 'rejected' ? 'Declined' : status === 'cancelled' ? 'Cancelled' : status;
+    return this.i18n.t(status === 'pending' ? 'Waiting' : status === 'approved' ? 'Approved' : status === 'rejected' ? 'Declined' : status === 'cancelled' ? 'Cancelled' : status);
   }
 
   applicationLine(row: { jobTitle: string; status: string; at: string }): string {
-    const status = row.status === 'new' ? 'New' : row.status === 'reviewing' ? 'In review' : row.status;
-    return [row.jobTitle || 'General application', status, this.posted(row.at)].join(' · ');
+    const status = this.i18n.t(row.status === 'new' ? 'New' : row.status === 'reviewing' ? 'In review' : row.status);
+    return [row.jobTitle || this.i18n.t('General application'), status, this.posted(row.at)].join(' · ');
   }
 
   wishTo(person: Wish): void {
@@ -1372,7 +1372,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       id: row.id,
       kind: row.kind,
       name: row.name,
-      sub: [row.label, row.years ? row.years + ' years' : '', row.when].filter(Boolean).join(' · '),
+      sub: [this.i18n.t(row.label), row.years ? row.years + ' ' + this.i18n.t('years') : '', row.when].filter(Boolean).join(' · '),
       done: row.sent,
       mark: () => { row.sent = true; },
     }));
@@ -1385,7 +1385,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       id: row.id,
       kind: 'welcome',
       name: row.name,
-      sub: [row.designation || row.department || 'New joiner', this.joinedLabel(row.joined)].join(' · '),
+      sub: [row.designation || row.department || this.i18n.t('New joiner'), this.joinedLabel(row.joined)].join(' · '),
       done: row.wished,
       mark: () => { row.wished = true; },
     }));
@@ -1416,7 +1416,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.drafts.set(entry.key, loaded);
       if (this.wishActive?.key === entry.key) this.wishDraft = loaded;
     } catch (error) {
-      if (this.wishActive?.key === entry.key) this.draftError = error instanceof Error ? error.message : 'Could not load the message.';
+      if (this.wishActive?.key === entry.key) this.draftError = error instanceof Error ? error.message : this.i18n.t('Could not load the message.');
     }
   }
 
@@ -1431,7 +1431,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.wishHtml = this.sanitizer.bypassSecurityTrustHtml(result.html);
     } catch (error) {
       this.wishTab = 'write';
-      this.toast.error(error instanceof Error ? error.message : 'Could not build the preview.');
+      this.toast.error(error instanceof Error ? error.message : this.i18n.t('Could not build the preview.'));
     }
     this.previewing = false;
   }
@@ -1445,12 +1445,12 @@ export class HomeComponent implements OnInit, OnDestroy {
       const result = await this.api.post<{ message: string; emailed: boolean }>('/v1/wishes', this.wishPayload(entry, draft));
       entry.done = true;
       entry.mark();
-      this.toast.success(result.message, `Wish sent to ${draft.person.name}`);
+      this.toast.success(result.message, `${this.i18n.t('Wish sent to')} ${draft.person.name}`);
       const next = this.wishList.find((row) => !row.done);
       if (next) void this.pickWish(next);
       else this.closeWishes();
     } catch (error) {
-      this.toast.error(error instanceof Error ? error.message : 'Could not send the wish.');
+      this.toast.error(error instanceof Error ? error.message : this.i18n.t('Could not send the wish.'));
     }
     this.busy = '';
   }
@@ -1470,7 +1470,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       const data = await this.api.get<{ people: Colleague[] }>('/v1/directory?q=' + encodeURIComponent(this.query.trim()));
       this.colleagues = data.people;
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not search.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not search.');
     }
   }
 

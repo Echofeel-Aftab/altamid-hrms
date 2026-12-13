@@ -6,6 +6,7 @@ import { SessionStore } from '../core/session.store';
 import { ModalComponent } from '../shared/modal.component';
 import { Sweet } from '../shared/sweet';
 import { APPLICATION_STATUSES, scoreLabel } from './applications.component';
+import { I18n } from '../core/i18n';
 
 interface Segment { t: string; hit: boolean }
 interface Point { text: string; status: 'met' | 'partly' | 'missing' | 'unknown'; hits: string[]; miss: string[] }
@@ -83,21 +84,21 @@ const HISTORY_ICON: Record<string, string> = {
   selector: 'app-application',
   imports: [RouterLink, FormsModule, ModalComponent],
   template: `
-    <a class="btn btn-ghost back-link" routerLink="/hiring/applications"><i class="bi bi-arrow-left"></i> All applications</a>
+    <a class="btn btn-ghost back-link" routerLink="/hiring/applications"><i class="bi bi-arrow-left"></i> {{ i18n.t('All applications') }}</a>
     @if (error) {
       <p class="form-error" data-inline-message role="alert"><i class="bi bi-exclamation-octagon"></i> {{ error }}</p>
-      <p class="muted"><button type="button" class="btn btn-secondary btn-sm" (click)="retry()">Try again</button></p>
+      <p class="muted"><button type="button" class="btn btn-secondary btn-sm" (click)="retry()">{{ i18n.t('Try again') }}</button></p>
     }
-    @if (loading && !row) { <p class="muted appl-loading"><i class="bi bi-arrow-repeat"></i> Loading the application…</p> }
+    @if (loading && !row) { <p class="muted appl-loading"><i class="bi bi-arrow-repeat"></i> {{ i18n.t('Loading the application…') }}</p> }
     @if (row; as row) {
       <div class="page-head appl-head">
         <div class="appl-who">
           <span class="appl-avatar" aria-hidden="true">{{ initials(row.name) }}</span>
           <div>
-            <p class="eyebrow">Application</p>
+            <p class="eyebrow">{{ i18n.t('Application') }}</p>
             <h1>{{ row.name }}</h1>
             <p class="muted">
-              @if (row.opening) { <a [routerLink]="'/hiring/' + row.opening.id">{{ row.jobTitle }}</a> · {{ row.jobCode }} } @else { {{ row.jobTitle || 'General form' }} }
+              @if (row.opening) { <a [routerLink]="'/hiring/' + row.opening.id">{{ row.jobTitle }}</a> · {{ row.jobCode }} } @else { {{ row.jobTitle || i18n.t('General form') }} }
               · {{ row.portal }} · {{ when(row.createdAt) }}
             </p>
           </div>
@@ -105,8 +106,8 @@ const HISTORY_ICON: Record<string, string> = {
         <div class="appl-heappl-side">
           <span [class]="'pill ' + tone(row.status)">{{ statusLabel(row.status) }}</span>
           <div class="actions">
-            @if (row.email) { <a class="btn btn-ghost btn-sm" [href]="'mailto:' + row.email"><i class="bi bi-envelope"></i> Email</a> }
-            @if (row.phone) { <a class="btn btn-ghost btn-sm" [href]="'tel:' + row.phone"><i class="bi bi-telephone"></i> Call</a> }
+            @if (row.email) { <a class="btn btn-ghost btn-sm" [href]="'mailto:' + row.email"><i class="bi bi-envelope"></i> {{ i18n.t('Email') }}</a> }
+            @if (row.phone) { <a class="btn btn-ghost btn-sm" [href]="'tel:' + row.phone"><i class="bi bi-telephone"></i> {{ i18n.t('Call') }}</a> }
           </div>
         </div>
       </div>
@@ -116,19 +117,19 @@ const HISTORY_ICON: Record<string, string> = {
           @if (row.coolingUntil) {
             <div class="appl-flag is-warn">
               <i class="bi bi-hourglass-split"></i>
-              <div><strong>Received inside the reapply gap</strong><span>{{ row.coolingNote }}. They could apply again from {{ day(row.coolingUntil) }}.</span></div>
+              <div><strong>{{ i18n.t('Received inside the reapply gap') }}</strong><span>{{ row.coolingNote }}. {{ i18n.t('They could apply again from') }} {{ day(row.coolingUntil) }}.</span></div>
             </div>
           } @else if (row.cooling) {
             <div class="appl-flag is-warn">
               <i class="bi bi-hourglass-split"></i>
-              <div><strong>Inside the reapply gap until {{ row.cooling.untilLabel }}</strong><span>{{ row.cooling.reason }}.</span></div>
+              <div><strong>{{ i18n.t('Inside the reapply gap until') }} {{ row.cooling.untilLabel }}</strong><span>{{ row.cooling.reason }}.</span></div>
             </div>
           }
           @if (row.repeat.applications.length) {
             <div class="appl-flag is-info">
               <i class="bi bi-arrow-repeat"></i>
               <div>
-                <strong>Repeat applicant · {{ row.repeat.applications.length + 1 }} applications</strong>
+                <strong>{{ i18n.t('Repeat applicant') }} · {{ row.repeat.applications.length + 1 }} {{ i18n.t('applications') }}</strong>
                 <span>{{ repeatSummary(row) }}</span>
               </div>
             </div>
@@ -137,8 +138,8 @@ const HISTORY_ICON: Record<string, string> = {
             <div class="appl-flag" [class.is-bad]="person.status === 'exited'" [class.is-info]="person.status !== 'exited'">
               <i class="bi" [class]="person.status === 'exited' ? 'bi-box-arrow-right' : 'bi-person-badge'"></i>
               <div>
-                <strong>{{ person.status === 'exited' ? 'Former employee' : 'Already works here' }} · {{ person.code }}</strong>
-                <span>{{ person.name }}, joined {{ day(person.dateOfJoining) }}@if (person.dateOfExit) {, left {{ day(person.dateOfExit) }}}. Matched on {{ joinOn(person.on) }}.</span>
+                <strong>{{ person.status === 'exited' ? i18n.t('Former employee') : i18n.t('Already works here') }} · {{ person.code }}</strong>
+                <span>{{ person.name }}, {{ i18n.t('joined') }} {{ day(person.dateOfJoining) }}@if (person.dateOfExit) {, {{ i18n.t('left') }} {{ day(person.dateOfExit) }}}. {{ i18n.t('Matched on') }} {{ joinOn(person.on) }}.</span>
               </div>
             </div>
           }
@@ -149,16 +150,16 @@ const HISTORY_ICON: Record<string, string> = {
         <div class="appl-main">
           <section class="card appl-match">
             <div class="appl-card-head">
-              <h2><i class="bi bi-bullseye"></i> Match with the job description</h2>
-              @if (row.opening) { <a class="btn btn-ghost btn-sm" [routerLink]="'/hiring/' + row.opening.id"><i class="bi bi-briefcase"></i> View job</a> }
+              <h2><i class="bi bi-bullseye"></i> {{ i18n.t('Match with the job description') }}</h2>
+              @if (row.opening) { <a class="btn btn-ghost btn-sm" [routerLink]="'/hiring/' + row.opening.id"><i class="bi bi-briefcase"></i> {{ i18n.t('View job') }}</a> }
             </div>
             @if (row.match.score === null) {
               <div class="appl-empty">
                 <i class="bi bi-file-earmark-text"></i>
-                <p>{{ row.match.reason || (row.parseStatus === 'failed' ? row.parseError : 'Waiting for readable resume text.') }}</p>
+                <p>{{ row.match.reason || (row.parseStatus === 'failed' ? row.parseError : i18n.t('Waiting for readable resume text.')) }}</p>
                 <div class="actions">
-                  @if (row.files?.length) { <button type="button" class="btn btn-primary btn-sm" [disabled]="busy" (click)="reparse()"><i class="bi bi-arrow-repeat"></i> {{ busy ? 'Reading…' : 'Re-read resume file' }}</button> }
-                  @if (row.opening) { <button type="button" class="btn btn-ghost btn-sm" (click)="openResume()"><i class="bi bi-clipboard-plus"></i> Paste resume text</button> }
+                  @if (row.files?.length) { <button type="button" class="btn btn-primary btn-sm" [disabled]="busy" (click)="reparse()"><i class="bi bi-arrow-repeat"></i> {{ busy ? i18n.t('Reading…') : i18n.t('Re-read resume file') }}</button> }
+                  @if (row.opening) { <button type="button" class="btn btn-ghost btn-sm" (click)="openResume()"><i class="bi bi-clipboard-plus"></i> {{ i18n.t('Paste resume text') }}</button> }
                 </div>
               </div>
             } @else {
@@ -170,7 +171,7 @@ const HISTORY_ICON: Record<string, string> = {
                 <div class="appl-parts">
                   @for (part of row.match.components; track part.key) {
                     <div class="appl-part">
-                      <div class="appl-part-top"><span>{{ part.label }}</span><strong>{{ part.value }}%</strong></div>
+                      <div class="appl-part-top"><span>{{ i18n.t(part.label) }}</span><strong>{{ part.value }}%</strong></div>
                       <div class="appl-bar"><span [style.width.%]="part.value" [class]="'is-' + band(part.value)"></span></div>
                       <small class="muted">{{ part.note }}</small>
                     </div>
@@ -179,7 +180,7 @@ const HISTORY_ICON: Record<string, string> = {
               </div>
             }
             @if (row.match.points.length) {
-              <h3 class="appl-h3">Job description points</h3>
+              <h3 class="appl-h3">{{ i18n.t('Job description points') }}</h3>
               <ul class="appl-points">
                 @for (point of row.match.points; track $index) {
                   <li [class]="'is-' + point.status">
@@ -195,80 +196,80 @@ const HISTORY_ICON: Record<string, string> = {
               </ul>
             }
             @if (row.match.missing.length) {
-              <h3 class="appl-h3">Not found in what they sent</h3>
+              <h3 class="appl-h3">{{ i18n.t('Not found in what they sent') }}</h3>
               <div class="chip-row">@for (word of row.match.missing; track word) { <span class="chip">{{ word }}</span> }</div>
             }
-            <p class="muted appl-fine">This is a word match between the job description and what the applicant sent: the resume text, cover note and form answers. It helps you sort, it does not decide. Read the resume before you decide.</p>
+            <p class="muted appl-fine">{{ i18n.t('This is a word match between the job description and what the applicant sent: the resume text, cover note and form answers. It helps you sort, it does not decide. Read the resume before you decide.') }}</p>
           </section>
 
           <section class="card">
             <div class="appl-card-head">
-              <h2><i class="bi bi-stars"></i> AI suitability</h2>
+              <h2><i class="bi bi-stars"></i> {{ i18n.t('AI suitability') }}</h2>
               <div class="actions">
                 @if (row.opening && row.resumeText) {
-                  <button type="button" class="btn btn-ghost btn-sm" [disabled]="busy" (click)="aiReview()"><i class="bi bi-arrow-repeat"></i> {{ busy ? 'Working…' : (row.aiStatus === 'ready' ? 'Regenerate' : 'Run AI review') }}</button>
+                  <button type="button" class="btn btn-ghost btn-sm" [disabled]="busy" (click)="aiReview()"><i class="bi bi-arrow-repeat"></i> {{ busy ? i18n.t('Working…') : (row.aiStatus === 'ready' ? i18n.t('Regenerate') : i18n.t('Run AI review')) }}</button>
                 }
               </div>
             </div>
             @if (row.aiStatus === 'pending') {
-              <p class="muted"><i class="bi bi-arrow-repeat"></i> AI is reviewing this application…</p>
+              <p class="muted"><i class="bi bi-arrow-repeat"></i> {{ i18n.t('AI is reviewing this application…') }}</p>
             } @else if (row.aiAnalysis?.summary || row.aiAnalysis?.whySuitable || row.aiAnalysis?.whyNot) {
               <div class="appl-ai">
-                @if (row.aiAnalysis?.suitable === true) { <span class="pill ok">Looks suitable</span> }
-                @else if (row.aiAnalysis?.suitable === false) { <span class="pill bad">Weak fit</span> }
-                @else { <span class="pill warn">Unclear</span> }
-                @if (row.aiAnalysis?.recommendation) { <span class="chip">Recommend: {{ row.aiAnalysis?.recommendation }}</span> }
+                @if (row.aiAnalysis?.suitable === true) { <span class="pill ok">{{ i18n.t('Looks suitable') }}</span> }
+                @else if (row.aiAnalysis?.suitable === false) { <span class="pill bad">{{ i18n.t('Weak fit') }}</span> }
+                @else { <span class="pill warn">{{ i18n.t('Unclear') }}</span> }
+                @if (row.aiAnalysis?.recommendation) { <span class="chip">{{ i18n.t('Recommend:') }} {{ row.aiAnalysis?.recommendation }}</span> }
                 @if (row.aiAnalysis?.summary) { <p>{{ row.aiAnalysis?.summary }}</p> }
-                @if (row.aiAnalysis?.whySuitable) { <p><strong>Why suitable:</strong> {{ row.aiAnalysis?.whySuitable }}</p> }
-                @if (row.aiAnalysis?.whyNot) { <p><strong>Why not:</strong> {{ row.aiAnalysis?.whyNot }}</p> }
+                @if (row.aiAnalysis?.whySuitable) { <p><strong>{{ i18n.t('Why suitable:') }}</strong> {{ row.aiAnalysis?.whySuitable }}</p> }
+                @if (row.aiAnalysis?.whyNot) { <p><strong>{{ i18n.t('Why not:') }}</strong> {{ row.aiAnalysis?.whyNot }}</p> }
                 @if (row.aiAnalysis?.strengths?.length) {
-                  <h3 class="appl-h3">Strengths</h3>
+                  <h3 class="appl-h3">{{ i18n.t('Strengths') }}</h3>
                   <div class="chip-row">@for (item of row.aiAnalysis?.strengths; track item) { <span class="chip appl-hit">{{ item }}</span> }</div>
                 }
                 @if (row.aiAnalysis?.gaps?.length) {
-                  <h3 class="appl-h3">Gaps</h3>
+                  <h3 class="appl-h3">{{ i18n.t('Gaps') }}</h3>
                   <div class="chip-row">@for (item of row.aiAnalysis?.gaps; track item) { <span class="chip">{{ item }}</span> }</div>
                 }
-                <p class="muted appl-fine">@if (row.aiAnalysis?.model) { Model {{ row.aiAnalysis?.model }}. } AI comments are guidance only — confirm against the resume.</p>
+                <p class="muted appl-fine">@if (row.aiAnalysis?.model) { {{ i18n.t('Model') }} {{ row.aiAnalysis?.model }}. } {{ i18n.t('AI comments are guidance only — confirm against the resume.') }}</p>
               </div>
             } @else if (row.aiStatus === 'skipped' || row.aiAnalysis?.note) {
-              <p class="muted">{{ row.aiAnalysis?.note || 'AI is not configured. Matching still works. Turn on AI under Settings → AI for written suitability comments.' }}</p>
+              <p class="muted">{{ row.aiAnalysis?.note || i18n.t('AI is not configured. Matching still works. Turn on AI under Settings → AI for written suitability comments.') }}</p>
             } @else if (row.aiStatus === 'failed') {
-              <p class="form-error">{{ row.aiAnalysis?.error || 'AI review failed.' }}</p>
+              <p class="form-error">{{ row.aiAnalysis?.error || i18n.t('AI review failed.') }}</p>
             } @else {
-              <p class="muted">@if (!row.opening) { Tie this application to a job to run AI review. } @else if (!row.resumeText) { Read the resume first, then run AI review. } @else { Run AI review for a short suitability note when AI is enabled in Settings. }</p>
+              <p class="muted">@if (!row.opening) { {{ i18n.t('Tie this application to a job to run AI review.') }} } @else if (!row.resumeText) { {{ i18n.t('Read the resume first, then run AI review.') }} } @else { {{ i18n.t('Run AI review for a short suitability note when AI is enabled in Settings.') }} }</p>
             }
           </section>
 
           <section class="card">
             <div class="appl-card-head">
-              <h2><i class="bi bi-file-earmark-person"></i> Resume</h2>
+              <h2><i class="bi bi-file-earmark-person"></i> {{ i18n.t('Resume') }}</h2>
               <div class="actions">
-                @if (row.files?.length) { <button type="button" class="btn btn-ghost btn-sm" [disabled]="busy" (click)="reparse()"><i class="bi bi-arrow-repeat"></i> Re-read file</button> }
-                @if (resumeLink(row)) { <a class="btn btn-ghost btn-sm" [href]="resumeLink(row)" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> Open resume link</a> }
-                <button type="button" class="btn btn-ghost btn-sm" (click)="openResume()"><i class="bi" [class]="row.resumeText ? 'bi-pencil' : 'bi-clipboard-plus'"></i> {{ row.resumeText ? 'Edit text' : 'Paste text' }}</button>
+                @if (row.files?.length) { <button type="button" class="btn btn-ghost btn-sm" [disabled]="busy" (click)="reparse()"><i class="bi bi-arrow-repeat"></i> {{ i18n.t('Re-read file') }}</button> }
+                @if (resumeLink(row)) { <a class="btn btn-ghost btn-sm" [href]="resumeLink(row)" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> {{ i18n.t('Open resume link') }}</a> }
+                <button type="button" class="btn btn-ghost btn-sm" (click)="openResume()"><i class="bi" [class]="row.resumeText ? 'bi-pencil' : 'bi-clipboard-plus'"></i> {{ row.resumeText ? i18n.t('Edit text') : i18n.t('Paste text') }}</button>
               </div>
             </div>
             @if (row.parseStatus === 'failed' && row.parseError) {
               <p class="form-error">{{ row.parseError }}</p>
             }
             @if (row.skills?.length) {
-              <h3 class="appl-h3">Key skills read from the resume</h3>
+              <h3 class="appl-h3">{{ i18n.t('Key skills read from the resume') }}</h3>
               <div class="chip-row appl-skills">@for (skill of row.skills; track skill) { <span class="chip">{{ skill }}</span> }</div>
             }
             @if (row.resumeText) {
               <div class="appl-text">@for (seg of row.highlights.resume; track $index) {@if (seg.hit) {<mark>{{ seg.t }}</mark>} @else {<span>{{ seg.t }}</span>}}</div>
-              <p class="muted appl-fine"><mark class="appl-key">Highlighted</mark> words also appear in the job description. Edit text only if the auto-read missed something.</p>
+              <p class="muted appl-fine"><mark class="appl-key">{{ i18n.t('Highlighted') }}</mark> {{ i18n.t('words also appear in the job description. Edit text only if the auto-read missed something.') }}</p>
             } @else {
-              <p class="muted">@if (row.files?.length) { A resume file is attached. Use Re-read file, or paste the text if the file cannot be read (scans and old .doc). } @else if (resumeLink(row)) { The applicant sent a link. Paste the text to score and highlight. } @else { No resume was sent. }</p>
+              <p class="muted">@if (row.files?.length) { {{ i18n.t('A resume file is attached. Use Re-read file, or paste the text if the file cannot be read (scans and old .doc).') }} } @else if (resumeLink(row)) { {{ i18n.t('The applicant sent a link. Paste the text to score and highlight.') }} } @else { {{ i18n.t('No resume was sent.') }} }</p>
             }
           </section>
 
           @if (row.message || row.answers.length) {
             <section class="card">
-              <div class="appl-card-head"><h2><i class="bi bi-chat-square-text"></i> What they told us</h2>@if (row.formName) { <span class="chip">{{ row.formName }}</span> }</div>
+              <div class="appl-card-head"><h2><i class="bi bi-chat-square-text"></i> {{ i18n.t('What they told us') }}</h2>@if (row.formName) { <span class="chip">{{ row.formName }}</span> }</div>
               @if (row.message) {
-                <h3 class="appl-h3">Cover note</h3>
+                <h3 class="appl-h3">{{ i18n.t('Cover note') }}</h3>
                 <div class="appl-text">@for (seg of row.highlights.message; track $index) {@if (seg.hit) {<mark>{{ seg.t }}</mark>} @else {<span>{{ seg.t }}</span>}}</div>
               }
               @if (row.answers.length) {
@@ -281,14 +282,14 @@ const HISTORY_ICON: Record<string, string> = {
 
           @if (row.files?.length || row.tracking?.length) {
             <section class="card">
-              <div class="appl-card-head"><h2><i class="bi bi-paperclip"></i> Files and source</h2></div>
+              <div class="appl-card-head"><h2><i class="bi bi-paperclip"></i> {{ i18n.t('Files and source') }}</h2></div>
               @if (row.files?.length) {
                 <ul class="appl-files">
                   @for (file of row.files; track file.id) {
                     <li>
                       <i class="bi" [class]="fileIcon(file.type)"></i>
                       <span><strong>{{ file.name }}</strong><small>{{ size(file.size) }}</small></span>
-                      <button type="button" class="btn btn-ghost btn-sm" (click)="openFile(file.id, file.name)">Open</button>
+                      <button type="button" class="btn btn-ghost btn-sm" (click)="openFile(file.id, file.name)">{{ i18n.t('Open') }}</button>
                     </li>
                   }
                 </ul>
@@ -304,47 +305,47 @@ const HISTORY_ICON: Record<string, string> = {
 
         <aside class="appl-side">
           <section class="card">
-            <h2 class="appl-side-h"><i class="bi bi-pencil-square"></i> Review</h2>
+            <h2 class="appl-side-h"><i class="bi bi-pencil-square"></i> {{ i18n.t('Review') }}</h2>
             <form (ngSubmit)="save()">
-              <label for="appl-status">Status</label>
+              <label for="appl-status">{{ i18n.t('Status') }}</label>
               <select id="appl-status" name="status" [(ngModel)]="draftStatus">
-                @for (status of statuses; track status.key) { <option [value]="status.key">{{ status.label }}</option> }
+                @for (status of statuses; track status.key) { <option [value]="status.key">{{ i18n.t(status.label) }}</option> }
               </select>
-              <label for="appl-note">Note for HR</label>
-              <textarea id="appl-note" name="note" rows="3" maxlength="1000" [(ngModel)]="draftNote" placeholder="Called on Monday, interview on Thursday"></textarea>
+              <label for="appl-note">{{ i18n.t('Note for HR') }}</label>
+              <textarea id="appl-note" name="note" rows="3" maxlength="1000" [(ngModel)]="draftNote" [placeholder]="i18n.t('Called on Monday, interview on Thursday')"></textarea>
               <div class="actions appl-save">
-                <button type="submit" class="btn btn-primary" [disabled]="saving || !changed()"><i class="bi bi-check2"></i> {{ saving ? 'Saving…' : 'Save' }}</button>
-                @if (row.status !== 'shortlisted' && row.status !== 'hired') { <button type="button" class="btn btn-ghost" [disabled]="saving" (click)="quick('shortlisted')"><i class="bi bi-star"></i> Shortlist</button> }
-                @if (row.status !== 'rejected') { <button type="button" class="btn btn-ghost btn-danger" [disabled]="saving" (click)="quick('rejected')"><i class="bi bi-x-circle"></i> Reject</button> }
+                <button type="submit" class="btn btn-primary" [disabled]="saving || !changed()"><i class="bi bi-check2"></i> {{ saving ? i18n.t('Saving…') : i18n.t('Save') }}</button>
+                @if (row.status !== 'shortlisted' && row.status !== 'hired') { <button type="button" class="btn btn-ghost" [disabled]="saving" (click)="quick('shortlisted')"><i class="bi bi-star"></i> {{ i18n.t('Shortlist') }}</button> }
+                @if (row.status !== 'rejected') { <button type="button" class="btn btn-ghost btn-danger" [disabled]="saving" (click)="quick('rejected')"><i class="bi bi-x-circle"></i> {{ i18n.t('Reject') }}</button> }
               </div>
             </form>
             @if (row.status === 'hired' && canAddPeople && !row.repeat.employees.length) {
               <div class="actions appl-save">
-                <a class="btn btn-gold" routerLink="/people/new" [queryParams]="{ application: row.id }"><i class="bi bi-person-plus"></i> Add as employee</a>
-                <button type="button" class="btn btn-ghost" [disabled]="saving" (click)="addNow()"><i class="bi bi-lightning-charge"></i> Add now</button>
+                <a class="btn btn-gold" routerLink="/people/new" [queryParams]="{ application: row.id }"><i class="bi bi-person-plus"></i> {{ i18n.t('Add as employee') }}</a>
+                <button type="button" class="btn btn-ghost" [disabled]="saving" (click)="addNow()"><i class="bi bi-lightning-charge"></i> {{ i18n.t('Add now') }}</button>
               </div>
-              <p class="muted appl-fine">Add as employee opens the form with the name, contact, role and personal details filled, so you can check the joining date and manager first. Add now saves it straight away with today as the joining date. Neither gives them a sign-in or pay details.</p>
+              <p class="muted appl-fine">{{ i18n.t('Add as employee opens the form with the name, contact, role and personal details filled, so you can check the joining date and manager first. Add now saves it straight away with today as the joining date. Neither gives them a sign-in or pay details.') }}</p>
             } @else {
-              <p class="muted appl-fine">Hired people are not added to People automatically. Mark the application hired to add them from here.</p>
+              <p class="muted appl-fine">{{ i18n.t('Hired people are not added to People automatically. Mark the application hired to add them from here.') }}</p>
             }
           </section>
 
           <section class="card">
-            <h2 class="appl-side-h"><i class="bi bi-person-lines-fill"></i> Contact</h2>
+            <h2 class="appl-side-h"><i class="bi bi-person-lines-fill"></i> {{ i18n.t('Contact') }}</h2>
             <dl class="appl-kv">
-              <div><dt>Email</dt><dd>@if (row.email) { <a [href]="'mailto:' + row.email">{{ row.email }}</a> } @else { — }</dd></div>
-              <div><dt>Mobile</dt><dd>@if (row.phone) { <a [href]="'tel:' + row.phone">{{ row.phone }}</a> } @else { — }</dd></div>
-              <div><dt>City</dt><dd>{{ row.city || '—' }}</dd></div>
-              <div><dt>Source</dt><dd>{{ row.portal }}</dd></div>
-              <div><dt>Received</dt><dd>{{ when(row.createdAt) }}</dd></div>
-              @if (row.decidedAt) { <div><dt>Decided</dt><dd>{{ when(row.decidedAt) }}</dd></div> }
+              <div><dt>{{ i18n.t('Email') }}</dt><dd>@if (row.email) { <a [href]="'mailto:' + row.email">{{ row.email }}</a> } @else { — }</dd></div>
+              <div><dt>{{ i18n.t('Mobile') }}</dt><dd>@if (row.phone) { <a [href]="'tel:' + row.phone">{{ row.phone }}</a> } @else { — }</dd></div>
+              <div><dt>{{ i18n.t('City') }}</dt><dd>{{ row.city || '—' }}</dd></div>
+              <div><dt>{{ i18n.t('Source') }}</dt><dd>{{ row.portal }}</dd></div>
+              <div><dt>{{ i18n.t('Received') }}</dt><dd>{{ when(row.createdAt) }}</dd></div>
+              @if (row.decidedAt) { <div><dt>{{ i18n.t('Decided') }}</dt><dd>{{ when(row.decidedAt) }}</dd></div> }
             </dl>
           </section>
 
           <section class="card">
-            <h2 class="appl-side-h"><i class="bi bi-people"></i> Seen before</h2>
+            <h2 class="appl-side-h"><i class="bi bi-people"></i> {{ i18n.t('Seen before') }}</h2>
             @if (!row.repeat.applications.length && !row.repeat.employees.length) {
-              <p class="muted">First time. No other application or employee record has this email or mobile number.</p>
+              <p class="muted">{{ i18n.t('First time. No other application or employee record has this email or mobile number.') }}</p>
             }
             @if (row.repeat.applications.length) {
               <ul class="appl-seen">
@@ -352,19 +353,19 @@ const HISTORY_ICON: Record<string, string> = {
                   <li>
                     <a [routerLink]="'/hiring/applications/' + item.id">
                       <strong>{{ item.jobTitle }}</strong>
-                      <small class="muted">{{ when(item.createdAt) }} · matched on {{ joinOn(item.on) }}</small>
+                      <small class="muted">{{ when(item.createdAt) }} · {{ i18n.t('matched on') }} {{ joinOn(item.on) }}</small>
                     </a>
-                    <span [class]="'pill ' + tone(item.status)">{{ item.statusLabel }}</span>
+                    <span [class]="'pill ' + tone(item.status)">{{ i18n.t(item.statusLabel) }}</span>
                   </li>
                 }
               </ul>
             }
-            @if (onlyName(row)) { <p class="muted appl-fine">Matches on name alone may be a different person with the same name.</p> }
-            <p class="muted appl-fine">Reapply gap: @if (row.rules.rejectDays || row.rules.exitDays) { {{ row.rules.rejectDays }} days after a rejection, {{ row.rules.exitDays }} days after leaving. } @else { not set. } <a routerLink="/hiring/applications">Change on Applications</a></p>
+            @if (onlyName(row)) { <p class="muted appl-fine">{{ i18n.t('Matches on name alone may be a different person with the same name.') }}</p> }
+            <p class="muted appl-fine">{{ i18n.t('Reapply gap:') }} @if (row.rules.rejectDays || row.rules.exitDays) { {{ row.rules.rejectDays }} {{ i18n.t('days after a rejection,') }} {{ row.rules.exitDays }} {{ i18n.t('days after leaving.') }} } @else { {{ i18n.t('not set.') }} } <a routerLink="/hiring/applications">{{ i18n.t('Change on Applications') }}</a></p>
           </section>
 
           <section class="card">
-            <h2 class="appl-side-h"><i class="bi bi-clock-history"></i> Applicant history</h2>
+            <h2 class="appl-side-h"><i class="bi bi-clock-history"></i> {{ i18n.t('Applicant history') }}</h2>
             <ol class="appl-history">
               @for (item of row.history; track $index) {
                 <li [class.is-other]="!item.current && item.applicationId">
@@ -380,20 +381,21 @@ const HISTORY_ICON: Record<string, string> = {
         </aside>
       </div>
 
-      <app-modal [open]="resumeOpen" size="xl" icon="bi-file-earmark-text" title="Resume text" [subtitle]="row.name + ' · ' + (row.jobTitle || 'General form')" (closed)="resumeOpen = false">
-        <p class="muted appl-modal-hint">Uploaded PDF and DOCX files are read automatically. Use this box to correct the text or paste from a link when the file cannot be parsed.</p>
-        <textarea class="appl-paste" rows="16" maxlength="20000" [(ngModel)]="draftResume" aria-label="Resume text" placeholder="Paste the resume text here"></textarea>
-        <small class="muted">{{ draftResume.length.toLocaleString('en-IN') }} / 20,000 characters</small>
+      <app-modal [open]="resumeOpen" size="xl" icon="bi-file-earmark-text" title="Resume text" [subtitle]="row.name + ' · ' + (row.jobTitle || i18n.t('General form'))" (closed)="resumeOpen = false">
+        <p class="muted appl-modal-hint">{{ i18n.t('Uploaded PDF and DOCX files are read automatically. Use this box to correct the text or paste from a link when the file cannot be parsed.') }}</p>
+        <textarea class="appl-paste" rows="16" maxlength="20000" [(ngModel)]="draftResume" [attr.aria-label]="i18n.t('Resume text')" [placeholder]="i18n.t('Paste the resume text here')"></textarea>
+        <small class="muted">{{ draftResume.length.toLocaleString(i18n.locale()) }} / 20,000 {{ i18n.t('characters') }}</small>
         <footer modalFooter class="md-foot">
-          @if (resumeLink(row)) { <a class="btn btn-ghost md-foot-note" [href]="resumeLink(row)" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> Open resume link</a> }
-          <button type="button" class="btn btn-ghost" (click)="resumeOpen = false">Cancel</button>
-          <button type="button" class="btn btn-primary" [disabled]="saving || draftResume.trim() === row.resumeText" (click)="saveResume()"><i class="bi bi-check2"></i> {{ saving ? 'Saving…' : 'Save and score' }}</button>
+          @if (resumeLink(row)) { <a class="btn btn-ghost md-foot-note" [href]="resumeLink(row)" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i> {{ i18n.t('Open resume link') }}</a> }
+          <button type="button" class="btn btn-ghost" (click)="resumeOpen = false">{{ i18n.t('Cancel') }}</button>
+          <button type="button" class="btn btn-primary" [disabled]="saving || draftResume.trim() === row.resumeText" (click)="saveResume()"><i class="bi bi-check2"></i> {{ saving ? i18n.t('Saving…') : i18n.t('Save and score') }}</button>
         </footer>
       </app-modal>
     }
   `,
 })
 export class ApplicationComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -429,7 +431,7 @@ export class ApplicationComponent implements OnInit {
   }
 
   joinOn(parts: string[] | null | undefined): string {
-    return (parts || []).filter(Boolean).join(', ') || 'contact details';
+    return (parts || []).filter(Boolean).map((part) => this.i18n.t(part)).join(', ') || this.i18n.t('contact details');
   }
 
   async openFile(fileId: string, name: string): Promise<void> {
@@ -438,7 +440,7 @@ export class ApplicationComponent implements OnInit {
       const blob = await this.api.blob('/v1/hiring/applications/' + this.row.id + '/files/' + fileId);
       await this.sweet.preview({ title: name, subtitle: this.row.name, blob, fileName: name });
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not open that file.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not open that file.');
     }
   }
 
@@ -479,9 +481,9 @@ export class ApplicationComponent implements OnInit {
     this.resumeOpen = false;
     const score = this.row.match.score;
     this.sweet.success({
-      title: score === null ? 'Resume text saved' : 'Match ' + score + '%',
-      text: score === null ? this.row.match.reason : verdictText(score) + ' against ' + (this.row.jobTitle || 'the job') + '.',
-      rows: this.row.match.components.map((part) => ({ label: part.label, value: part.value + '%' })),
+      title: score === null ? this.i18n.t('Resume text saved') : this.i18n.t('Match') + ' ' + score + '%',
+      text: score === null ? this.row.match.reason : this.i18n.t(verdictText(score)) + ' ' + this.i18n.t('against') + ' ' + (this.row.jobTitle || this.i18n.t('the job')) + '.',
+      rows: this.row.match.components.map((part) => ({ label: this.i18n.t(part.label), value: part.value + '%' })),
     });
   }
 
@@ -492,11 +494,11 @@ export class ApplicationComponent implements OnInit {
       const row = await this.api.post<Detail>('/v1/hiring/applications/' + this.row.id + '/reparse', {});
       this.applyRow(row);
       this.sweet.success({
-        title: row.match?.score === null ? 'Resume re-read' : 'Match ' + row.match.score + '%',
-        text: row.parseStatus === 'failed' ? (row.parseError || 'Could not read the file.') : 'Skills and match updated from the attached file.',
+        title: row.match?.score === null ? this.i18n.t('Resume re-read') : this.i18n.t('Match') + ' ' + row.match.score + '%',
+        text: row.parseStatus === 'failed' ? (row.parseError || this.i18n.t('Could not read the file.')) : this.i18n.t('Skills and match updated from the attached file.'),
       });
     } catch (error) {
-      this.sweet.error({ title: 'Could not re-read', text: error instanceof Error ? error.message : 'Try again.' });
+      this.sweet.error({ title: this.i18n.t('Could not re-read'), text: error instanceof Error ? error.message : this.i18n.t('Try again.') });
     } finally {
       this.busy = false;
     }
@@ -511,17 +513,17 @@ export class ApplicationComponent implements OnInit {
       if (row.aiReview && !row.aiReview.ok) {
         this.sweet.error({ title: 'AI review', text: row.aiReview.message });
       } else {
-        this.sweet.success({ title: 'AI review ready', text: row.aiAnalysis?.summary || 'Suitability notes are on the application.' });
+        this.sweet.success({ title: this.i18n.t('AI review ready'), text: row.aiAnalysis?.summary || this.i18n.t('Suitability notes are on the application.') });
       }
     } catch (error) {
-      this.sweet.error({ title: 'AI review failed', text: error instanceof Error ? error.message : 'Try again.' });
+      this.sweet.error({ title: this.i18n.t('AI review failed'), text: error instanceof Error ? error.message : this.i18n.t('Try again.') });
     } finally {
       this.busy = false;
     }
   }
 
   statusLabel(key: string): string {
-    return APPLICATION_STATUSES.find((item) => item.key === key)?.label || key;
+    return this.i18n.t(APPLICATION_STATUSES.find((item) => item.key === key)?.label || key);
   }
 
   tone(key: string): string {
@@ -536,7 +538,7 @@ export class ApplicationComponent implements OnInit {
   }
 
   verdict(score: number): string {
-    return scoreLabel(score).split(' · ')[0] + ' match';
+    return this.i18n.t(scoreLabel(score).split(' · ')[0] + ' match');
   }
 
   pointIcon(status: string): string {
@@ -550,7 +552,7 @@ export class ApplicationComponent implements OnInit {
   repeatSummary(row: Detail): string {
     const rejected = row.repeat.applications.filter((item) => item.status === 'rejected').length;
     const jobs = [...new Set(row.repeat.applications.map((item) => item.jobTitle))].slice(0, 3).join(', ');
-    return 'Also applied for ' + jobs + (rejected ? '. Rejected ' + rejected + (rejected === 1 ? ' time' : ' times') + ' before' : '') + '.';
+    return this.i18n.t('Also applied for') + ' ' + jobs + (rejected ? '. ' + this.i18n.t('Rejected') + ' ' + rejected + ' ' + (rejected === 1 ? this.i18n.t('time') : this.i18n.t('times')) + ' ' + this.i18n.t('before') : '') + '.';
   }
 
   onlyName(row: Detail): boolean {
@@ -565,12 +567,12 @@ export class ApplicationComponent implements OnInit {
   when(value: string): string {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return value;
-    return date.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+    return date.toLocaleString(this.i18n.locale(), { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
   }
 
   day(value: string): string {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return value || '—';
-    return new Date(value + 'T12:00:00+05:30').toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' });
+    return new Date(value + 'T12:00:00+05:30').toLocaleDateString(this.i18n.locale(), { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   resumeLink(row: Detail): string {
@@ -581,7 +583,7 @@ export class ApplicationComponent implements OnInit {
   async addNow(): Promise<void> {
     if (!this.row || this.saving) return;
     const ok = await this.sweet.confirm({
-      title: 'Add ' + this.row.name + ' to People?',
+      title: this.i18n.t('Add to People') + ': ' + this.row.name,
       text: 'This creates the employee record now, joining today. You can edit the manager, dates and pay details afterwards.',
       confirmText: 'Add now',
     });
@@ -589,10 +591,10 @@ export class ApplicationComponent implements OnInit {
     this.saving = true;
     try {
       const person = await this.api.post<{ id: string; code: string }>('/v1/hiring/applications/' + this.row.id + '/person', {});
-      this.sweet.success({ title: 'Added', text: this.row.name + ' is now ' + person.code + ' in People.' });
+      this.sweet.success({ title: 'Added', text: this.row.name + ' ' + this.i18n.t('is now') + ' ' + person.code + ' ' + this.i18n.t('in People.') });
       await this.router.navigate(['/people', person.id]);
     } catch (error) {
-      this.sweet.error({ title: 'Not added', text: error instanceof Error ? error.message : 'Try again.' });
+      this.sweet.error({ title: this.i18n.t('Not added'), text: error instanceof Error ? error.message : this.i18n.t('Try again.') });
     } finally {
       this.saving = false;
     }
@@ -601,8 +603,8 @@ export class ApplicationComponent implements OnInit {
   private async confirmReject(): Promise<boolean> {
     const days = this.row?.rules.rejectDays || 0;
     return this.sweet.confirm({
-      title: 'Reject ' + (this.row?.name || 'this applicant') + '?',
-      text: days ? 'They will not be considered again for ' + days + ' days. A new application in that gap is marked Cooling period.' : 'There is no reapply gap set, so they can apply again at any time.',
+      title: this.i18n.t('Reject') + ': ' + (this.row?.name || this.i18n.t('this applicant')),
+      text: days ? this.i18n.t('They will not be considered again for') + ' ' + days + ' ' + this.i18n.t('days. A new application in that gap is marked Cooling period.') : this.i18n.t('There is no reapply gap set, so they can apply again at any time.'),
       confirmText: 'Reject',
       danger: true,
     });
@@ -614,10 +616,10 @@ export class ApplicationComponent implements OnInit {
     try {
       await this.api.patch('/v1/hiring/applications/' + this.row.id, body);
       await this.load(this.row.id);
-      if (done) this.sweet.success({ title: done, text: done === 'Saved' || !this.row ? 'Your changes are saved.' : this.row.name + ' is now ' + this.statusLabel(this.row.status).toLowerCase() + '.' });
+      if (done) this.sweet.success({ title: done, text: done === 'Saved' || !this.row ? 'Your changes are saved.' : this.row.name + ' ' + this.i18n.t('is now') + ' ' + this.statusLabel(this.row.status).toLowerCase() + '.' });
       return true;
     } catch (error) {
-      this.sweet.error({ title: 'Not saved', text: error instanceof Error ? error.message : 'Try again.' });
+      this.sweet.error({ title: this.i18n.t('Not saved'), text: error instanceof Error ? error.message : this.i18n.t('Try again.') });
       return false;
     } finally {
       this.saving = false;
@@ -628,7 +630,7 @@ export class ApplicationComponent implements OnInit {
     if (!id) {
       this.row = null;
       this.loading = false;
-      this.error = 'That application link is missing an id.';
+      this.error = this.i18n.t('That application link is missing an id.');
       return;
     }
     this.error = '';
@@ -640,10 +642,10 @@ export class ApplicationComponent implements OnInit {
       this.applyRow(row);
     } catch (error) {
       this.row = null;
-      const text = error instanceof Error ? error.message : 'Could not load that application.';
+      const text = error instanceof Error ? error.message : this.i18n.t('Could not load that application.');
       // During Hostinger restarts the first try can be a short-lived 500 — say that clearly.
       this.error = /reference [A-F0-9]{4,}/i.test(text) || /server hit a problem/i.test(text)
-        ? 'The server was restarting. Click Try again in a few seconds.'
+        ? this.i18n.t('The server was restarting. Click Try again in a few seconds.')
         : text;
     } finally {
       this.loading = false;

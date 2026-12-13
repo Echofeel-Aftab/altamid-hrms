@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../core/api.service';
+import { I18n } from '../core/i18n';
 
 @Component({
   selector: 'app-profile-security',
@@ -8,46 +9,46 @@ import { ApiService } from '../core/api.service';
   template: `
     <section class="card">
       <div class="card-head">
-        <h2><i class="bi bi-shield-lock"></i> Sign-in security</h2>
-        <span class="source-chip"><i class="bi bi-phone"></i> Google Authenticator</span>
+        <h2><i class="bi bi-shield-lock"></i> {{ i18n.t('Sign-in security') }}</h2>
+        <span class="source-chip"><i class="bi bi-phone"></i> {{ i18n.t('Google Authenticator') }}</span>
       </div>
-      <p class="muted">Add an authenticator app so a stolen password alone cannot open your HRMS. Backup codes each work once.</p>
+      <p class="muted">{{ i18n.t('Add an authenticator app so a stolen password alone cannot open your HRMS. Backup codes each work once.') }}</p>
       @if (error) { <p class="form-error">{{ error }}</p> }
       @if (ok) { <p class="form-ok">{{ ok }}</p> }
 
       @if (status?.enabled) {
-        <p><strong>Authenticator is on.</strong> {{ status?.backupsLeft || 0 }} backup code{{ status?.backupsLeft === 1 ? '' : 's' }} left.</p>
+        <p><strong>{{ i18n.t('Authenticator is on.') }}</strong> {{ status?.backupsLeft || 0 }} {{ status?.backupsLeft === 1 ? i18n.t('backup code left.') : i18n.t('backup codes left.') }}</p>
         <div class="form-grid">
-          <div><label for="off-pass">Password</label><input id="off-pass" type="password" [(ngModel)]="disablePassword" autocomplete="current-password"></div>
-          <div><label for="off-code">Authenticator or backup code</label><input id="off-code" [(ngModel)]="disableCode" inputmode="numeric" autocomplete="one-time-code"></div>
+          <div><label for="off-pass">{{ i18n.t('Password') }}</label><input id="off-pass" type="password" [(ngModel)]="disablePassword" autocomplete="current-password"></div>
+          <div><label for="off-code">{{ i18n.t('Authenticator or backup code') }}</label><input id="off-code" [(ngModel)]="disableCode" inputmode="numeric" autocomplete="one-time-code"></div>
         </div>
         <div class="actions" style="margin-top:16px">
-          <button class="btn btn-ghost btn-danger" type="button" [disabled]="busy" (click)="disable()">Turn off Authenticator</button>
+          <button class="btn btn-ghost btn-danger" type="button" [disabled]="busy" (click)="disable()">{{ i18n.t('Turn off Authenticator') }}</button>
         </div>
       } @else if (!setup) {
         <div class="actions" style="margin-top:16px">
-          <button class="btn btn-primary" type="button" [disabled]="busy" (click)="begin()">Set up Google Authenticator</button>
+          <button class="btn btn-primary" type="button" [disabled]="busy" (click)="begin()">{{ i18n.t('Set up Google Authenticator') }}</button>
         </div>
       } @else {
         <ol class="mx-lines">
-          <li><span>Open Google Authenticator and add an account.</span></li>
-          <li><span>Scan this QR, or type the key: <strong class="mono">{{ setup.secret }}</strong></span></li>
+          <li><span>{{ i18n.t('Open Google Authenticator and add an account.') }}</span></li>
+          <li><span>{{ i18n.t('Scan this QR, or type the key:') }} <strong class="mono">{{ setup.secret }}</strong></span></li>
         </ol>
         <div class="sec-qr" aria-hidden="true">
           <img [src]="qrUrl" alt="" width="180" height="180">
         </div>
-        <p class="muted fine">Prefer typing? Use the key above. The QR uses a standard otpauth link.</p>
-        <div><label for="on-code">Code from the app</label><input id="on-code" [(ngModel)]="enableCode" inputmode="numeric" autocomplete="one-time-code" required></div>
+        <p class="muted fine">{{ i18n.t('Prefer typing? Use the key above. The QR uses a standard otpauth link.') }}</p>
+        <div><label for="on-code">{{ i18n.t('Code from the app') }}</label><input id="on-code" [(ngModel)]="enableCode" inputmode="numeric" autocomplete="one-time-code" required></div>
         <div class="actions" style="margin-top:16px">
-          <button class="btn btn-primary" type="button" [disabled]="busy || !enableCode" (click)="enable()">Turn on</button>
-          <button class="btn btn-ghost" type="button" [disabled]="busy" (click)="setup = null">Cancel</button>
+          <button class="btn btn-primary" type="button" [disabled]="busy || !enableCode" (click)="enable()">{{ i18n.t('Turn on') }}</button>
+          <button class="btn btn-ghost" type="button" [disabled]="busy" (click)="setup = null">{{ i18n.t('Cancel') }}</button>
         </div>
       }
 
       @if (backups.length) {
         <section class="card" style="margin-top:16px">
-          <h3>Backup codes</h3>
-          <p class="muted">Copy these now. Each code works once. We will not show them again.</p>
+          <h3>{{ i18n.t('Backup codes') }}</h3>
+          <p class="muted">{{ i18n.t('Copy these now. Each code works once. We will not show them again.') }}</p>
           <ul class="mono">@for (code of backups; track code) { <li>{{ code }}</li> }</ul>
         </section>
       }
@@ -61,6 +62,7 @@ import { ApiService } from '../core/api.service';
 })
 export class ProfileSecurityComponent implements OnInit {
   private readonly api = inject(ApiService);
+  readonly i18n = inject(I18n);
   status: { enabled: boolean; backupsLeft: number } | null = null;
   setup: { secret: string; otpauth: string } | null = null;
   enableCode = '';
@@ -84,7 +86,7 @@ export class ProfileSecurityComponent implements OnInit {
     try {
       this.status = await this.api.get('/v1/auth/mfa');
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not load security settings.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not load security settings.');
     }
   }
 
@@ -97,7 +99,7 @@ export class ProfileSecurityComponent implements OnInit {
       this.enableCode = '';
       this.backups = [];
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not start setup.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not start setup.');
     } finally {
       this.busy = false;
     }
@@ -114,7 +116,7 @@ export class ProfileSecurityComponent implements OnInit {
       this.setup = null;
       await this.refresh();
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not turn on Authenticator.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not turn on Authenticator.');
     } finally {
       this.busy = false;
     }
@@ -135,7 +137,7 @@ export class ProfileSecurityComponent implements OnInit {
       this.backups = [];
       await this.refresh();
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not turn off Authenticator.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not turn off Authenticator.');
     } finally {
       this.busy = false;
     }

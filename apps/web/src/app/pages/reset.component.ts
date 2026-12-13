@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
 import { PasswordToggleDirective } from '../shared/password-toggle.directive';
 
+import { I18n } from '../core/i18n';
 @Component({
   selector: 'app-reset',
   imports: [FormsModule, RouterLink, PasswordToggleDirective],
@@ -22,27 +23,27 @@ import { PasswordToggleDirective } from '../shared/password-toggle.directive';
             <span>HRMS & Payroll</span>
           </div>
           @if (token) {
-            <h1>Set a new password</h1>
-            <p class="auth-lead">Use 8 or more characters, with a letter and a number. The link works once, for 30 minutes.</p>
+            <h1>{{ i18n.t('Set a new password') }}</h1>
+            <p class="auth-lead">{{ i18n.t('Use 8 or more characters, with a letter and a number. The link works once, for 30 minutes.') }}</p>
           } @else {
-            <h1>Forgot password</h1>
-            <p class="auth-lead">Enter your work email. If it has a sign-in, we email a link to set a new password.</p>
+            <h1>{{ i18n.t('Forgot password') }}</h1>
+            <p class="auth-lead">{{ i18n.t('Enter your work email. If it has a sign-in, we email a link to set a new password.') }}</p>
           }
-          @if (error) { <div class="form-error">{{ error }}</div> }
+          @if (error) { <div class="form-error">{{ i18n.t(error) }}</div> }
           @if (done) {
-            <div class="form-ok">{{ done }}</div>
-            <a class="btn btn-gold" routerLink="/login"><i class="bi bi-box-arrow-in-right"></i> Back to sign in</a>
+            <div class="form-ok">{{ i18n.t(done) }}</div>
+            <a class="btn btn-gold" routerLink="/login"><i class="bi bi-box-arrow-in-right"></i> {{ i18n.t('Back to sign in') }}</a>
           } @else {
             @if (token) {
               <div class="auth-field">
-                <label for="new-password">New password</label>
+                <label for="new-password">{{ i18n.t('New password') }}</label>
                 <div class="auth-input">
                   <i class="bi bi-shield-lock"></i>
                   <input id="new-password" name="password" type="password" autocomplete="new-password" [(ngModel)]="password" required>
                 </div>
               </div>
               <div class="auth-field">
-                <label for="again-password">Type it again</label>
+                <label for="again-password">{{ i18n.t('Type it again') }}</label>
                 <div class="auth-input">
                   <i class="bi bi-shield-check"></i>
                   <input id="again-password" name="again" type="password" autocomplete="new-password" [(ngModel)]="again" required>
@@ -50,7 +51,7 @@ import { PasswordToggleDirective } from '../shared/password-toggle.directive';
               </div>
             } @else {
               <div class="auth-field">
-                <label for="reset-email">Work email</label>
+                <label for="reset-email">{{ i18n.t('Work email') }}</label>
                 <div class="auth-input">
                   <i class="bi bi-envelope"></i>
                   <input id="reset-email" name="email" type="email" autocomplete="username" [(ngModel)]="email" placeholder="you@company.com" required>
@@ -58,9 +59,9 @@ import { PasswordToggleDirective } from '../shared/password-toggle.directive';
               </div>
             }
             <button class="btn btn-gold" type="submit" [disabled]="busy">
-              <i class="bi bi-check2"></i> {{ busy ? 'Please wait…' : token ? 'Set password' : 'Email me a link' }}
+              <i class="bi bi-check2"></i> {{ busy ? i18n.t('Please wait…') : token ? i18n.t('Set password') : i18n.t('Email me a link') }}
             </button>
-            <p class="auth-switch"><a routerLink="/login">Back to sign in</a></p>
+            <p class="auth-switch"><a routerLink="/login">{{ i18n.t('Back to sign in') }}</a></p>
           }
         </form>
       </main>
@@ -68,6 +69,7 @@ import { PasswordToggleDirective } from '../shared/password-toggle.directive';
   `,
 })
 export class ResetComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly route = inject(ActivatedRoute);
   token = '';

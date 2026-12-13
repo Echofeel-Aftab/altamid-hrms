@@ -1,6 +1,7 @@
 import { Component, EventEmitter, HostListener, Input, OnInit, Output, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../core/api.service';
+import { I18n } from '../core/i18n';
 import { SessionStore } from '../core/session.store';
 import { LeaveTypePickComponent } from './leave-type-pick.component';
 import { ModalComponent } from './modal.component';
@@ -49,12 +50,12 @@ const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     <section [class]="compact ? 'att-month is-compact card dash-card' : 'att-month card'">
       <div class="card-head att-month-head">
         <div class="att-month-nav">
-          <button type="button" class="btn btn-ghost btn-sm" (click)="move(-1)" aria-label="Previous month"><i class="bi bi-chevron-left"></i></button>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="move(-1)" [attr.aria-label]="i18n.t('Previous month')"><i class="bi bi-chevron-left"></i></button>
           <h2><i class="bi bi-calendar3"></i> {{ monthLabel }}</h2>
-          <button type="button" class="btn btn-ghost btn-sm" (click)="move(1)" aria-label="Next month"><i class="bi bi-chevron-right"></i></button>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="move(1)" [attr.aria-label]="i18n.t('Next month')"><i class="bi bi-chevron-right"></i></button>
         </div>
         @if (!compact) {
-          <p class="muted att-month-hint">Shift {{ calendar?.shiftStart || '—' }}–{{ calendar?.shiftEnd || '—' }}. Click days to select; click again to remove.</p>
+          <p class="muted att-month-hint">{{ i18n.t('Shift') }} {{ calendar?.shiftStart || '—' }}–{{ calendar?.shiftEnd || '—' }}. {{ i18n.t('Click days to select; click again to remove.') }}</p>
         }
       </div>
 
@@ -63,8 +64,8 @@ const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
       @if (calendar) {
         <div class="att-month-body">
-          <div class="cal-grid" [class.home-cal]="compact" aria-label="Attendance calendar">
-            @for (name of dow; track name) { <div class="cal-dow">{{ name }}</div> }
+          <div class="cal-grid" [class.home-cal]="compact" [attr.aria-label]="i18n.t('Attendance calendar')">
+            @for (name of dowNames; track $index) { <div class="cal-dow">{{ name }}</div> }
             @for (blank of blanks; track blank) { <div class="cal-day is-pad"></div> }
             @for (day of calendar.days; track day.day; let index = $index) {
               <div
@@ -93,7 +94,7 @@ const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
                     <strong>{{ day.label || day.day }}</strong>
                     <dl>
                       @for (row of tipRows(day); track row.label) {
-                        <dt>{{ row.label }}</dt>
+                        <dt>{{ i18n.t(row.label) }}</dt>
                         <dd>{{ row.value }}</dd>
                       }
                     </dl>
@@ -103,30 +104,30 @@ const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
             }
           </div>
           <ul class="cal-legend">
-            <li><i class="is-present"></i> Present</li>
-            <li><i class="is-absent"></i> Absent</li>
-            <li><i class="is-leave"></i> Leave</li>
-            <li><i class="is-holiday"></i> Holiday</li>
-            <li><i class="is-pending"></i> Waiting</li>
-            <li><i class="is-regpending"></i> Reg applied</li>
-            <li><i class="is-wfh"></i> WFH</li>
+            <li><i class="is-present"></i> {{ i18n.t('Present') }}</li>
+            <li><i class="is-absent"></i> {{ i18n.t('Absent') }}</li>
+            <li><i class="is-leave"></i> {{ i18n.t('Leave') }}</li>
+            <li><i class="is-holiday"></i> {{ i18n.t('Holiday') }}</li>
+            <li><i class="is-pending"></i> {{ i18n.t('Waiting') }}</li>
+            <li><i class="is-regpending"></i> {{ i18n.t('Reg applied') }}</li>
+            <li><i class="is-wfh"></i> {{ i18n.t('WFH') }}</li>
             @if (!compact) {
-              <li><i class="is-missed"></i> Missed</li>
-              <li><i class="is-onduty"></i> On duty</li>
+              <li><i class="is-missed"></i> {{ i18n.t('Missed') }}</li>
+              <li><i class="is-onduty"></i> {{ i18n.t('On duty') }}</li>
             } @else {
-              <li><i class="is-onduty"></i> On duty</li>
+              <li><i class="is-onduty"></i> {{ i18n.t('On duty') }}</li>
             }
           </ul>
         </div>
 
         <div class="att-month-actions">
           @if (!picked.length) {
-            <p class="muted att-month-empty">Select one or more days, then apply leave, regularize, or send another request.</p>
+            <p class="muted att-month-empty">{{ i18n.t('Select one or more days, then apply leave, regularize, or send another request.') }}</p>
           } @else {
             <div class="att-month-picks">
               <div class="att-month-picks-head">
                 <strong>{{ selectionLabel }}</strong>
-                <button type="button" class="btn btn-ghost btn-sm" (click)="clearDays()">Clear</button>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="clearDays()">{{ i18n.t('Clear') }}</button>
               </div>
               <div class="day-picks">
                 @for (day of picked; track day) {
@@ -135,25 +136,25 @@ const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
               </div>
               @if (linked) {
                 <div class="actions att-month-btns">
-                  <button type="button" class="btn btn-primary btn-sm" (click)="openAction('leave')"><i class="bi bi-calendar-plus"></i> Apply leave</button>
+                  <button type="button" class="btn btn-primary btn-sm" (click)="openAction('leave')"><i class="bi bi-calendar-plus"></i> {{ i18n.t('Apply leave') }}</button>
                   @if (pastOnly) {
-                    <button type="button" class="btn btn-secondary btn-sm" (click)="openAction('regularization')"><i class="bi bi-arrow-repeat"></i> Regularize</button>
-                    <button type="button" class="btn btn-ghost btn-sm" (click)="openAction('extratime')"><i class="bi bi-plus-circle"></i> Extra time</button>
+                    <button type="button" class="btn btn-secondary btn-sm" (click)="openAction('regularization')"><i class="bi bi-arrow-repeat"></i> {{ i18n.t('Regularize') }}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="openAction('extratime')"><i class="bi bi-plus-circle"></i> {{ i18n.t('Extra time') }}</button>
                   }
-                  <button type="button" class="btn btn-ghost btn-sm" (click)="openAction('wfh')"><i class="bi bi-house"></i> Work from home</button>
-                  <button type="button" class="btn btn-ghost btn-sm" (click)="openAction('onduty')"><i class="bi bi-geo-alt"></i> On duty</button>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="openAction('wfh')"><i class="bi bi-house"></i> {{ i18n.t('Work from home') }}</button>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="openAction('onduty')"><i class="bi bi-geo-alt"></i> {{ i18n.t('On duty') }}</button>
                 </div>
                 @if (!pastOnly) {
-                  <p class="muted fine">Regularize and extra time stay off while a future day is selected.</p>
+                  <p class="muted fine">{{ i18n.t('Regularize and extra time stay off while a future day is selected.') }}</p>
                 }
               } @else {
-                <p class="muted">Ask HR to link this sign-in to a person before sending requests.</p>
+                <p class="muted">{{ i18n.t('Ask HR to link this sign-in to a person before sending requests.') }}</p>
               }
             </div>
           }
         </div>
       } @else if (!error) {
-        <p class="muted">Loading calendar…</p>
+        <p class="muted">{{ i18n.t('Loading calendar…') }}</p>
       }
     </section>
 
@@ -167,15 +168,15 @@ const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
       (closed)="closeAction()">
       @if (panel === 'leave') {
         <form class="day-form" (ngSubmit)="applyLeave()">
-          <label for="am-type">Leave type</label>
+          <label for="am-type">{{ i18n.t('Leave type') }}</label>
           <app-leave-type-pick controlId="am-type" [types]="calendar?.leaveTypes || []" [(value)]="leaveTypeId"></app-leave-type-pick>
           @if (picked.length === 1) {
-            <label class="check" for="am-half"><input id="am-half" name="half" type="checkbox" [(ngModel)]="halfDay"> Half day</label>
+            <label class="check" for="am-half"><input id="am-half" name="half" type="checkbox" [(ngModel)]="halfDay"> {{ i18n.t('Half day') }}</label>
           }
-          <label for="am-reason">Reason</label>
-          <textarea id="am-reason" name="reason" rows="3" [(ngModel)]="leaveReason" placeholder="Optional note for the approver"></textarea>
+          <label for="am-reason">{{ i18n.t('Reason') }}</label>
+          <textarea id="am-reason" name="reason" rows="3" [(ngModel)]="leaveReason" [placeholder]="i18n.t('Optional note for the approver')"></textarea>
           <div class="actions">
-            <button type="button" class="btn btn-ghost" (click)="closeAction()">Cancel</button>
+            <button type="button" class="btn btn-ghost" (click)="closeAction()">{{ i18n.t('Cancel') }}</button>
             <button class="btn btn-primary" type="submit" [disabled]="busy">{{ submitLabel('Submit leave') }}</button>
           </div>
         </form>
@@ -183,13 +184,13 @@ const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
       @if (panel === 'regularization') {
         <form class="day-form" (ngSubmit)="regularize()">
           <div class="split">
-            <div><label for="am-reg-in">In</label><input id="am-reg-in" name="inTime" type="time" [(ngModel)]="inTime" required></div>
-            <div><label for="am-reg-out">Out</label><input id="am-reg-out" name="outTime" type="time" [(ngModel)]="outTime" required></div>
+            <div><label for="am-reg-in">{{ i18n.t('In') }}</label><input id="am-reg-in" name="inTime" type="time" [(ngModel)]="inTime" required></div>
+            <div><label for="am-reg-out">{{ i18n.t('Out') }}</label><input id="am-reg-out" name="outTime" type="time" [(ngModel)]="outTime" required></div>
           </div>
-          <label for="am-reg-reason">Reason</label>
+          <label for="am-reg-reason">{{ i18n.t('Reason') }}</label>
           <textarea id="am-reg-reason" name="regReason" rows="3" [(ngModel)]="regReason" required></textarea>
           <div class="actions">
-            <button type="button" class="btn btn-ghost" (click)="closeAction()">Cancel</button>
+            <button type="button" class="btn btn-ghost" (click)="closeAction()">{{ i18n.t('Cancel') }}</button>
             <button class="btn btn-primary" type="submit" [disabled]="busy">{{ submitLabel('Send for approval') }}</button>
           </div>
         </form>
@@ -197,37 +198,37 @@ const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
       @if (panel === 'wfh') {
         <form class="day-form" (ngSubmit)="workFromHome()">
           <div class="split">
-            <div><label for="am-wfh-in">In</label><input id="am-wfh-in" name="wfhIn" type="time" [(ngModel)]="inTime" required></div>
-            <div><label for="am-wfh-out">Out</label><input id="am-wfh-out" name="wfhOut" type="time" [(ngModel)]="outTime" required></div>
+            <div><label for="am-wfh-in">{{ i18n.t('In') }}</label><input id="am-wfh-in" name="wfhIn" type="time" [(ngModel)]="inTime" required></div>
+            <div><label for="am-wfh-out">{{ i18n.t('Out') }}</label><input id="am-wfh-out" name="wfhOut" type="time" [(ngModel)]="outTime" required></div>
           </div>
-          <label for="am-wfh-reason">Reason</label>
+          <label for="am-wfh-reason">{{ i18n.t('Reason') }}</label>
           <textarea id="am-wfh-reason" name="wfhReason" rows="3" [(ngModel)]="wfhReason" required></textarea>
           <div class="actions">
-            <button type="button" class="btn btn-ghost" (click)="closeAction()">Cancel</button>
+            <button type="button" class="btn btn-ghost" (click)="closeAction()">{{ i18n.t('Cancel') }}</button>
             <button class="btn btn-primary" type="submit" [disabled]="busy">{{ submitLabel('Send for approval') }}</button>
           </div>
         </form>
       }
       @if (panel === 'extratime') {
         <form class="day-form" (ngSubmit)="extraTime()">
-          <label for="am-extra-hours">Hours</label>
+          <label for="am-extra-hours">{{ i18n.t('Hours') }}</label>
           <input id="am-extra-hours" name="hours" type="number" min="0.5" max="12" step="0.5" [(ngModel)]="extraHours" required>
-          <label for="am-extra-reason">Reason</label>
+          <label for="am-extra-reason">{{ i18n.t('Reason') }}</label>
           <textarea id="am-extra-reason" name="extraReason" rows="3" [(ngModel)]="extraReason" required></textarea>
           <div class="actions">
-            <button type="button" class="btn btn-ghost" (click)="closeAction()">Cancel</button>
+            <button type="button" class="btn btn-ghost" (click)="closeAction()">{{ i18n.t('Cancel') }}</button>
             <button class="btn btn-primary" type="submit" [disabled]="busy">{{ submitLabel('Send for approval') }}</button>
           </div>
         </form>
       }
       @if (panel === 'onduty') {
         <form class="day-form" (ngSubmit)="onDuty()">
-          <label for="am-duty-place">Where you will be</label>
+          <label for="am-duty-place">{{ i18n.t('Where you will be') }}</label>
           <input id="am-duty-place" name="place" [(ngModel)]="place" required>
-          <label for="am-duty-reason">Reason</label>
+          <label for="am-duty-reason">{{ i18n.t('Reason') }}</label>
           <textarea id="am-duty-reason" name="dutyReason" rows="3" [(ngModel)]="dutyReason" required></textarea>
           <div class="actions">
-            <button type="button" class="btn btn-ghost" (click)="closeAction()">Cancel</button>
+            <button type="button" class="btn btn-ghost" (click)="closeAction()">{{ i18n.t('Cancel') }}</button>
             <button class="btn btn-primary" type="submit" [disabled]="busy">{{ submitLabel('Send for approval') }}</button>
           </div>
         </form>
@@ -257,12 +258,18 @@ export class AttendanceMonthComponent implements OnInit {
   private readonly api = inject(ApiService);
   private readonly store = inject(SessionStore);
   private readonly toast = inject(Toast);
+  readonly i18n = inject(I18n);
 
   @Input() compact = false;
   @Input() month = '';
   @Output() changed = new EventEmitter<void>();
 
   readonly dow = DOW;
+
+  get dowNames(): string[] {
+    const fmt = new Intl.DateTimeFormat(this.i18n.locale(), { weekday: 'short', timeZone: 'UTC' });
+    return DOW.map((_, index) => fmt.format(new Date(Date.UTC(2024, 0, 1 + index))));
+  }
   calendar: CalendarView | null = null;
   blanks: number[] = [];
   picked: string[] = [];
@@ -295,27 +302,27 @@ export class AttendanceMonthComponent implements OnInit {
   }
 
   get selectionLabel(): string {
-    if (!this.picked.length) return 'No days selected';
+    if (!this.picked.length) return this.i18n.t('No days selected');
     if (this.picked.length === 1) {
       const label = this.selected?.day === this.picked[0] ? this.selected.label : '';
       return this.shortDay(this.picked[0]) + (label ? ' · ' + label : '');
     }
-    return this.picked.length + ' days selected';
+    return this.picked.length + ' ' + this.i18n.t('days selected');
   }
 
   get monthLabel(): string {
-    if (!this.calendar) return 'Calendar';
+    if (!this.calendar) return this.i18n.t('Calendar');
     const [year, month] = this.calendar.month.split('-').map(Number);
-    return new Date(Date.UTC(year, month - 1, 1)).toLocaleString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    return new Date(Date.UTC(year, month - 1, 1)).toLocaleString(this.i18n.locale(), { month: 'long', year: 'numeric', timeZone: 'UTC' });
   }
 
   get modalTitle(): string {
     const titles: Record<Exclude<ActionPanel, ''>, string> = {
-      leave: 'Apply leave',
-      regularization: 'Regularize attendance',
-      extratime: 'Extra time',
-      wfh: 'Work from home',
-      onduty: 'On duty',
+      leave: this.i18n.t('Apply leave'),
+      regularization: this.i18n.t('Regularize attendance'),
+      extratime: this.i18n.t('Extra time'),
+      wfh: this.i18n.t('Work from home'),
+      onduty: this.i18n.t('On duty'),
     };
     return this.panel ? titles[this.panel] : '';
   }
@@ -370,33 +377,34 @@ export class AttendanceMonthComponent implements OnInit {
 
   tipRows(day: CalDay): TipRow[] {
     const cal = this.calendar;
-    const none = 'None';
+    const t = (text: string) => this.i18n.t(text);
+    const none = t('None');
     const shift = cal?.shiftStart && cal?.shiftEnd ? `${cal.shiftStart}–${cal.shiftEnd}` : none;
     const actual = day.firstIn || day.lastOut
-      ? `${day.firstIn || '—'} to ${day.lastOut || '—'}`
+      ? `${day.firstIn || '—'} ${t('to')} ${day.lastOut || '—'}`
       : none;
     const app = day.request
       ? `${this.requestKindLabel(day.request.kind)} · ${day.request.status}`
       : none;
     const reason =
       (day.request?.reason || '').trim() ||
-      (day.leave ? day.leave.name + (day.leave.portion === 'half' ? ' · half' : '') : '') ||
+      (day.leave ? day.leave.name + (day.leave.portion === 'half' ? ' · ' + t('half') : '') : '') ||
       none;
     const leaveStatus = day.leave?.status
       ? day.leave.status === 'approved'
-        ? 'Approved'
+        ? t('Approved')
         : day.leave.status === 'pending'
-          ? 'Pending'
+          ? t('Pending')
           : day.leave.status
       : none;
     const regLabel =
       day.status === 'regpending' || (day.request?.kind === 'regularization' && day.request.status === 'pending')
-        ? 'Pending approval'
+        ? t('Pending approval')
         : day.regularized
-          ? 'Yes'
+          ? t('Yes')
           : none;
     const swipes = day.punches?.length
-      ? day.punches.map((row) => row.at + (row.kind === 'out' ? ' out' : ' in')).join(', ')
+      ? day.punches.map((row) => row.at + ' ' + (row.kind === 'out' ? t('out') : t('in'))).join(', ')
       : none;
     return [
       { label: 'Day type', value: day.label || day.status || none },
@@ -412,10 +420,10 @@ export class AttendanceMonthComponent implements OnInit {
   }
 
   private requestKindLabel(kind: string): string {
-    if (kind === 'wfh') return 'Work from home';
-    if (kind === 'onduty') return 'On duty';
-    if (kind === 'extratime') return 'Extra time';
-    if (kind === 'regularization') return 'Regularization';
+    if (kind === 'wfh') return this.i18n.t('Work from home');
+    if (kind === 'onduty') return this.i18n.t('On duty');
+    if (kind === 'extratime') return this.i18n.t('Extra time');
+    if (kind === 'regularization') return this.i18n.t('Regularization');
     return kind;
   }
 
@@ -428,13 +436,14 @@ export class AttendanceMonthComponent implements OnInit {
   }
 
   shortDay(day: string): string {
-    return new Date(day + 'T12:00:00+05:30').toLocaleDateString('en-IN', {
+    return new Date(day + 'T12:00:00+05:30').toLocaleDateString(this.i18n.locale(), {
       weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata',
     });
   }
 
   submitLabel(single: string): string {
-    return this.picked.length > 1 ? single + ' · ' + this.picked.length + ' days' : single;
+    const label = this.i18n.t(single);
+    return this.picked.length > 1 ? label + ' · ' + this.picked.length + ' ' + this.i18n.t('days') : label;
   }
 
   async move(by: number): Promise<void> {
@@ -499,7 +508,7 @@ export class AttendanceMonthComponent implements OnInit {
         endsOn: days[days.length - 1],
         portion: this.halfDay && days.length === 1 ? 'half' : 'full',
         reason: this.leaveReason,
-      }, days.length === 1 ? 'Leave request sent.' : 'Leave sent for those days.');
+      }, days.length === 1 ? this.i18n.t('Leave request sent.') : this.i18n.t('Leave sent for those days.'));
       return;
     }
     this.busy = true;
@@ -510,9 +519,9 @@ export class AttendanceMonthComponent implements OnInit {
           leaveTypeId: this.leaveTypeId, startsOn: day, endsOn: day, portion: 'full', reason: this.leaveReason,
         });
       }
-      this.finishOk('Leave sent for those days.');
+      this.finishOk(this.i18n.t('Leave sent for those days.'));
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not save that.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not save that.');
       this.toast.error(this.error);
     } finally {
       this.busy = false;
@@ -544,7 +553,10 @@ export class AttendanceMonthComponent implements OnInit {
   }
 
   private sent(name: string): string {
-    return this.picked.length > 1 ? name + ' sent for ' + this.picked.length + ' days.' : name + ' sent for approval.';
+    const label = this.i18n.t(name);
+    return this.picked.length > 1
+      ? label + ' ' + this.i18n.t('sent for') + ' ' + this.picked.length + ' ' + this.i18n.t('days') + '.'
+      : label + ' ' + this.i18n.t('sent for approval.');
   }
 
   private timeBody(kind: string, extra: Record<string, unknown>): Record<string, unknown> | null {
@@ -573,7 +585,7 @@ export class AttendanceMonthComponent implements OnInit {
       await this.api.post(path, body);
       this.finishOk(message);
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not save that.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not save that.');
       this.toast.error(this.error);
     } finally {
       this.busy = false;
@@ -612,7 +624,7 @@ export class AttendanceMonthComponent implements OnInit {
         this.selected = data.days.find((item) => item.day === this.picked[this.picked.length - 1]) || null;
       }
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not load the calendar.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not load the calendar.');
       this.calendar = null;
     }
   }

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
 import { SessionStore } from '../core/session.store';
 import { Sweet } from '../shared/sweet';
+import { I18n } from '../core/i18n';
 
 interface Vendor {
   id: string;
@@ -34,85 +35,85 @@ type VendorTab = 'list' | 'add';
     <div class="page-head">
       <div>
         <span class="page-mark" aria-hidden="true"><i class="bi bi-building"></i></span>
-        <p class="eyebrow">Hiring</p>
-        <h1>Vendors</h1>
+        <p class="eyebrow">{{ i18n.t('Hiring') }}</p>
+        <h1>{{ i18n.t('Vendors') }}</h1>
         <p class="lede">{{ tabLede }}</p>
       </div>
-      <a class="btn btn-ghost" routerLink="/hiring">Jobs</a>
+      <a class="btn btn-ghost" routerLink="/hiring">{{ i18n.t('Jobs') }}</a>
     </div>
     @if (error) { <p class="form-error">{{ error }}</p> }
     @if (ok) { <p class="form-ok">{{ ok }}</p> }
     @if (desk) {
-      <div class="seg-tabs page-tabs" role="tablist" aria-label="Vendor sections">
+      <div class="seg-tabs page-tabs" role="tablist" [attr.aria-label]="i18n.t('Vendor sections')">
         <button type="button" role="tab" [attr.aria-selected]="tab === 'list'" [class.is-on]="tab === 'list'" (click)="setTab('list')">
-          <i class="bi bi-list-ul"></i> Vendors
+          <i class="bi bi-list-ul"></i> {{ i18n.t('Vendors') }}
           @if (desk.vendors.length) { <span class="chip">{{ desk.vendors.length }}</span> }
         </button>
         <button type="button" role="tab" [attr.aria-selected]="tab === 'add'" [class.is-on]="tab === 'add'" (click)="setTab('add')">
-          <i class="bi bi-plus-lg"></i> {{ editing ? 'Edit vendor' : 'Add vendor' }}
+          <i class="bi bi-plus-lg"></i> {{ editing ? i18n.t('Edit vendor') : i18n.t('Add vendor') }}
         </button>
       </div>
 
       @if (tab === 'list') {
         <section class="card">
-          <h2><i class="bi bi-briefcase"></i> How this company uses agencies</h2>
-          <label class="check"><input type="checkbox" name="hire" [(ngModel)]="desk.hireViaAgencies"> We hire through agencies</label>
-          <label class="check"><input type="checkbox" name="supply" [(ngModel)]="desk.supplyManpower"> We provide manpower to other companies</label>
-          <div class="actions"><button type="button" class="btn btn-secondary" (click)="saveMode()" [disabled]="busy">Save</button></div>
+          <h2><i class="bi bi-briefcase"></i> {{ i18n.t('How this company uses agencies') }}</h2>
+          <label class="check"><input type="checkbox" name="hire" [(ngModel)]="desk.hireViaAgencies"> {{ i18n.t('We hire through agencies') }}</label>
+          <label class="check"><input type="checkbox" name="supply" [(ngModel)]="desk.supplyManpower"> {{ i18n.t('We provide manpower to other companies') }}</label>
+          <div class="actions"><button type="button" class="btn btn-secondary" (click)="saveMode()" [disabled]="busy">{{ i18n.t('Save') }}</button></div>
         </section>
         @if (desk.vendors.length) {
           <section class="card">
-            <h2><i class="bi bi-building"></i> All vendors</h2>
+            <h2><i class="bi bi-building"></i> {{ i18n.t('All vendors') }}</h2>
             @for (vendor of desk.vendors; track vendor.id) {
               <article class="feed-item">
                 <div class="row-between">
                   <h3>{{ vendor.name }}</h3>
-                  <span class="muted">{{ vendor.city || 'City not added' }}</span>
+                  <span class="muted">{{ vendor.city || i18n.t('City not added') }}</span>
                 </div>
-                <p class="muted">@if (vendor.contactName) { {{ vendor.contactName }} · }{{ vendor.email || 'No email' }}@if (vendor.phone) { · {{ vendor.phone }} }</p>
+                <p class="muted">@if (vendor.contactName) { {{ vendor.contactName }} · }{{ vendor.email || i18n.t('No email') }}@if (vendor.phone) { · {{ vendor.phone }} }</p>
                 <p>
-                  @if (vendor.hireThrough) { <span class="pill">Hiring through them</span> }
-                  @if (vendor.suppliesUs) { <span class="pill">Supplies our people</span> }
-                  @if (vendor.weSupply) { <span class="pill">We staff them</span> }
+                  @if (vendor.hireThrough) { <span class="pill">{{ i18n.t('Hiring through them') }}</span> }
+                  @if (vendor.suppliesUs) { <span class="pill">{{ i18n.t('Supplies our people') }}</span> }
+                  @if (vendor.weSupply) { <span class="pill">{{ i18n.t('We staff them') }}</span> }
                 </p>
                 @if (vendor.note) { <p>{{ vendor.note }}</p> }
                 <div class="actions">
-                  <button type="button" class="btn btn-secondary btn-sm" (click)="edit(vendor)">Edit</button>
-                  <button type="button" class="btn btn-ghost btn-sm" (click)="remove(vendor)">Remove</button>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="edit(vendor)">{{ i18n.t('Edit') }}</button>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="remove(vendor)">{{ i18n.t('Remove') }}</button>
                 </div>
               </article>
             }
           </section>
         } @else {
           <section class="card">
-            <p class="muted">No vendors yet. Open <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('add')">Add vendor</button> to add one.</p>
+            <p class="muted">{{ i18n.t('No vendors yet. Open') }} <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('add')">{{ i18n.t('Add vendor') }}</button> {{ i18n.t('to add one.') }}</p>
           </section>
         }
       }
 
       @if (tab === 'add') {
         <section class="card">
-          <h2>{{ editing ? 'Edit vendor' : 'Add a vendor' }}</h2>
+          <h2>{{ editing ? i18n.t('Edit vendor') : i18n.t('Add a vendor') }}</h2>
           <form class="form-grid" (ngSubmit)="save()">
             <div class="split">
-              <div><label for="vendor-name">Name</label><input id="vendor-name" name="name" [(ngModel)]="name" required></div>
-              <div><label for="vendor-city">City</label><input id="vendor-city" name="city" [(ngModel)]="city"></div>
+              <div><label for="vendor-name">{{ i18n.t('Name') }}</label><input id="vendor-name" name="name" [(ngModel)]="name" required></div>
+              <div><label for="vendor-city">{{ i18n.t('City') }}</label><input id="vendor-city" name="city" [(ngModel)]="city"></div>
             </div>
             <div class="split">
-              <div><label for="vendor-contact">Contact</label><input id="vendor-contact" name="contact" [(ngModel)]="contactName"></div>
-              <div><label for="vendor-phone">Phone</label><input id="vendor-phone" name="phone" [(ngModel)]="phone"></div>
+              <div><label for="vendor-contact">{{ i18n.t('Contact') }}</label><input id="vendor-contact" name="contact" [(ngModel)]="contactName"></div>
+              <div><label for="vendor-phone">{{ i18n.t('Phone') }}</label><input id="vendor-phone" name="phone" [(ngModel)]="phone"></div>
             </div>
-            <label for="vendor-email">Email</label>
+            <label for="vendor-email">{{ i18n.t('Email') }}</label>
             <input id="vendor-email" name="email" type="email" [(ngModel)]="email">
-            <p class="access-label">Options</p>
-            <label class="check"><input type="checkbox" name="hireThrough" [(ngModel)]="hireThrough"> We hire candidates through them</label>
-            <label class="check"><input type="checkbox" name="suppliesUs" [(ngModel)]="suppliesUs"> They supply outsourced people onto our rolls</label>
-            <label class="check"><input type="checkbox" name="weSupply" [(ngModel)]="weSupply"> We provide manpower to them</label>
-            <label for="vendor-note">Note</label>
+            <p class="access-label">{{ i18n.t('Options') }}</p>
+            <label class="check"><input type="checkbox" name="hireThrough" [(ngModel)]="hireThrough"> {{ i18n.t('We hire candidates through them') }}</label>
+            <label class="check"><input type="checkbox" name="suppliesUs" [(ngModel)]="suppliesUs"> {{ i18n.t('They supply outsourced people onto our rolls') }}</label>
+            <label class="check"><input type="checkbox" name="weSupply" [(ngModel)]="weSupply"> {{ i18n.t('We provide manpower to them') }}</label>
+            <label for="vendor-note">{{ i18n.t('Note') }}</label>
             <textarea id="vendor-note" name="note" rows="2" [(ngModel)]="note"></textarea>
             <div class="actions">
-              <button class="btn btn-primary" type="submit" [disabled]="busy">{{ busy ? 'Saving…' : (editing ? 'Save vendor' : 'Add vendor') }}</button>
-              @if (editing) { <button type="button" class="btn btn-ghost" (click)="clear()">Cancel</button> }
+              <button class="btn btn-primary" type="submit" [disabled]="busy">{{ busy ? i18n.t('Saving…') : (editing ? i18n.t('Save vendor') : i18n.t('Add vendor')) }}</button>
+              @if (editing) { <button type="button" class="btn btn-ghost" (click)="clear()">{{ i18n.t('Cancel') }}</button> }
             </div>
           </form>
         </section>
@@ -121,6 +122,7 @@ type VendorTab = 'list' | 'add';
   `,
 })
 export class VendorsComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly store = inject(SessionStore);
   private readonly sweet = inject(Sweet);
@@ -143,8 +145,8 @@ export class VendorsComponent implements OnInit {
 
   get tabLede(): string {
     const lines: Record<VendorTab, string> = {
-      list: 'An agency can send candidates, place outsourced people on your rolls, or take manpower you provide.',
-      add: 'Add or edit a vendor and mark which options apply.',
+      list: this.i18n.t('An agency can send candidates, place outsourced people on your rolls, or take manpower you provide.'),
+      add: this.i18n.t('Add or edit a vendor and mark which options apply.'),
     };
     return lines[this.tab];
   }
@@ -203,9 +205,9 @@ export class VendorsComponent implements OnInit {
         hireViaAgencies: this.desk.hireViaAgencies,
         supplyManpower: this.desk.supplyManpower,
       });
-      this.ok = 'Saved how this company uses agencies.';
+      this.ok = this.i18n.t('Saved how this company uses agencies.');
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not save that.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not save that.');
     } finally {
       this.busy = false;
     }
@@ -231,9 +233,9 @@ export class VendorsComponent implements OnInit {
       else await this.api.post('/v1/vendors', body);
       this.clear();
       await this.load();
-      this.ok = 'Vendor saved.';
+      this.ok = this.i18n.t('Vendor saved.');
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not save that vendor.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not save that vendor.');
     } finally {
       this.busy = false;
     }
@@ -241,7 +243,7 @@ export class VendorsComponent implements OnInit {
 
   async remove(vendor: Vendor): Promise<void> {
     const yes = await this.sweet.confirm({
-      title: `Remove ${vendor.name}?`,
+      title: this.i18n.t('Remove') + ' ' + vendor.name + '?',
       text: 'This vendor is removed from the list. Existing records that already name them stay as they are.',
       confirmText: 'Remove',
       danger: true,
@@ -253,9 +255,9 @@ export class VendorsComponent implements OnInit {
       await this.api.post('/v1/vendors/' + vendor.id + '/remove', {});
       if (this.editing === vendor.id) this.clear();
       await this.load();
-      this.ok = 'Vendor removed.';
+      this.ok = this.i18n.t('Vendor removed.');
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not remove that vendor.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not remove that vendor.');
     }
   }
 
@@ -264,7 +266,7 @@ export class VendorsComponent implements OnInit {
       this.desk = await this.api.get<VendorDesk>('/v1/vendors');
       if (!this.city) this.city = this.store.me?.company.city || '';
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not load vendors.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not load vendors.');
     }
   }
 }

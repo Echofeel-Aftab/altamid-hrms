@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../core/api.service';
 import { Sweet } from '../shared/sweet';
 
+import { I18n } from '../core/i18n';
 interface Policy {
   probationMonths: number;
   noticeDays: number;
@@ -92,137 +93,137 @@ const blankType = (): LeaveType => ({
   selector: 'app-settings-rules',
   imports: [FormsModule],
   template: `
-    @if (error) { <p class="form-error">{{ error }}</p> }
-    @if (ok) { <p class="form-ok">{{ ok }}</p> }
+    @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
+    @if (ok) { <p class="form-ok">{{ i18n.t(ok) }}</p> }
     @if (policy) {
       <div class="att-stack">
-        <p class="field-hint">People defaults and daily jobs share one save. Leave types and hiring gaps save on their own cards. Who approves each request is under <strong>Settings → Approvals</strong>.</p>
+        <p class="field-hint">{{ i18n.t('People defaults and daily jobs share one save. Leave types and hiring gaps save on their own cards. Who approves each request is under') }} <strong>{{ i18n.t('Settings → Approvals') }}</strong>.</p>
         <form class="settings-card" (ngSubmit)="savePolicy()">
           <header class="settings-card-head">
             <span class="settings-icon"><i class="bi bi-person-check"></i></span>
             <div>
-              <h2>People rules &amp; daily automation</h2>
-              <p>Defaults when someone joins or resigns, plus the once-a-day jobs. Each person's dates can still be changed on their profile.</p>
+              <h2>{{ i18n.t('People rules & daily automation') }}</h2>
+              <p>{{ i18n.t("Defaults when someone joins or resigns, plus the once-a-day jobs. Each person's dates can still be changed on their profile.") }}</p>
             </div>
           </header>
           <div class="settings-card-body">
-            <h3 class="rule-sub">People defaults</h3>
+            <h3 class="rule-sub">{{ i18n.t('People defaults') }}</h3>
             <div class="field-grid">
               <div>
-                <label for="rule-probation">Probation (months)</label>
+                <label for="rule-probation">{{ i18n.t('Probation (months)') }}</label>
                 <input id="rule-probation" name="probationMonths" type="number" min="0" max="24" [(ngModel)]="policy.probationMonths">
-                <p class="field-hint">0 means new joiners start confirmed.</p>
+                <p class="field-hint">{{ i18n.t('0 means new joiners start confirmed.') }}</p>
               </div>
               <div>
-                <label for="rule-notice">Notice period (days)</label>
+                <label for="rule-notice">{{ i18n.t('Notice period (days)') }}</label>
                 <input id="rule-notice" name="noticeDays" type="number" min="0" max="180" [(ngModel)]="policy.noticeDays">
-                <p class="field-hint">Suggested last day when someone resigns.</p>
+                <p class="field-hint">{{ i18n.t('Suggested last day when someone resigns.') }}</p>
               </div>
               <div>
-                <label for="rule-full">Comp-off: hours for a full day</label>
+                <label for="rule-full">{{ i18n.t('Comp-off: hours for a full day') }}</label>
                 <input id="rule-full" name="compOffFullHours" type="number" min="1" max="12" [(ngModel)]="policy.compOffFullHours">
               </div>
               <div>
-                <label for="rule-half">Comp-off: hours for a half day</label>
+                <label for="rule-half">{{ i18n.t('Comp-off: hours for a half day') }}</label>
                 <input id="rule-half" name="compOffHalfHours" type="number" min="1" max="12" [(ngModel)]="policy.compOffHalfHours">
               </div>
             </div>
-            <h3 class="rule-sub">Holiday work</h3>
+            <h3 class="rule-sub">{{ i18n.t('Holiday work') }}</h3>
             <label class="check">
               <input type="checkbox" name="holidayWorkEarnsCompOff" [(ngModel)]="policy.holidayWorkEarnsCompOff">
-              <span><strong>Holiday work earns comp-off</strong><small>Approved extra time on a company holiday credits fixed comp-off days instead of the hour thresholds above.</small></span>
+              <span><strong>{{ i18n.t('Holiday work earns comp-off') }}</strong><small>{{ i18n.t('Approved extra time on a company holiday credits fixed comp-off days instead of the hour thresholds above.') }}</small></span>
             </label>
             <div class="field-grid">
               <div>
-                <label for="rule-hol-days">Comp-off days per holiday worked</label>
+                <label for="rule-hol-days">{{ i18n.t('Comp-off days per holiday worked') }}</label>
                 <select id="rule-hol-days" name="holidayWorkCompOffDays" [(ngModel)]="policy.holidayWorkCompOffDays">
-                  <option [ngValue]="0.5">Half day (0.5)</option>
-                  <option [ngValue]="1">Full day (1)</option>
+                  <option [ngValue]="0.5">{{ i18n.t('Half day (0.5)') }}</option>
+                  <option [ngValue]="1">{{ i18n.t('Full day (1)') }}</option>
                 </select>
               </div>
               <div>
-                <label for="rule-hol-pay">Holiday pay multiplier (payroll hint)</label>
+                <label for="rule-hol-pay">{{ i18n.t('Holiday pay multiplier (payroll hint)') }}</label>
                 <select id="rule-hol-pay" name="holidayWorkPayMultiplier" [(ngModel)]="policy.holidayWorkPayMultiplier">
-                  <option [ngValue]="1">1× (normal)</option>
+                  <option [ngValue]="1">{{ i18n.t('1× (normal)') }}</option>
                   <option [ngValue]="1.5">1.5×</option>
-                  <option [ngValue]="2">2× (double)</option>
+                  <option [ngValue]="2">{{ i18n.t('2× (double)') }}</option>
                 </select>
-                <p class="field-hint">Shown on the payroll month as a reminder. Slips stay manual.</p>
+                <p class="field-hint">{{ i18n.t('Shown on the payroll month as a reminder. Slips stay manual.') }}</p>
               </div>
             </div>
             <label class="check">
               <input type="checkbox" name="prorateLeave" [(ngModel)]="policy.prorateLeave">
-              <span><strong>Pro-rate leave in the joining year</strong><small>Someone joining in July gets about half the yearly quota. Joining on or before the 15th counts that month.</small></span>
+              <span><strong>{{ i18n.t('Pro-rate leave in the joining year') }}</strong><small>{{ i18n.t('Someone joining in July gets about half the yearly quota. Joining on or before the 15th counts that month.') }}</small></span>
             </label>
             <label class="check">
               <input type="checkbox" name="monthlyAccrual" [(ngModel)]="policy.monthlyAccrual">
-              <span><strong>Earn leave month by month</strong><small>Off: the whole year's quota is available from January. On: each month adds one twelfth, and people are told when it lands. Balances are worked out from this rule, so switching it off restores the full year.</small></span>
+              <span><strong>{{ i18n.t('Earn leave month by month') }}</strong><small>{{ i18n.t("Off: the whole year's quota is available from January. On: each month adds one twelfth, and people are told when it lands. Balances are worked out from this rule, so switching it off restores the full year.") }}</small></span>
             </label>
-            <h3 class="rule-sub">Daily jobs</h3>
-            <p class="muted small">Reminders appear under notifications. Emails go only for templates set to send automatically under Templates + Email.</p>
+            <h3 class="rule-sub">{{ i18n.t('Daily jobs') }}</h3>
+            <p class="muted small">{{ i18n.t('Reminders appear under notifications. Emails go only for templates set to send automatically under Templates + Email.') }}</p>
             <div class="rule-checks">
               <label class="check">
                 <input type="checkbox" name="autoExit" [(ngModel)]="policy.autoExit">
-                <span><strong>Close employment after the last day</strong><small>Marks the person exited, turns off their sign-in and tells HR about assets still issued.</small></span>
+                <span><strong>{{ i18n.t('Close employment after the last day') }}</strong><small>{{ i18n.t('Marks the person exited, turns off their sign-in and tells HR about assets still issued.') }}</small></span>
               </label>
               <label class="check">
                 <input type="checkbox" name="rProbation" [(ngModel)]="policy.reminders.probation">
-                <span><strong>Probation ending</strong><small>Tells the manager and HR 15 days before, and again if it has passed without confirmation.</small></span>
+                <span><strong>{{ i18n.t('Probation ending') }}</strong><small>{{ i18n.t('Tells the manager and HR 15 days before, and again if it has passed without confirmation.') }}</small></span>
               </label>
               <label class="check">
                 <input type="checkbox" name="rApprovals" [(ngModel)]="policy.reminders.approvals">
-                <span><strong>Requests waiting for approval</strong><small>Reminds the approver, then the manager's manager after twice the wait. Flow steps come from Approvals.</small></span>
+                <span><strong>{{ i18n.t('Requests waiting for approval') }}</strong><small>{{ i18n.t("Reminds the approver, then the manager's manager after twice the wait. Flow steps come from Approvals.") }}</small></span>
               </label>
               @if (policy.reminders.approvals) {
                 <div class="rule-inline">
-                  <label for="rule-hours">Remind after (hours)</label>
+                  <label for="rule-hours">{{ i18n.t('Remind after (hours)') }}</label>
                   <input id="rule-hours" name="approvalHours" type="number" min="4" max="720" [(ngModel)]="policy.reminders.approvalHours">
                 </div>
               }
               <label class="check">
                 <input type="checkbox" name="rCheckout" [(ngModel)]="policy.reminders.checkout">
-                <span><strong>Missed check-out</strong><small>Asks the person to request a correction for yesterday.</small></span>
+                <span><strong>{{ i18n.t('Missed check-out') }}</strong><small>{{ i18n.t('Asks the person to request a correction for yesterday.') }}</small></span>
               </label>
               <label class="check">
                 <input type="checkbox" name="rLatePunch" [(ngModel)]="policy.reminders.latePunch">
-                <span><strong>Missed and late punches, last three working days</strong><small>Tells each person about their own days, their manager once a day, and anyone with company-wide Exceptions. Days with leave, on duty, work from home or a regularization are skipped.</small></span>
+                <span><strong>{{ i18n.t('Missed and late punches, last three working days') }}</strong><small>{{ i18n.t('Tells each person about their own days, their manager once a day, and anyone with company-wide Exceptions. Days with leave, on duty, work from home or a regularization are skipped.') }}</small></span>
               </label>
               <label class="check">
                 <input type="checkbox" name="rHiringSla" [(ngModel)]="policy.reminders.hiringSla">
-                <span><strong>Applications waiting too long</strong><small>A weekly nudge to people with Hiring when a new or reviewing application has not moved.</small></span>
+                <span><strong>{{ i18n.t('Applications waiting too long') }}</strong><small>{{ i18n.t('A weekly nudge to people with Hiring when a new or reviewing application has not moved.') }}</small></span>
               </label>
               @if (policy.reminders.hiringSla) {
                 <div class="rule-inline">
-                  <label for="rule-sla">Nudge after (days)</label>
+                  <label for="rule-sla">{{ i18n.t('Nudge after (days)') }}</label>
                   <input id="rule-sla" name="hiringSlaDays" type="number" min="1" max="90" [(ngModel)]="policy.reminders.hiringSlaDays">
                 </div>
               }
               <label class="check">
                 <input type="checkbox" name="rWarranty" [(ngModel)]="policy.reminders.warranty">
-                <span><strong>Asset warranty ending</strong><small>30 days before the warranty ends.</small></span>
+                <span><strong>{{ i18n.t('Asset warranty ending') }}</strong><small>{{ i18n.t('30 days before the warranty ends.') }}</small></span>
               </label>
               <label class="check">
                 <input type="checkbox" name="rCelebrations" [(ngModel)]="policy.reminders.celebrations">
-                <span><strong>Birthday and work anniversary emails</strong><small>Sent only if those templates are set to send automatically and email is set up.</small></span>
+                <span><strong>{{ i18n.t('Birthday and work anniversary emails') }}</strong><small>{{ i18n.t('Sent only if those templates are set to send automatically and email is set up.') }}</small></span>
               </label>
             </div>
             <div class="settings-inline-save">
-              <button class="btn btn-ghost" type="button" (click)="runNow()" [disabled]="busy"><i class="bi bi-play-circle"></i> Run now</button>
-              <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> Save people &amp; automation</button>
+              <button class="btn btn-ghost" type="button" (click)="runNow()" [disabled]="busy"><i class="bi bi-play-circle"></i> {{ i18n.t('Run now') }}</button>
+              <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ i18n.t('Save people & automation') }}</button>
             </div>
-            <h3 class="rule-sub">Recent runs</h3>
+            <h3 class="rule-sub">{{ i18n.t('Recent runs') }}</h3>
             @if (runs.length) {
               <ul class="rule-runs">
                 @for (run of runs; track run.at) {
                   <li>
                     <strong>{{ when(run.at) }}</strong>
-                    <span class="chip">{{ run.manual ? 'Run by hand' : 'Daily' }}</span>
+                    <span class="chip">{{ run.manual ? i18n.t('Run by hand') : i18n.t('Daily') }}</span>
                     <small>{{ describe(run.summary) }}</small>
                   </li>
                 }
               </ul>
             } @else {
-              <p class="muted">No runs yet. The first runs about a minute after the server starts.</p>
+              <p class="muted">{{ i18n.t('No runs yet. The first runs about a minute after the server starts.') }}</p>
             }
           </div>
         </form>
@@ -232,32 +233,32 @@ const blankType = (): LeaveType => ({
             <header class="settings-card-head">
               <span class="settings-icon"><i class="bi bi-briefcase"></i></span>
               <div>
-                <h2>Hiring re-apply rules</h2>
-                <p>How long before someone can apply again after a rejection or after leaving the company. The cooling email template is under Templates.</p>
+                <h2>{{ i18n.t('Hiring re-apply rules') }}</h2>
+                <p>{{ i18n.t('How long before someone can apply again after a rejection or after leaving the company. The cooling email template is under Templates.') }}</p>
               </div>
             </header>
             <div class="settings-card-body">
               <div class="field-grid">
                 <div>
-                  <label for="hire-reject">Gap after a rejection (days)</label>
+                  <label for="hire-reject">{{ i18n.t('Gap after a rejection (days)') }}</label>
                   <input id="hire-reject" name="rejectDays" type="number" min="0" max="1095" [(ngModel)]="hiring.rejectDays">
-                  <p class="field-hint">0 means no gap.</p>
+                  <p class="field-hint">{{ i18n.t('0 means no gap.') }}</p>
                 </div>
                 <div>
-                  <label for="hire-exit">Gap after someone leaves (days)</label>
+                  <label for="hire-exit">{{ i18n.t('Gap after someone leaves (days)') }}</label>
                   <input id="hire-exit" name="exitDays" type="number" min="0" max="1095" [(ngModel)]="hiring.exitDays">
                 </div>
               </div>
               <label class="check">
                 <input type="checkbox" name="tellApplicant" [(ngModel)]="hiring.tellApplicant">
-                <span><strong>Show the cooling reply on the public form</strong><small>Also emails them when the cooling template and SMTP are ready. Mailbox: {{ hiring.mailbox ? 'ready' : 'not set' }} · Auto email: {{ hiring.emailAuto ? 'on' : 'off' }}</small></span>
+                <span><strong>{{ i18n.t('Show the cooling reply on the public form') }}</strong><small>Also emails them when the cooling template and SMTP are ready. Mailbox: {{ hiring.mailbox ? 'ready' : 'not set' }} · Auto email: {{ hiring.emailAuto ? 'on' : 'off' }}</small></span>
               </label>
               <div>
                 <label for="hire-msg">Message (keep {{ '{{date}}' }})</label>
                 <textarea id="hire-msg" name="message" rows="3" [(ngModel)]="hiring.message"></textarea>
               </div>
               <div class="settings-inline-save">
-                <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> Save hiring rules</button>
+                <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ i18n.t('Save hiring rules') }}</button>
               </div>
             </div>
           </form>
@@ -268,8 +269,8 @@ const blankType = (): LeaveType => ({
             <header class="settings-card-head">
               <span class="settings-icon"><i class="bi bi-list-check"></i></span>
               <div>
-                <h2>Onboarding checklists</h2>
-                <p>The tasks a new joiner starts with. The best match by role and department is used; with no match, the standard five tasks are used. Existing checklists are not changed.</p>
+                <h2>{{ i18n.t('Onboarding checklists') }}</h2>
+                <p>{{ i18n.t('The tasks a new joiner starts with. The best match by role and department is used; with no match, the standard five tasks are used. Existing checklists are not changed.') }}</p>
               </div>
             </header>
             <div class="settings-card-body">
@@ -278,32 +279,32 @@ const blankType = (): LeaveType => ({
                 <fieldset class="rule-editor">
                   <div class="field-grid">
                     <div>
-                      <label [for]="'ob-name-' + $index">Checklist name</label>
-                      <input [id]="'ob-name-' + $index" [name]="'obName' + $index" [(ngModel)]="item.name" maxlength="60" placeholder="Sales joiners">
+                      <label [for]="'ob-name-' + $index">{{ i18n.t('Checklist name') }}</label>
+                      <input [id]="'ob-name-' + $index" [name]="'obName' + $index" [(ngModel)]="item.name" maxlength="60" [placeholder]="i18n.t('Sales joiners')">
                     </div>
                     <div>
-                      <label [for]="'ob-roles-' + $index">Roles (none means any)</label>
+                      <label [for]="'ob-roles-' + $index">{{ i18n.t('Roles (none means any)') }}</label>
                       <select [id]="'ob-roles-' + $index" [name]="'obRoles' + $index" multiple [(ngModel)]="item.roles">
                         @for (role of onboarding.roles; track role.id) { <option [value]="role.id">{{ role.name }}</option> }
                       </select>
                     </div>
                     <div>
-                      <label [for]="'ob-depts-' + $index">Departments (none means any)</label>
+                      <label [for]="'ob-depts-' + $index">{{ i18n.t('Departments (none means any)') }}</label>
                       <select [id]="'ob-depts-' + $index" [name]="'obDepts' + $index" multiple [(ngModel)]="item.departments">
                         @for (name of onboarding.departments; track name) { <option [value]="name">{{ name }}</option> }
                       </select>
                     </div>
                   </div>
-                  <label [for]="'ob-tasks-' + $index">Tasks, one per line</label>
-                  <textarea [id]="'ob-tasks-' + $index" [name]="'obTasks' + $index" rows="5" [(ngModel)]="item.tasks" placeholder="Collect identity and bank details"></textarea>
+                  <label [for]="'ob-tasks-' + $index">{{ i18n.t('Tasks, one per line') }}</label>
+                  <textarea [id]="'ob-tasks-' + $index" [name]="'obTasks' + $index" rows="5" [(ngModel)]="item.tasks" [placeholder]="i18n.t('Collect identity and bank details')"></textarea>
                   <div class="settings-inline-save">
-                    <button type="button" class="btn btn-ghost btn-danger" (click)="checklists.splice($index, 1)"><i class="bi bi-trash"></i> Remove checklist</button>
+                    <button type="button" class="btn btn-ghost btn-danger" (click)="checklists.splice($index, 1)"><i class="bi bi-trash"></i> {{ i18n.t('Remove checklist') }}</button>
                   </div>
                 </fieldset>
               }
               <div class="settings-inline-save">
-                <button type="button" class="btn btn-ghost" (click)="addChecklist()" [disabled]="checklists.length >= 12"><i class="bi bi-plus-lg"></i> Add a checklist</button>
-                <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> Save checklists</button>
+                <button type="button" class="btn btn-ghost" (click)="addChecklist()" [disabled]="checklists.length >= 12"><i class="bi bi-plus-lg"></i> {{ i18n.t('Add a checklist') }}</button>
+                <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ i18n.t('Save checklists') }}</button>
               </div>
             </div>
           </form>
@@ -313,8 +314,8 @@ const blankType = (): LeaveType => ({
           <header class="settings-card-head">
             <span class="settings-icon"><i class="bi bi-calendar2-heart"></i></span>
             <div>
-              <h2>Leave types</h2>
-              <p>The server checks these rules when someone applies and again when a request is approved.</p>
+              <h2>{{ i18n.t('Leave types') }}</h2>
+              <p>{{ i18n.t('The server checks these rules when someone applies and again when a request is approved.') }}</p>
             </div>
           </header>
           <div class="settings-card-body">
@@ -322,7 +323,7 @@ const blankType = (): LeaveType => ({
               <p class="muted">Missing from the common pack: {{ packMissing.join(', ') }}.</p>
               <div class="settings-inline-save" style="margin-bottom: 12px">
                 <button type="button" class="btn btn-secondary" (click)="addPack()" [disabled]="busy">
-                  <i class="bi bi-collection"></i> Add missing leave types
+                  <i class="bi bi-collection"></i> {{ i18n.t('Add missing leave types') }}
                 </button>
               </div>
             }
@@ -338,46 +339,46 @@ const blankType = (): LeaveType => ({
               }
               <button type="button" class="rule-type rule-add" [class.is-active]="!draft.id" (click)="edit(null)">
                 <span class="rule-code"><i class="bi bi-plus-lg"></i></span>
-                <span><strong>New leave type</strong><small>Add a type such as maternity or comp-off</small></span>
+                <span><strong>{{ i18n.t('New leave type') }}</strong><small>{{ i18n.t('Add a type such as maternity or comp-off') }}</small></span>
               </button>
             </div>
             <form class="rule-editor" (ngSubmit)="saveType()">
-              <h3 class="rule-sub">{{ draft.id ? 'Edit ' + draft.name : 'New leave type' }}</h3>
+              <h3 class="rule-sub">{{ draft.id ? i18n.t('Edit ') + draft.name : i18n.t('New leave type') }}</h3>
               <div class="field-grid">
-                <div><label for="lt-name">Name</label><input id="lt-name" name="name" [(ngModel)]="draft.name" maxlength="40" placeholder="Casual leave"></div>
-                <div><label for="lt-code">Code</label><input id="lt-code" name="code" [(ngModel)]="draft.code" maxlength="6" placeholder="CL" (ngModelChange)="draft.code = $event.toUpperCase()"></div>
+                <div><label for="lt-name">{{ i18n.t('Name') }}</label><input id="lt-name" name="name" [(ngModel)]="draft.name" maxlength="40" [placeholder]="i18n.t('Casual leave')"></div>
+                <div><label for="lt-code">{{ i18n.t('Code') }}</label><input id="lt-code" name="code" [(ngModel)]="draft.code" maxlength="6" placeholder="CL" (ngModelChange)="draft.code = $event.toUpperCase()"></div>
                 @if (!draft.compOff) {
                   <div>
-                    <label for="lt-days">Days a year</label>
+                    <label for="lt-days">{{ i18n.t('Days a year') }}</label>
                     <input id="lt-days" name="daysPerYear" type="number" min="0" max="60" [(ngModel)]="draft.daysPerYear">
-                    <p class="field-hint">0 means no limit, such as unpaid leave.</p>
+                    <p class="field-hint">{{ i18n.t('0 means no limit, such as unpaid leave.') }}</p>
                   </div>
                   <div>
-                    <label for="lt-carry">Carry forward up to (days)</label>
+                    <label for="lt-carry">{{ i18n.t('Carry forward up to (days)') }}</label>
                     <input id="lt-carry" name="carryForwardMax" type="number" min="0" max="60" [(ngModel)]="draft.carryForwardMax">
-                    <p class="field-hint">Unused days moved into next year.</p>
+                    <p class="field-hint">{{ i18n.t('Unused days moved into next year.') }}</p>
                   </div>
                 }
                 <div>
-                  <label for="lt-row">Most days in one request</label>
+                  <label for="lt-row">{{ i18n.t('Most days in one request') }}</label>
                   <input id="lt-row" name="maxInRow" type="number" min="0" max="60" [(ngModel)]="draft.maxInRow">
-                  <p class="field-hint">0 means no limit.</p>
+                  <p class="field-hint">{{ i18n.t('0 means no limit.') }}</p>
                 </div>
                 <div>
-                  <label for="lt-notice">Apply at least (days ahead)</label>
+                  <label for="lt-notice">{{ i18n.t('Apply at least (days ahead)') }}</label>
                   <input id="lt-notice" name="noticeDays" type="number" min="0" max="90" [(ngModel)]="draft.noticeDays">
-                  <p class="field-hint">0 allows same-day requests.</p>
+                  <p class="field-hint">{{ i18n.t('0 allows same-day requests.') }}</p>
                 </div>
               </div>
               <div class="rule-checks">
-                <label class="check"><input type="checkbox" name="paid" [(ngModel)]="draft.paid"><span><strong>Paid leave</strong><small>Off counts the days as loss of pay in the payroll month.</small></span></label>
-                <label class="check"><input type="checkbox" name="afterProbation" [(ngModel)]="draft.afterProbation"><span><strong>Only after probation</strong><small>People on probation cannot apply for this type.</small></span></label>
-                <label class="check"><input type="checkbox" name="compOff" [(ngModel)]="draft.compOff"><span><strong>Comp-off</strong><small>Days are earned from approved extra-time requests, {{ policy.compOffFullHours }} hours for a full day and {{ policy.compOffHalfHours }} for a half day.</small></span></label>
-                <label class="check"><input type="checkbox" name="active" [(ngModel)]="draft.active"><span><strong>Active</strong><small>Off hides it from new requests. Past requests stay.</small></span></label>
+                <label class="check"><input type="checkbox" name="paid" [(ngModel)]="draft.paid"><span><strong>{{ i18n.t('Paid leave') }}</strong><small>{{ i18n.t('Off counts the days as loss of pay in the payroll month.') }}</small></span></label>
+                <label class="check"><input type="checkbox" name="afterProbation" [(ngModel)]="draft.afterProbation"><span><strong>{{ i18n.t('Only after probation') }}</strong><small>{{ i18n.t('People on probation cannot apply for this type.') }}</small></span></label>
+                <label class="check"><input type="checkbox" name="compOff" [(ngModel)]="draft.compOff"><span><strong>{{ i18n.t('Comp-off') }}</strong><small>Days are earned from approved extra-time requests, {{ policy.compOffFullHours }} hours for a full day and {{ policy.compOffHalfHours }} for a half day.</small></span></label>
+                <label class="check"><input type="checkbox" name="active" [(ngModel)]="draft.active"><span><strong>{{ i18n.t('Active') }}</strong><small>{{ i18n.t('Off hides it from new requests. Past requests stay.') }}</small></span></label>
               </div>
               <div class="settings-inline-save">
-                @if (draft.id) { <button class="btn btn-ghost" type="button" (click)="edit(null)">Cancel</button> }
-                <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ draft.id ? 'Save leave type' : 'Add leave type' }}</button>
+                @if (draft.id) { <button class="btn btn-ghost" type="button" (click)="edit(null)">{{ i18n.t('Cancel') }}</button> }
+                <button class="btn btn-gold" type="submit" [disabled]="busy"><i class="bi bi-check2"></i> {{ draft.id ? i18n.t('Save leave type') : i18n.t('Add leave type') }}</button>
               </div>
             </form>
           </div>
@@ -387,6 +388,7 @@ const blankType = (): LeaveType => ({
   `,
 })
 export class SettingsRulesComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly sweet = inject(Sweet);
   policy: Policy | null = null;

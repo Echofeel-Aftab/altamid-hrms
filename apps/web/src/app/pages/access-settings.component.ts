@@ -4,6 +4,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../core/api.service';
 
+import { I18n } from '../core/i18n';
 interface Grant { feature: string; kind: string; id: string }
 interface Feature { key: string; group: string; label: string; hint: string; typical?: string[]; through?: string[] }
 interface RoleChip { id: string; label: string; locked: boolean; scope?: string; rank?: number }
@@ -24,54 +25,54 @@ type AccessMode = 'role' | 'feature';
   selector: 'app-settings-access',
   imports: [FormsModule, PhotoComponent, NgTemplateOutlet],
   template: `
-    @if (error) { <p class="form-error">{{ error }}</p> }
-    @if (ok) { <p class="form-ok">{{ ok }}</p> }
+    @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
+    @if (ok) { <p class="form-ok">{{ i18n.t(ok) }}</p> }
     @if (view) {
       <div class="att-stack access-studio">
         <header class="settings-panel-head">
-          <h2><i class="bi bi-shield-lock"></i> Who can manage what</h2>
-          <p>Pick a role and turn areas on or off. The owner always keeps everything. Managers and team leads still only act on their own reports. Use Extras on any area for a department, grade, or named person.</p>
+          <h2><i class="bi bi-shield-lock"></i> {{ i18n.t('Who can manage what') }}</h2>
+          <p>{{ i18n.t('Pick a role and turn areas on or off. The owner always keeps everything. Managers and team leads still only act on their own reports. Use Extras on any area for a department, grade, or named person.') }}</p>
         </header>
 
         <section class="settings-card access-studio-card">
           <div class="access-toolbar">
-            <div class="access-mode" role="tablist" aria-label="How to edit access">
+            <div class="access-mode" role="tablist" [attr.aria-label]="i18n.t('How to edit access')">
               <button type="button" role="tab" [class.is-on]="mode === 'role'" [attr.aria-selected]="mode === 'role'" (click)="setMode('role')">
-                <i class="bi bi-people"></i> By role
+                <i class="bi bi-people"></i> {{ i18n.t('By role') }}
               </button>
               <button type="button" role="tab" [class.is-on]="mode === 'feature'" [attr.aria-selected]="mode === 'feature'" (click)="setMode('feature')">
-                <i class="bi bi-grid-1x2"></i> By area
+                <i class="bi bi-grid-1x2"></i> {{ i18n.t('By area') }}
               </button>
             </div>
             <label class="access-find">
               <i class="bi bi-search" aria-hidden="true"></i>
-              <input type="search" [(ngModel)]="query" name="accessQuery" placeholder="Find an area…" autocomplete="off">
+              <input type="search" [(ngModel)]="query" name="accessQuery" [placeholder]="i18n.t('Find an area…')" autocomplete="off">
             </label>
-            @if (dirty) { <span class="pill warn">Unsaved changes</span> }
+            @if (dirty) { <span class="pill warn">{{ i18n.t('Unsaved changes') }}</span> }
           </div>
 
           <div class="access-layout" [class.is-feature]="mode === 'feature'">
-            <aside class="access-rail" [attr.aria-label]="mode === 'role' ? 'Roles' : 'Areas'">
+            <aside class="access-rail" [attr.aria-label]="mode === 'role' ? i18n.t('Roles') : i18n.t('Areas')">
               @if (mode === 'role') {
-                <p class="access-rail-kicker">Roles</p>
+                <p class="access-rail-kicker">{{ i18n.t('Roles') }}</p>
                 @for (role of view.roles; track role.id) {
                   <button type="button" class="access-rail-item" [class.is-on]="roleId === role.id" (click)="pickRole(role.id)">
                     <span class="access-rail-ico" [attr.data-tone]="tone(role.id)"><i [class]="roleIcon(role.id)"></i></span>
                     <span class="access-rail-copy">
-                      <strong>{{ role.label }}</strong>
-                      <small>@if (role.locked) { Always on } @else if (role.scope === 'team') { Own team · {{ roleOnCount(role.id) }} areas } @else { {{ roleOnCount(role.id) }} areas }</small>
+                      <strong>{{ i18n.t(role.label) }}</strong>
+                      <small>@if (role.locked) { {{ i18n.t('Always on') }} } @else if (role.scope === 'team') { Own team · {{ roleOnCount(role.id) }} areas } @else { {{ roleOnCount(role.id) }} areas }</small>
                     </span>
                     @if (roleId === role.id) { <i class="bi bi-chevron-right access-rail-caret"></i> }
                   </button>
                 }
               } @else {
-                <p class="access-rail-kicker">Areas</p>
+                <p class="access-rail-kicker">{{ i18n.t('Areas') }}</p>
                 @for (group of groups; track group.name) {
                   <p class="access-rail-group">{{ group.name }}</p>
                   @for (feature of group.items; track feature.key) {
                     <button type="button" class="access-rail-item" [class.is-on]="featureKey === feature.key" (click)="pickFeature(feature.key)">
                       <span class="access-rail-copy">
-                        <strong>{{ feature.label }}</strong>
+                        <strong>{{ i18n.t(feature.label) }}</strong>
                         <small>{{ roleOnCountForFeature(feature.key) }} roles · {{ extraCount(feature.key) }} extras</small>
                       </span>
                       @if (featureKey === feature.key) { <i class="bi bi-chevron-right access-rail-caret"></i> }
@@ -85,12 +86,12 @@ type AccessMode = 'role' | 'feature';
               @if (mode === 'role' && currentRole; as role) {
                 <div class="access-main-head">
                   <div>
-                    <p class="access-eyebrow">Editing role</p>
-                    <h3>{{ role.label }}</h3>
+                    <p class="access-eyebrow">{{ i18n.t('Editing role') }}</p>
+                    <h3>{{ i18n.t(role.label) }}</h3>
                     <p class="muted">
-                      @if (role.locked) { Owner keeps every area. Other roles are edited here. }
-                      @else if (role.scope === 'team') { Team-scoped: approvals and people views stay limited to their reports. }
-                      @else { Turn areas on for everyone with this role. }
+                      @if (role.locked) { {{ i18n.t('Owner keeps every area. Other roles are edited here.') }} }
+                      @else if (role.scope === 'team') { {{ i18n.t('Team-scoped: approvals and people views stay limited to their reports.') }} }
+                      @else { {{ i18n.t('Turn areas on for everyone with this role.') }} }
                     </p>
                   </div>
                   <div class="access-stat">
@@ -109,10 +110,10 @@ type AccessMode = 'role' | 'feature';
                       @for (feature of group.items; track feature.key) {
                         <article class="access-feature" [class.is-on]="on(feature.key, 'role', role.id)" [class.is-locked]="role.locked">
                           <div class="access-feature-copy">
-                            <strong>{{ feature.label }}</strong>
-                            <small>{{ feature.hint }}</small>
+                            <strong>{{ i18n.t(feature.label) }}</strong>
+                            <small>{{ i18n.t(feature.hint) }}</small>
                             <div class="access-feature-meta">
-                              @if (isTypical(feature, role.id)) { <span class="access-chip is-soft">Typical</span> }
+                              @if (isTypical(feature, role.id)) { <span class="access-chip is-soft">{{ i18n.t('Typical') }}</span> }
                               @if (extraCount(feature.key)) {
                                 <span class="access-chip">{{ extraCount(feature.key) }} extra{{ extraCount(feature.key) === 1 ? '' : 's' }}</span>
                               }
@@ -128,11 +129,11 @@ type AccessMode = 'role' | 'feature';
                               [attr.aria-pressed]="role.locked || on(feature.key, 'role', role.id)"
                             >
                               <span class="access-switch-knob" aria-hidden="true"></span>
-                              <span class="sr">{{ feature.label }}</span>
-                              {{ role.locked || on(feature.key, 'role', role.id) ? 'On' : 'Off' }}
+                              <span class="sr">{{ i18n.t(feature.label) }}</span>
+                              {{ role.locked || on(feature.key, 'role', role.id) ? 'On' : i18n.t('Off') }}
                             </button>
                             <button type="button" class="access-more" [class.is-open]="expanded(feature.key)" (click)="toggleMore(feature.key)" [attr.aria-expanded]="expanded(feature.key)">
-                              Extras
+                              {{ i18n.t('Extras') }}
                             </button>
                           </div>
                           @if (expanded(feature.key)) {
@@ -153,19 +154,19 @@ type AccessMode = 'role' | 'feature';
                 <div class="access-main-head">
                   <div>
                     <p class="access-eyebrow">{{ feature.group }}</p>
-                    <h3>{{ feature.label }}</h3>
-                    <p class="muted">{{ feature.hint }}</p>
+                    <h3>{{ i18n.t(feature.label) }}</h3>
+                    <p class="muted">{{ i18n.t(feature.hint) }}</p>
                   </div>
                   <div class="access-stat">
                     <strong>{{ roleOnCountForFeature(feature.key) }}</strong>
-                    <span>roles on</span>
+                    <span>{{ i18n.t('roles on') }}</span>
                   </div>
                 </div>
 
                 <section class="access-group">
                   <header class="access-group-head">
-                    <h4>Roles with this area</h4>
-                    <button type="button" class="access-more" [class.is-open]="expanded(feature.key)" (click)="toggleMore(feature.key)">Extras</button>
+                    <h4>{{ i18n.t('Roles with this area') }}</h4>
+                    <button type="button" class="access-more" [class.is-open]="expanded(feature.key)" (click)="toggleMore(feature.key)">{{ i18n.t('Extras') }}</button>
                   </header>
                   <div class="access-role-grid">
                     @for (role of view.roles; track role.id) {
@@ -178,8 +179,8 @@ type AccessMode = 'role' | 'feature';
                         (click)="toggle(feature.key, 'role', role.id)"
                       >
                         <span class="access-rail-ico" [attr.data-tone]="tone(role.id)"><i [class]="roleIcon(role.id)"></i></span>
-                        <strong>{{ role.label }}</strong>
-                        <small>@if (role.locked) { Always } @else if (on(feature.key, 'role', role.id)) { On } @else { Off }@if (isTypical(feature, role.id) && !role.locked) { · Typical }</small>
+                        <strong>{{ i18n.t(role.label) }}</strong>
+                        <small>@if (role.locked) { {{ i18n.t('Always') }} } @else if (on(feature.key, 'role', role.id)) { {{ i18n.t('On') }} } @else { {{ i18n.t('Off') }} }@if (isTypical(feature, role.id) && !role.locked) { · Typical }</small>
                       </button>
                     }
                   </div>
@@ -194,18 +195,18 @@ type AccessMode = 'role' | 'feature';
           </div>
 
           <div class="settings-inline-save access-save">
-            <span class="muted small">@if (dirty) { Changes apply the next time someone opens a page. } @else { No unsaved changes. }</span>
+            <span class="muted small">@if (dirty) { {{ i18n.t('Changes apply the next time someone opens a page.') }} } @else { {{ i18n.t('No unsaved changes.') }} }</span>
             <button type="button" class="btn btn-gold" (click)="save()" [disabled]="busy || !dirty">
-              <i class="bi bi-check2"></i> {{ busy ? 'Saving…' : 'Save access' }}
+              <i class="bi bi-check2"></i> {{ busy ? i18n.t('Saving…') : i18n.t('Save access') }}
             </button>
           </div>
         </section>
       </div>
 
       <ng-template #extras let-feature>
-        <p class="access-extra-lead">Also grant this area beyond the role columns — department, grade, or one person.</p>
+        <p class="access-extra-lead">{{ i18n.t('Also grant this area beyond the role columns — department, grade, or one person.') }}</p>
         @if (view.departments.length) {
-          <p class="access-label">Departments</p>
+          <p class="access-label">{{ i18n.t('Departments') }}</p>
           <div class="note-filters">
             @for (item of view.departments; track item.id) {
               <button type="button" [class.is-on]="on(feature.key, 'department', item.id)" (click)="toggle(feature.key, 'department', item.id)">{{ item.name }}</button>
@@ -213,14 +214,14 @@ type AccessMode = 'role' | 'feature';
           </div>
         }
         @if (view.levels?.length) {
-          <p class="access-label">Grades</p>
+          <p class="access-label">{{ i18n.t('Grades') }}</p>
           <div class="note-filters">
             @for (item of view.levels || []; track item.id) {
               <button type="button" [class.is-on]="on(feature.key, 'level', item.id)" (click)="toggle(feature.key, 'level', item.id)">{{ item.name }}</button>
             }
           </div>
         }
-        <p class="access-label">A person</p>
+        <p class="access-label">{{ i18n.t('A person') }}</p>
         <div class="access-person">
           @for (item of peopleOf(feature.key); track item.id) {
             <button type="button" class="is-on" (click)="toggle(feature.key, 'person', item.id)">
@@ -228,18 +229,19 @@ type AccessMode = 'role' | 'feature';
             </button>
           }
           <select [ngModel]="pick[feature.key] || ''" (ngModelChange)="pick[feature.key] = $event" [name]="'person-' + feature.key">
-            <option value="">Add a person</option>
+            <option value="">{{ i18n.t('Add a person') }}</option>
             @for (item of choices(feature.key); track item.id) {
               <option [value]="item.id">{{ item.name }} · {{ item.code }}</option>
             }
           </select>
-          <button type="button" class="btn btn-ghost btn-sm" (click)="addPerson(feature.key)" [disabled]="!pick[feature.key]">Add</button>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="addPerson(feature.key)" [disabled]="!pick[feature.key]">{{ i18n.t('Add') }}</button>
         </div>
       </ng-template>
     }
   `,
 })
 export class AccessSettingsComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   view: AccessView | null = null;
   grants: Grant[] = [];

@@ -6,6 +6,7 @@ import { SessionStore } from '../core/session.store';
 import { MailCatalogItem, MailDesign, MailGroup, MailKey, MailLayout, MailPreview, MailTemplate, SettingsView, TemplateSettings } from '../core/settings';
 import { RichEditorComponent } from '../shared/rich-editor.component';
 
+import { I18n } from '../core/i18n';
 const ICONS: Record<MailKey, string> = {
   payslip: 'bi bi-receipt',
   leave: 'bi bi-calendar2-check',
@@ -69,26 +70,26 @@ const GROUP_LABELS: Record<MailGroup | 'all', string> = {
   selector: 'app-settings-templates',
   imports: [FormsModule, RichEditorComponent],
   template: `
-    @if (error) { <p class="form-error">{{ error }}</p> }
-    @if (ok) { <p class="form-ok">{{ ok }}</p> }
+    @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
+    @if (ok) { <p class="form-ok">{{ i18n.t(ok) }}</p> }
     @if (form) {
-      <div class="mail-filter" role="tablist" aria-label="Template groups">
+      <div class="mail-filter" role="tablist" [attr.aria-label]="i18n.t('Template groups')">
         @for (group of groups; track group) {
           <button type="button" class="mail-filter-btn" [class.is-active]="filter === group" (click)="filter = group">{{ groupLabel(group) }}</button>
         }
       </div>
-      <div class="mail-picker" role="tablist" aria-label="Email templates">
+      <div class="mail-picker" role="tablist" [attr.aria-label]="i18n.t('Email templates')">
         @for (item of visibleCatalog; track item.key) {
           <button type="button" role="tab" class="mail-pick" [class.is-active]="key === item.key" [attr.aria-selected]="key === item.key" (click)="pick(item.key)">
             <span class="mail-pick-ico"><i [class]="icon(item.key)"></i></span>
             <span class="mail-pick-text">
-              <strong>{{ item.label }}</strong>
-              <small>{{ item.hint }}</small>
+              <strong>{{ i18n.t(item.label) }}</strong>
+              <small>{{ i18n.t(item.hint) }}</small>
             </span>
             @if (item.automatic) {
-              <span class="chip" [class.is-ok]="form.items[item.key].auto">{{ form.items[item.key].auto ? 'Auto on' : 'Auto off' }}</span>
+              <span class="chip" [class.is-ok]="form.items[item.key].auto">{{ form.items[item.key].auto ? i18n.t('Auto on') : i18n.t('Auto off') }}</span>
             } @else {
-              <span class="chip is-info">One click</span>
+              <span class="chip is-info">{{ i18n.t('One click') }}</span>
             }
           </button>
         }
@@ -100,13 +101,13 @@ const GROUP_LABELS: Record<MailGroup | 'all', string> = {
             <header class="settings-card-head">
               <span class="settings-icon"><i [class]="icon(key)"></i></span>
               <div>
-                <h2>{{ item.label }} email</h2>
-                <p>{{ item.hint }. Click a token to place it where your cursor is.</p>
+                <h2>{{ i18n.t(item.label) }} email</h2>
+                <p>{{ i18n.t(item.hint) }}. {{ i18n.t('Click a token to place it where your cursor is.') }}</p>
               </div>
             </header>
             <div class="settings-card-body">
-              <p class="settings-subhead">Dynamic fields</p>
-              <div class="mail-tokens" aria-label="Tokens">
+              <p class="settings-subhead">{{ i18n.t('Dynamic fields') }}</p>
+              <div class="mail-tokens" [attr.aria-label]="i18n.t('Tokens')">
                 @for (token of item.tokens; track token) {
                   <button type="button" class="mail-token" (mousedown)="$event.preventDefault(); grab()" (click)="insert(token)" [title]="'Insert ' + tokenLabel(token)">
                     <code>{{ '{{' + token + '}}' }}</code><span>{{ tokenLabel(token) }}</span>
@@ -115,29 +116,29 @@ const GROUP_LABELS: Record<MailGroup | 'all', string> = {
               </div>
               <div class="form-cols">
                 <div>
-                  <label for="mail-subject">Subject line</label>
+                  <label for="mail-subject">{{ i18n.t('Subject line') }}</label>
                   <input id="mail-subject" name="subject" maxlength="160" [(ngModel)]="template.subject" (ngModelChange)="changed()">
                 </div>
                 <div>
-                  <label for="mail-preheader">Inbox preview line</label>
-                  <input id="mail-preheader" name="preheader" maxlength="200" placeholder="Shown after the subject in Gmail and Outlook" [(ngModel)]="template.preheader" (ngModelChange)="changed()">
+                  <label for="mail-preheader">{{ i18n.t('Inbox preview line') }}</label>
+                  <input id="mail-preheader" name="preheader" maxlength="200" [placeholder]="i18n.t('Shown after the subject in Gmail and Outlook')" [(ngModel)]="template.preheader" (ngModelChange)="changed()">
                 </div>
               </div>
-              <label for="mail-heading">Heading</label>
+              <label for="mail-heading">{{ i18n.t('Heading') }}</label>
               <input id="mail-heading" name="heading" maxlength="160" [(ngModel)]="template.heading" (ngModelChange)="changed()">
-              <label for="mail-body">Message</label>
+              <label for="mail-body">{{ i18n.t('Message') }}</label>
               <app-rich-editor inputId="mail-body" label="Message" [max]="4000" [minHeight]="180" [(ngModel)]="template.body" (ngModelChange)="changed()" />
               <div class="form-cols">
                 <div>
-                  <label for="mail-button">Button label</label>
-                  <input id="mail-button" name="button" maxlength="40" placeholder="Leave blank for no button" [(ngModel)]="template.button" (ngModelChange)="changed()">
-                  <p class="field-hint">The button opens the matching page in the HRMS.</p>
+                  <label for="mail-button">{{ i18n.t('Button label') }}</label>
+                  <input id="mail-button" name="button" maxlength="40" [placeholder]="i18n.t('Leave blank for no button')" [(ngModel)]="template.button" (ngModelChange)="changed()">
+                  <p class="field-hint">{{ i18n.t('The button opens the matching page in the HRMS.') }}</p>
                 </div>
                 @if (item.automatic) {
                   <div class="mail-auto">
                     <label class="check">
                       <input type="checkbox" name="auto" [(ngModel)]="template.auto">
-                      <span><strong>Send automatically</strong><small>{{ autoHint }}</small></span>
+                      <span><strong>{{ i18n.t('Send automatically') }}</strong><small>{{ autoHint }}</small></span>
                     </label>
                   </div>
                 }
@@ -149,13 +150,13 @@ const GROUP_LABELS: Record<MailGroup | 'all', string> = {
             <header class="settings-card-head">
               <span class="settings-icon"><i class="bi bi-palette2"></i></span>
               <div>
-                <h2>Email design</h2>
-                <p>Shared by every email — layout, colours, header, and footer</p>
+                <h2>{{ i18n.t('Email design') }}</h2>
+                <p>{{ i18n.t('Shared by every email — layout, colours, header, and footer') }}</p>
               </div>
             </header>
             <div class="settings-card-body">
-              <p class="settings-subhead">Layout</p>
-              <div class="mail-layouts" role="radiogroup" aria-label="Layout">
+              <p class="settings-subhead">{{ i18n.t('Layout') }}</p>
+              <div class="mail-layouts" role="radiogroup" [attr.aria-label]="i18n.t('Layout')">
                 @for (layout of layouts; track layout.id) {
                   <button type="button" role="radio" class="mail-layout" [class.is-active]="form.design.layout === layout.id" [attr.aria-checked]="form.design.layout === layout.id" (click)="setLayout(layout.id)">
                     <span class="mail-thumb" [attr.data-layout]="layout.id" [style.--mail-accent]="accentShown">
@@ -165,56 +166,56 @@ const GROUP_LABELS: Record<MailGroup | 'all', string> = {
                       <span class="mail-thumb-line is-short"></span>
                       <span class="mail-thumb-btn"></span>
                     </span>
-                    <strong>{{ layout.label }}</strong>
-                    <small>{{ layout.hint }}</small>
+                    <strong>{{ i18n.t(layout.label) }}</strong>
+                    <small>{{ i18n.t(layout.hint) }}</small>
                   </button>
                 }
               </div>
 
-              <p class="settings-subhead">Colour combinations</p>
+              <p class="settings-subhead">{{ i18n.t('Colour combinations') }}</p>
               <div class="mail-colour-sets" role="list">
                 @for (set of colourSets; track set.id) {
                   <button type="button" class="mail-colour-set" [class.is-active]="form.design.accent === set.accent && form.design.secondary === set.secondary" (click)="applyColours(set.accent, set.secondary)" [title]="set.label">
                     <span class="mail-colour-swatch" [style.background]="set.accent"></span>
                     <span class="mail-colour-swatch is-trim" [style.background]="set.secondary"></span>
-                    <span>{{ set.label }}</span>
+                    <span>{{ i18n.t(set.label) }}</span>
                   </button>
                 }
-                <button type="button" class="mail-colour-set" [class.is-active]="!form.design.accent" (click)="applyColours('', '')" title="Use brand colour from Appearance">
+                <button type="button" class="mail-colour-set" [class.is-active]="!form.design.accent" (click)="applyColours('', '')" [title]="i18n.t('Use brand colour from Appearance')">
                   <span class="mail-colour-swatch" [style.background]="brandAccent"></span>
                   <span class="mail-colour-swatch is-trim" style="background:#e2e8f0"></span>
-                  <span>Brand</span>
+                  <span>{{ i18n.t('Brand') }}</span>
                 </button>
               </div>
               <div class="form-cols">
                 <div>
-                  <label for="mail-accent">Accent colour</label>
+                  <label for="mail-accent">{{ i18n.t('Accent colour') }}</label>
                   <div class="mail-colour">
                     <input type="color" id="mail-accent" name="accent" [ngModel]="accentShown" (ngModelChange)="form.design.accent = $event; changed()">
-                    <input type="text" name="accentHex" maxlength="7" aria-label="Accent colour hex" [ngModel]="form.design.accent" (ngModelChange)="form.design.accent = $event; changed()" placeholder="Brand colour">
+                    <input type="text" name="accentHex" maxlength="7" [attr.aria-label]="i18n.t('Accent colour hex')" [ngModel]="form.design.accent" (ngModelChange)="form.design.accent = $event; changed()" [placeholder]="i18n.t('Brand colour')">
                   </div>
                 </div>
                 <div>
-                  <label for="mail-secondary">Header trim colour</label>
+                  <label for="mail-secondary">{{ i18n.t('Header trim colour') }}</label>
                   <div class="mail-colour">
                     <input type="color" id="mail-secondary" name="secondary" [ngModel]="secondaryShown" (ngModelChange)="form.design.secondary = $event; changed()">
-                    <input type="text" name="secondaryHex" maxlength="7" aria-label="Trim colour hex" [ngModel]="form.design.secondary" (ngModelChange)="form.design.secondary = $event; changed()" placeholder="Optional">
-                    <button type="button" class="btn btn-ghost btn-sm" [disabled]="!form.design.secondary" (click)="form.design.secondary = ''; changed()">Clear</button>
+                    <input type="text" name="secondaryHex" maxlength="7" [attr.aria-label]="i18n.t('Trim colour hex')" [ngModel]="form.design.secondary" (ngModelChange)="form.design.secondary = $event; changed()" [placeholder]="i18n.t('Optional')">
+                    <button type="button" class="btn btn-ghost btn-sm" [disabled]="!form.design.secondary" (click)="form.design.secondary = ''; changed()">{{ i18n.t('Clear') }}</button>
                   </div>
                 </div>
               </div>
               <div class="mail-switches mail-switches-row">
-                <label class="check"><input type="checkbox" name="tinted" [(ngModel)]="form.design.tinted" (ngModelChange)="changed()"> <span><strong>Tinted background</strong><small>Soft wash of the accent</small></span></label>
-                <label class="check"><input type="checkbox" name="rounded" [(ngModel)]="form.design.rounded" (ngModelChange)="changed()"> <span><strong>Rounded corners</strong><small>Card and button</small></span></label>
-                <label class="check"><input type="checkbox" name="logo" [(ngModel)]="form.design.showLogo" (ngModelChange)="changed()"> <span><strong>Company logo</strong><small>Initials when no logo</small></span></label>
+                <label class="check"><input type="checkbox" name="tinted" [(ngModel)]="form.design.tinted" (ngModelChange)="changed()"> <span><strong>{{ i18n.t('Tinted background') }}</strong><small>{{ i18n.t('Soft wash of the accent') }}</small></span></label>
+                <label class="check"><input type="checkbox" name="rounded" [(ngModel)]="form.design.rounded" (ngModelChange)="changed()"> <span><strong>{{ i18n.t('Rounded corners') }}</strong><small>{{ i18n.t('Card and button') }}</small></span></label>
+                <label class="check"><input type="checkbox" name="logo" [(ngModel)]="form.design.showLogo" (ngModelChange)="changed()"> <span><strong>{{ i18n.t('Company logo') }}</strong><small>{{ i18n.t('Initials when no logo') }}</small></span></label>
               </div>
 
-              <p class="settings-subhead">Custom header</p>
+              <p class="settings-subhead">{{ i18n.t('Custom header') }}</p>
               <label class="check" style="margin-bottom:10px">
                 <input type="checkbox" name="showHeaderText" [(ngModel)]="form.design.showHeaderText" (ngModelChange)="changed()">
-                <span><strong>Show header title and tagline</strong><small>Appears beside or under the logo</small></span>
+                <span><strong>{{ i18n.t('Show header title and tagline') }}</strong><small>{{ i18n.t('Appears beside or under the logo') }}</small></span>
               </label>
-              <div class="mail-tokens" aria-label="Header tokens">
+              <div class="mail-tokens" [attr.aria-label]="i18n.t('Header tokens')">
                 @for (token of headerTokens; track token) {
                   <button type="button" class="mail-token" (mousedown)="$event.preventDefault(); grab()" (click)="insert(token)" [title]="'Insert ' + tokenLabel(token)">
                     <code>{{ '{{' + token + '}}' }}</code><span>{{ tokenLabel(token) }}</span>
@@ -223,41 +224,41 @@ const GROUP_LABELS: Record<MailGroup | 'all', string> = {
               </div>
               <div class="form-cols">
                 <div>
-                  <label for="mail-header-title">Header title</label>
+                  <label for="mail-header-title">{{ i18n.t('Header title') }}</label>
                   <input id="mail-header-title" name="headerTitle" maxlength="120" [attr.placeholder]="'e.g. {{company}} or People & Pay'" [(ngModel)]="form.design.headerTitle" (ngModelChange)="changed()">
                 </div>
                 <div>
-                  <label for="mail-header-tag">Header tagline</label>
+                  <label for="mail-header-tag">{{ i18n.t('Header tagline') }}</label>
                   <input id="mail-header-tag" name="headerTagline" maxlength="160" [attr.placeholder]="'e.g. {{city}} · {{year}}'" [(ngModel)]="form.design.headerTagline" (ngModelChange)="changed()">
                 </div>
               </div>
-              <p class="field-hint">Click a header token, then click into the title or tagline to insert it. Leave blank to show only the logo or company mark.</p>
+              <p class="field-hint">{{ i18n.t('Click a header token, then click into the title or tagline to insert it. Leave blank to show only the logo or company mark.') }}</p>
 
-              <p class="settings-subhead">Sign-off and footer</p>
+              <p class="settings-subhead">{{ i18n.t('Sign-off and footer') }}</p>
               <div class="form-cols">
                 <div>
-                  <label for="mail-signoff">Sign-off</label>
+                  <label for="mail-signoff">{{ i18n.t('Sign-off') }}</label>
                   <textarea id="mail-signoff" name="signoff" rows="2" maxlength="200" [(ngModel)]="form.design.signoff" (ngModelChange)="changed()"></textarea>
                 </div>
                 <div>
-                  <label for="mail-footer">Footer</label>
+                  <label for="mail-footer">{{ i18n.t('Footer') }}</label>
                   <textarea id="mail-footer" name="footer" rows="2" maxlength="300" [(ngModel)]="form.design.footer" (ngModelChange)="changed()"></textarea>
                 </div>
               </div>
-              <label for="mail-footer-note">Footer note</label>
+              <label for="mail-footer-note">{{ i18n.t('Footer note') }}</label>
               <textarea id="mail-footer-note" name="footerNote" rows="2" maxlength="300" [attr.placeholder]="'Optional second line — address, legal, or {{phone}}'" [(ngModel)]="form.design.footerNote" (ngModelChange)="changed()"></textarea>
               <label class="check" style="margin-top:12px">
                 <input type="checkbox" name="showWebsite" [(ngModel)]="form.design.showWebsite" (ngModelChange)="changed()">
-                <span><strong>Show website in footer</strong><small>From company profile</small></span>
+                <span><strong>{{ i18n.t('Show website in footer') }}</strong><small>{{ i18n.t('From company profile') }}</small></span>
               </label>
             </div>
           </section>
 
           <div class="form-bar">
-            <span class="muted"><i class="bi bi-info-circle"></i> Saving changes the copy only. Nothing is sent.</span>
+            <span class="muted"><i class="bi bi-info-circle"></i> {{ i18n.t('Saving changes the copy only. Nothing is sent.') }}</span>
             <div class="form-bar-actions">
-              <button type="button" class="btn btn-ghost" [disabled]="busy || testing" (click)="confirming = true"><i class="bi bi-send"></i> Send test to me</button>
-              <button type="button" class="btn btn-gold" [disabled]="busy" (click)="save()"><i class="bi bi-check2"></i> {{ busy ? 'Saving…' : 'Save templates' }}</button>
+              <button type="button" class="btn btn-ghost" [disabled]="busy || testing" (click)="confirming = true"><i class="bi bi-send"></i> {{ i18n.t('Send test to me') }}</button>
+              <button type="button" class="btn btn-gold" [disabled]="busy" (click)="save()"><i class="bi bi-check2"></i> {{ busy ? i18n.t('Saving…') : i18n.t('Save templates') }}</button>
             </div>
           </div>
           @if (confirming) {
@@ -265,14 +266,14 @@ const GROUP_LABELS: Record<MailGroup | 'all', string> = {
               <div class="approval-head">
                 <span class="approval-ico"><i class="bi bi-envelope-exclamation"></i></span>
                 <div>
-                  <h2 id="mail-test-title">Send a test email?</h2>
-                  <p>One {{ item.label.toLowerCase() }} email goes to <strong>{{ email }}</strong> through your company mailbox. Sample values are used, and nobody else receives it.</p>
+                  <h2 id="mail-test-title">{{ i18n.t('Send a test email?') }}</h2>
+                  <p>One {{ item.label.toLowerCase() }} email goes to <strong>{{ email }}</strong> {{ i18n.t('through your company mailbox. Sample values are used, and nobody else receives it.') }}</p>
                 </div>
-                <span class="chip is-warn">Needs approval</span>
+                <span class="chip is-warn">{{ i18n.t('Needs approval') }}</span>
               </div>
               <div class="actions">
-                <button type="button" class="btn btn-primary" [disabled]="testing" (click)="test()"><i class="bi bi-check2"></i> {{ testing ? 'Sending…' : 'Approve and send' }}</button>
-                <button type="button" class="btn btn-ghost" [disabled]="testing" (click)="confirming = false">Cancel</button>
+                <button type="button" class="btn btn-primary" [disabled]="testing" (click)="test()"><i class="bi bi-check2"></i> {{ testing ? i18n.t('Sending…') : i18n.t('Approve and send') }}</button>
+                <button type="button" class="btn btn-ghost" [disabled]="testing" (click)="confirming = false">{{ i18n.t('Cancel') }}</button>
               </div>
             </section>
           }
@@ -281,32 +282,32 @@ const GROUP_LABELS: Record<MailGroup | 'all', string> = {
           }
         </div>
 
-        <aside class="mail-preview" aria-label="Preview">
+        <aside class="mail-preview" [attr.aria-label]="i18n.t('Preview')">
           <div class="mail-preview-bar">
-            <span class="mail-preview-title"><i class="bi bi-eye"></i> Live preview <span class="source-chip">Sample values</span></span>
-            <div class="seg-mini" role="group" aria-label="Preview size">
-              <button type="button" [class.is-active]="device === 'desktop'" (click)="device = 'desktop'; fit()"><i class="bi bi-display"></i> Desktop</button>
-              <button type="button" [class.is-active]="device === 'phone'" (click)="device = 'phone'; fit()"><i class="bi bi-phone"></i> Phone</button>
-              <button type="button" [class.is-active]="device === 'text'" (click)="device = 'text'"><i class="bi bi-text-left"></i> Text</button>
+            <span class="mail-preview-title"><i class="bi bi-eye"></i> {{ i18n.t('Live preview') }} <span class="source-chip">{{ i18n.t('Sample values') }}</span></span>
+            <div class="seg-mini" role="group" [attr.aria-label]="i18n.t('Preview size')">
+              <button type="button" [class.is-active]="device === 'desktop'" (click)="device = 'desktop'; fit()"><i class="bi bi-display"></i> {{ i18n.t('Desktop') }}</button>
+              <button type="button" [class.is-active]="device === 'phone'" (click)="device = 'phone'; fit()"><i class="bi bi-phone"></i> {{ i18n.t('Phone') }}</button>
+              <button type="button" [class.is-active]="device === 'text'" (click)="device = 'text'"><i class="bi bi-text-left"></i> {{ i18n.t('Text') }}</button>
             </div>
           </div>
           <div class="mail-inbox">
             <span class="mail-inbox-avatar">{{ initials }}</span>
             <div class="mail-inbox-text">
-              <div class="mail-inbox-top"><strong>{{ companyName }}</strong><small>now</small></div>
+              <div class="mail-inbox-top"><strong>{{ companyName }}</strong><small>{{ i18n.t('now') }}</small></div>
               <div class="mail-inbox-line"><strong>{{ preview?.subject || template.subject }}</strong><span> — {{ preview?.preheader || template.preheader }}</span></div>
             </div>
           </div>
-          @if (previewError) { <p class="form-error" data-inline-message>{{ previewError }}</p> }
+          @if (previewError) { <p class="form-error" data-inline-message>{{ i18n.t(previewError) }}</p> }
           @if (device === 'text') {
             <pre class="mail-text">{{ preview?.text }}</pre>
           } @else {
             <div class="mail-stage" [class.is-phone]="device === 'phone'" #stage>
               <div class="mail-device" [style.height.px]="frameHeight * scale" [style.width.px]="frameWidth * scale">
-                <iframe #frame title="Email preview" sandbox="allow-same-origin" [srcdoc]="srcdoc" (load)="measure()"
+                <iframe #frame [title]="i18n.t('Email preview')" sandbox="allow-same-origin" [srcdoc]="srcdoc" (load)="measure()"
                   [style.width.px]="frameWidth" [style.height.px]="frameHeight" [style.transform]="'scale(' + scale + ')'"></iframe>
               </div>
-              @if (loading) { <span class="mail-stage-busy"><i class="bi bi-arrow-repeat"></i> Updating</span> }
+              @if (loading) { <span class="mail-stage-busy"><i class="bi bi-arrow-repeat"></i> {{ i18n.t('Updating') }}</span> }
             </div>
           }
         </aside>
@@ -315,6 +316,7 @@ const GROUP_LABELS: Record<MailGroup | 'all', string> = {
   `,
 })
 export class SettingsTemplatesComponent implements OnInit, OnDestroy {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly store = inject(SessionStore);
@@ -427,7 +429,7 @@ export class SettingsTemplatesComponent implements OnInit, OnDestroy {
   }
 
   tokenLabel(token: string): string {
-    return TOKEN_LABELS[token] || token;
+    return this.i18n.t(TOKEN_LABELS[token] || token);
   }
 
   pick(key: MailKey): void {

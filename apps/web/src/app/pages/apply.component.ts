@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ApiError, ApiService } from '../core/api.service';
 import { applyBrand } from '../core/brand';
 import { ACCEPT_ATTR, FormFieldDef, isLayout, isShown, isTicked, OTHER_VALUE } from '../core/form-logic';
+import { I18n } from '../core/i18n';
 
 interface ApplyForm {
   company: string;
@@ -36,8 +37,8 @@ const EXT: Record<string, string[]> = { pdf: ['pdf'], doc: ['doc', 'docx'], imag
     <main class="apply-page" [class.is-form-only]="mode === 'form'" [class.is-embedded]="mode !== 'standalone'">
       @if (missing) {
         <section class="apply-card apply-empty">
-          <h1>This form is not available</h1>
-          <p class="muted">{{ missingReason || 'The company has not published it, or the address is wrong.' }}</p>
+          <h1>{{ i18n.t('This form is not available') }}</h1>
+          <p class="muted">{{ missingReason || i18n.t('The company has not published it, or the address is wrong.') }}</p>
         </section>
       } @else if (form) {
         <div class="apply-layout" [class.has-aside]="mode !== 'form'">
@@ -59,7 +60,7 @@ const EXT: Record<string, string[]> = { pdf: ['pdf'], doc: ['doc', 'docx'], imag
             @if (thanks) {
               <div class="apply-done" role="status">
                 <span class="apply-done-icon"><i class="bi bi-check-lg"></i></span>
-                <h1>Application received</h1>
+                <h1>{{ i18n.t('Application received') }}</h1>
                 <p>{{ thanks }}</p>
               </div>
             } @else {
@@ -67,9 +68,9 @@ const EXT: Record<string, string[]> = { pdf: ['pdf'], doc: ['doc', 'docx'], imag
                 <p class="apply-preview-banner" role="status">
                   <i class="bi bi-eye"></i>
                   @if (form.status === 'published') {
-                    Staff preview of the live form. Test submissions go to Hiring.
+                    {{ i18n.t('Staff preview of the live form. Test submissions go to Hiring.') }}
                   } @else {
-                    Staff preview — applicants see this only after you publish. Submissions stay off until then.
+                    {{ i18n.t('Staff preview — applicants see this only after you publish. Submissions stay off until then.') }}
                   }
                 </p>
               }
@@ -99,9 +100,9 @@ const EXT: Record<string, string[]> = { pdf: ['pdf'], doc: ['doc', 'docx'], imag
                           }
                           @case ('select') {
                             <select [id]="'f-' + field.key" [name]="field.key" [(ngModel)]="answers[field.key]">
-                              <option value="">{{ field.placeholder || 'Choose' }}</option>
+                              <option value="">{{ field.placeholder || i18n.t('Choose') }}</option>
                               @for (option of field.options; track option) { <option [value]="option">{{ option }}</option> }
-                              @if (field.allowOther) { <option [value]="other">Other</option> }
+                              @if (field.allowOther) { <option [value]="other">{{ i18n.t('Other') }}</option> }
                             </select>
                           }
                           @case ('radio') {
@@ -110,7 +111,7 @@ const EXT: Record<string, string[]> = { pdf: ['pdf'], doc: ['doc', 'docx'], imag
                                 <label class="apply-option"><input type="radio" [name]="field.key" [value]="option" [(ngModel)]="answers[field.key]"> <span>{{ option }}</span></label>
                               }
                               @if (field.allowOther) {
-                                <label class="apply-option"><input type="radio" [name]="field.key" [value]="other" [(ngModel)]="answers[field.key]"> <span>Other</span></label>
+                                <label class="apply-option"><input type="radio" [name]="field.key" [value]="other" [(ngModel)]="answers[field.key]"> <span>{{ i18n.t('Other') }}</span></label>
                               }
                             </div>
                           }
@@ -124,12 +125,12 @@ const EXT: Record<string, string[]> = { pdf: ['pdf'], doc: ['doc', 'docx'], imag
                           @case ('file') {
                             <div class="apply-file">
                               <label class="btn btn-ghost btn-sm apply-file-pick">
-                                <i class="bi bi-upload"></i> {{ (files[field.key] || []).length ? 'Add another' : 'Choose file' }}
+                                <i class="bi bi-upload"></i> {{ (files[field.key] || []).length ? i18n.t('Add another') : i18n.t('Choose file') }}
                                 <input type="file" [id]="'f-' + field.key" [accept]="acceptOf(field)" [multiple]="field.maxFiles > 1" (change)="pick(field, $event)" [disabled]="(files[field.key] || []).length >= field.maxFiles">
                               </label>
                               @for (file of files[field.key] || []; track $index; let index = $index) {
                                 <span class="apply-file-chip"><i class="bi bi-file-earmark"></i> {{ file.name }} <small>{{ size(file.size) }}</small>
-                                  <button type="button" (click)="unpick(field.key, index)" [attr.aria-label]="'Remove ' + file.name"><i class="bi bi-x"></i></button>
+                                  <button type="button" (click)="unpick(field.key, index)" [attr.aria-label]="i18n.t('Remove') + ' ' + file.name"><i class="bi bi-x"></i></button>
                                 </span>
                               }
                             </div>
@@ -139,7 +140,7 @@ const EXT: Record<string, string[]> = { pdf: ['pdf'], doc: ['doc', 'docx'], imag
                           }
                         }
                         @if (answers[field.key] === other) {
-                          <input class="apply-other" [name]="field.key + '-other'" [(ngModel)]="others[field.key]" placeholder="Type your answer" [attr.aria-label]="field.label + ': other'">
+                          <input class="apply-other" [name]="field.key + '-other'" [(ngModel)]="others[field.key]" [placeholder]="i18n.t('Type your answer')" [attr.aria-label]="field.label + ': ' + i18n.t('other')">
                         }
                       }
                     }
@@ -148,19 +149,20 @@ const EXT: Record<string, string[]> = { pdf: ['pdf'], doc: ['doc', 'docx'], imag
                   </div>
                 }
                 <div class="apply-cell apply-submit" data-width="full">
-                  <button class="btn btn-gold" type="submit" [disabled]="busy">@if (busy) { <i class="bi bi-hourglass-split"></i> Sending… } @else { {{ form.submitLabel }} }</button>
+                  <button class="btn btn-gold" type="submit" [disabled]="busy">@if (busy) { <i class="bi bi-hourglass-split"></i> {{ i18n.t('Sending…') }} } @else { {{ form.submitLabel }} }</button>
                 </div>
               </form>
             }
           </section>
         </div>
       } @else {
-        <p class="apply-loading muted">Loading the form…</p>
+        <p class="apply-loading muted">{{ i18n.t('Loading the form…') }}</p>
       }
     </main>
   `,
 })
 export class ApplyComponent implements OnInit, OnDestroy {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly host = inject(ElementRef<HTMLElement>);
@@ -202,7 +204,7 @@ export class ApplyComponent implements OnInit, OnDestroy {
         : await this.api.get<ApplyForm>('/v1/apply/' + encodeURIComponent(slug));
       if (this.form.slug) this.applySlug = this.form.slug;
       applyBrand(this.form.colors);
-      document.title = (this.staffPreview ? 'Preview · ' : '') + this.form.title + ' · ' + this.form.company;
+      document.title = (this.staffPreview ? this.i18n.t('Preview') + ' · ' : '') + this.form.title + ' · ' + this.form.company;
       for (const field of this.form.fields) {
         if (field.type === 'checklist') this.answers[field.key] = [];
         else if (field.type === 'checkbox' || field.type === 'terms') this.answers[field.key] = false;
@@ -211,7 +213,7 @@ export class ApplyComponent implements OnInit, OnDestroy {
     } catch (error) {
       this.missing = true;
       this.missingReason = error instanceof ApiError ? error.message : '';
-      document.title = 'Application form';
+      document.title = this.i18n.t('Application form');
     }
     this.notify();
   }
@@ -265,27 +267,27 @@ export class ApplyComponent implements OnInit, OnDestroy {
     delete this.problems[field.key];
     for (const file of chosen) {
       if (list.length >= field.maxFiles) {
-        this.problems[field.key] = `Attach up to ${field.maxFiles} file${field.maxFiles === 1 ? '' : 's'}.`;
+        this.problems[field.key] = this.i18n.t('Attach up to') + ' ' + field.maxFiles + ' ' + (field.maxFiles === 1 ? this.i18n.t('file') : this.i18n.t('files')) + '.';
         break;
       }
       const ext = (file.name.split('.').pop() || '').toLowerCase();
       if (!field.accept.some((kind) => EXT[kind]?.includes(ext))) {
-        this.problems[field.key] = `${file.name} is not a ${field.accept.map((kind) => kind.toUpperCase()).join(' or ')} file.`;
+        this.problems[field.key] = file.name + ' ' + this.i18n.t('is not a') + ' ' + field.accept.map((kind) => kind.toUpperCase()).join(' ' + this.i18n.t('or') + ' ') + ' ' + this.i18n.t('file.');
         continue;
       }
       if (file.size > MAX_FILE) {
-        this.problems[field.key] = `${file.name} is larger than 5 MB.`;
+        this.problems[field.key] = file.name + ' ' + this.i18n.t('is larger than 5 MB.');
         continue;
       }
       if (this.totalBytes() + file.size > MAX_TOTAL) {
-        this.problems[field.key] = 'The files are too large together. Keep them under 12 MB in total.';
+        this.problems[field.key] = this.i18n.t('The files are too large together. Keep them under 12 MB in total.');
         continue;
       }
       try {
         list.push({ name: file.name, size: file.size, data: await this.read(file) });
         this.files[field.key] = [...list];
       } catch {
-        this.problems[field.key] = `${file.name} could not be read. Choose it again.`;
+        this.problems[field.key] = file.name + ' ' + this.i18n.t('could not be read. Choose it again.');
       }
     }
     this.notify();
@@ -312,18 +314,18 @@ export class ApplyComponent implements OnInit, OnDestroy {
     this.problems = this.check();
     const first = Object.keys(this.problems)[0];
     if (first) {
-      this.error = 'Check the highlighted fields.';
+      this.error = this.i18n.t('Check the highlighted fields.');
       this.reveal(first);
       return;
     }
     if (this.staffPreview && this.form.status !== 'published') {
-      this.error = 'Publish the form (Save and publish) before applicants — or you — can send a real application.';
+      this.error = this.i18n.t('Publish the form (Save and publish) before applicants — or you — can send a real application.');
       this.reveal('');
       return;
     }
     const slug = this.applySlug || this.form.slug || this.route.snapshot.paramMap.get('slug') || '';
     if (!slug) {
-      this.error = 'This form has no public address yet. Save it first.';
+      this.error = this.i18n.t('This form has no public address yet. Save it first.');
       this.reveal('');
       return;
     }
@@ -345,7 +347,7 @@ export class ApplyComponent implements OnInit, OnDestroy {
       this.thanks = result.thanks;
       this.reveal('');
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not send the application. Try again.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not send the application. Try again.');
       this.reveal('');
     } finally {
       this.busy = false;
@@ -359,28 +361,28 @@ export class ApplyComponent implements OnInit, OnDestroy {
       if (isLayout(field)) continue;
       const value = this.answers[field.key];
       const text = typeof value === 'string' ? value.trim() : '';
-      const label = field.label.length > 60 ? 'This answer' : field.label;
+      const label = field.label.length > 60 ? this.i18n.t('This answer') : field.label;
       if (field.type === 'file') {
-        if (field.required && !(this.files[field.key] || []).length) out[field.key] = 'Attach a file.';
+        if (field.required && !(this.files[field.key] || []).length) out[field.key] = this.i18n.t('Attach a file.');
         continue;
       }
       if (field.type === 'checkbox' || field.type === 'terms') {
-        if (field.required && !isTicked(value)) out[field.key] = field.type === 'terms' ? 'Tick this to send the form.' : 'Tick this to continue.';
+        if (field.required && !isTicked(value)) out[field.key] = field.type === 'terms' ? this.i18n.t('Tick this to send the form.') : this.i18n.t('Tick this to continue.');
         continue;
       }
       if (field.type === 'checklist') {
-        if (field.required && !(Array.isArray(value) && value.length)) out[field.key] = 'Choose at least one.';
+        if (field.required && !(Array.isArray(value) && value.length)) out[field.key] = this.i18n.t('Choose at least one.');
         continue;
       }
       if (field.required && !text) {
-        out[field.key] = `${label} is required.`;
+        out[field.key] = label + ' ' + this.i18n.t('is required.');
         continue;
       }
       if (!text) continue;
-      if (text === OTHER_VALUE && !(this.others[field.key] || '').trim()) out[field.key] = 'Type your answer.';
-      else if (field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) out[field.key] = 'Enter a valid email address.';
-      else if (field.type === 'tel' && !/^\+?[0-9][0-9\s().-]{5,22}$/.test(text)) out[field.key] = 'Enter a valid phone number.';
-      else if (field.type === 'url' && !/^https?:\/\/\S+$/i.test(text)) out[field.key] = 'Start the link with https://';
+      if (text === OTHER_VALUE && !(this.others[field.key] || '').trim()) out[field.key] = this.i18n.t('Type your answer.');
+      else if (field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) out[field.key] = this.i18n.t('Enter a valid email address.');
+      else if (field.type === 'tel' && !/^\+?[0-9][0-9\s().-]{5,22}$/.test(text)) out[field.key] = this.i18n.t('Enter a valid phone number.');
+      else if (field.type === 'url' && !/^https?:\/\/\S+$/i.test(text)) out[field.key] = this.i18n.t('Start the link with https://');
     }
     return out;
   }

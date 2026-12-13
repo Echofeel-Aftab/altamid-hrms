@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
 import { Sweet } from '../shared/sweet';
+import { I18n } from '../core/i18n';
 
 interface Preview {
   rows: Array<{ line: number; ok: boolean; error: string; name: string; email: string }>;
@@ -47,65 +48,65 @@ const DATE_KEYS = new Set(['dateOfJoining', 'confirmedOn', 'probationEndsOn', 'd
     <div class="page-head">
       <div>
         <span class="page-mark" aria-hidden="true"><i class="bi bi-file-earmark-spreadsheet"></i></span>
-        <p class="eyebrow">Directory</p>
-        <h1>Import people</h1>
-        <p class="muted">Add up to 500 people from a CSV file. Nothing is saved until every row passes the check.</p>
+        <p class="eyebrow">{{ i18n.t('Directory') }}</p>
+        <h1>{{ i18n.t('Import people') }}</h1>
+        <p class="muted">{{ i18n.t('Add up to 500 people from a CSV file. Nothing is saved until every row passes the check.') }}</p>
       </div>
-      <a class="btn btn-ghost" routerLink="/people"><i class="bi bi-arrow-left"></i> Back to people</a>
+      <a class="btn btn-ghost" routerLink="/people"><i class="bi bi-arrow-left"></i> {{ i18n.t('Back to people') }}</a>
     </div>
     @if (error) { <p class="form-error"><i class="bi bi-exclamation-octagon"></i> {{ error }}</p> }
 
     <section class="card imp-card">
-      <h2 class="imp-h"><span class="imp-step">1</span> Fill the template</h2>
-      <p class="muted">Keep the header row. First name is the only required column. Dates can be 2026-04-01 or 01/04/2026 (day first). Manager is an employee code or email, from the company or from this file. Codes left blank are issued from Numbering. Probation ends is filled from Rules and automation when blank.</p>
-      <div class="actions"><button type="button" class="btn btn-ghost" (click)="template()"><i class="bi bi-download"></i> Download CSV template</button></div>
+      <h2 class="imp-h"><span class="imp-step">1</span> {{ i18n.t('Fill the template') }}</h2>
+      <p class="muted">{{ i18n.t('Keep the header row. First name is the only required column. Dates can be 2026-04-01 or 01/04/2026 (day first). Manager is an employee code or email, from the company or from this file. Codes left blank are issued from Numbering. Probation ends is filled from Rules and automation when blank.') }}</p>
+      <div class="actions"><button type="button" class="btn btn-ghost" (click)="template()"><i class="bi bi-download"></i> {{ i18n.t('Download CSV template') }}</button></div>
     </section>
 
     <section class="card imp-card">
-      <h2 class="imp-h"><span class="imp-step">2</span> Choose the file and check it</h2>
-      <input type="file" accept=".csv,text/csv" (change)="pick($event)" aria-label="CSV file">
-      @if (fileName) { <p class="field-hint">{{ fileName }} · {{ rows.length }} row(s) read</p> }
+      <h2 class="imp-h"><span class="imp-step">2</span> {{ i18n.t('Choose the file and check it') }}</h2>
+      <input type="file" accept=".csv,text/csv" (change)="pick($event)" [attr.aria-label]="i18n.t('CSV file')">
+      @if (fileName) { <p class="field-hint">{{ fileName }} · {{ rows.length }} {{ i18n.t('row(s) read') }}</p> }
       <label class="check imp-check">
         <input type="checkbox" name="createMissing" [(ngModel)]="createMissing" (ngModelChange)="preview = null">
-        <span><strong>Add missing departments, designations and locations</strong><small>Off rejects rows that name one that does not exist yet.</small></span>
+        <span><strong>{{ i18n.t('Add missing departments, designations and locations') }}</strong><small>{{ i18n.t('Off rejects rows that name one that does not exist yet.') }}</small></span>
       </label>
       <div class="actions imp-actions">
-        <button type="button" class="btn btn-primary" (click)="check()" [disabled]="busy || !rows.length"><i class="bi bi-search"></i> {{ busy && !committing ? 'Checking…' : 'Check rows' }}</button>
+        <button type="button" class="btn btn-primary" (click)="check()" [disabled]="busy || !rows.length"><i class="bi bi-search"></i> {{ busy && !committing ? i18n.t('Checking…') : i18n.t('Check rows') }}</button>
       </div>
     </section>
 
     @if (preview) {
       <section class="card imp-card">
-        <h2 class="imp-h"><span class="imp-step">3</span> Review and import</h2>
+        <h2 class="imp-h"><span class="imp-step">3</span> {{ i18n.t('Review and import') }}</h2>
         <div class="imp-summary">
-          <span class="pill ok">{{ preview.valid }} ready</span>
-          @if (preview.invalid) { <span class="pill bad">{{ preview.invalid }} with problems</span> }
+          <span class="pill ok">{{ preview.valid }} {{ i18n.t('ready') }}</span>
+          @if (preview.invalid) { <span class="pill bad">{{ preview.invalid }} {{ i18n.t('with problems') }}</span> }
         </div>
-        @if (created()) { <p class="field-hint">Will also add: {{ created() }}</p> }
+        @if (created()) { <p class="field-hint">{{ i18n.t('Will also add:') }} {{ created() }}</p> }
         @if (preview.invalid) {
-          <p class="pm-note"><i class="bi bi-info-circle"></i> Fix the rows below in the file, choose it again and check. Nothing is imported while any row has a problem.</p>
+          <p class="pm-note"><i class="bi bi-info-circle"></i> {{ i18n.t('Fix the rows below in the file, choose it again and check. Nothing is imported while any row has a problem.') }}</p>
         }
         <div class="table-wrap imp-table">
           <table>
-            <thead><tr><th>Line</th><th>Name</th><th>Email</th><th>Result</th></tr></thead>
+            <thead><tr><th>{{ i18n.t('Line') }}</th><th>{{ i18n.t('Name') }}</th><th>{{ i18n.t('Email') }}</th><th>{{ i18n.t('Result') }}</th></tr></thead>
             <tbody>
               @for (row of shown(); track row.line) {
                 <tr>
                   <td>{{ row.line }}</td>
                   <td>{{ row.name || '—' }}</td>
                   <td>{{ row.email || '—' }}</td>
-                  <td>@if (row.ok) { <span class="pill ok">Ready</span> } @else { <span class="imp-err">{{ row.error }}</span> }</td>
+                  <td>@if (row.ok) { <span class="pill ok">{{ i18n.t('Ready') }}</span> } @else { <span class="imp-err">{{ row.error }}</span> }</td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
         @if (preview.rows.length > shown().length) {
-          <p class="field-hint">Showing the {{ shown().length }} rows with problems first. {{ preview.rows.length - shown().length }} more are ready.</p>
+          <p class="field-hint">{{ i18n.t('Showing') }} {{ shown().length }} {{ i18n.t('rows, problems first.') }} {{ preview.rows.length - shown().length }} {{ i18n.t('more are ready.') }}</p>
         }
         <div class="actions imp-actions">
           <button type="button" class="btn btn-gold" (click)="commit()" [disabled]="busy || preview.invalid > 0 || !preview.valid">
-            <i class="bi bi-person-plus"></i> {{ committing ? 'Importing…' : 'Import ' + preview.valid + ' people' }}
+            <i class="bi bi-person-plus"></i> {{ committing ? i18n.t('Importing…') : i18n.t('Import') + ' ' + preview.valid + ' ' + i18n.t('people') }}
           </button>
         </div>
       </section>
@@ -113,6 +114,7 @@ const DATE_KEYS = new Set(['dateOfJoining', 'confirmedOn', 'probationEndsOn', 'd
   `,
 })
 export class PeopleImportComponent {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly sweet = inject(Sweet);
   private readonly router = inject(Router);
@@ -146,12 +148,12 @@ export class PeopleImportComponent {
     this.fileName = file?.name || '';
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) {
-      this.error = 'Choose a CSV file under 2 MB.';
+      this.error = this.i18n.t('Choose a CSV file under 2 MB.');
       return;
     }
     const table = parseCsv((await file.text()).replace(/^\ufeff/, ''));
     if (table.length < 2) {
-      this.error = 'The file needs a header row and at least one person.';
+      this.error = this.i18n.t('The file needs a header row and at least one person.');
       return;
     }
     const lookup = new Map<string, string>();
@@ -161,7 +163,7 @@ export class PeopleImportComponent {
     }
     const keys = table[0].map((cell) => lookup.get(norm(cell)) || '');
     if (!keys.includes('firstName')) {
-      this.error = 'The header row needs a “First name” column. Download the template to see the columns.';
+      this.error = this.i18n.t('The header row needs a “First name” column. Download the template to see the columns.');
       return;
     }
     this.rows = table
@@ -176,7 +178,7 @@ export class PeopleImportComponent {
         });
         return row;
       });
-    if (this.rows.length > 500) this.error = 'Import up to 500 people at a time. Split the file.';
+    if (this.rows.length > 500) this.error = this.i18n.t('Import up to 500 people at a time. Split the file.');
   }
 
   shown(): Preview['rows'] {
@@ -189,9 +191,9 @@ export class PeopleImportComponent {
     const made = this.preview?.willCreate;
     if (!made) return '';
     const parts = [
-      made.departments.length ? 'departments ' + made.departments.join(', ') : '',
-      made.designations.length ? 'designations ' + made.designations.join(', ') : '',
-      made.locations.length ? 'locations ' + made.locations.join(', ') : '',
+      made.departments.length ? this.i18n.t('departments') + ' ' + made.departments.join(', ') : '',
+      made.designations.length ? this.i18n.t('designations') + ' ' + made.designations.join(', ') : '',
+      made.locations.length ? this.i18n.t('locations') + ' ' + made.locations.join(', ') : '',
     ].filter(Boolean);
     return parts.join('; ');
   }
@@ -203,16 +205,16 @@ export class PeopleImportComponent {
   async commit(): Promise<void> {
     if (!this.preview) return;
     const ok = await this.sweet.confirm({
-      title: `Import ${this.preview.valid} people?`,
+      title: this.i18n.t('Import people') + ': ' + this.preview.valid,
       text: 'Each person is added as active without a sign-in. You can turn on sign-in from their profile later.',
-      confirmText: 'Import',
+      confirmText: this.i18n.t('Import'),
     });
     if (!ok) return;
     this.committing = true;
     const result = await this.send(true);
     this.committing = false;
     if (result?.imported) {
-      await this.sweet.success({ title: `${result.imported} people imported`, text: 'They are now in People.' });
+      await this.sweet.success({ title: this.i18n.t('People imported') + ': ' + result.imported, text: 'They are now in People.' });
       await this.router.navigateByUrl('/people');
     }
   }
@@ -226,7 +228,7 @@ export class PeopleImportComponent {
       this.preview = result;
       return result;
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'The file could not be checked.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('The file could not be checked.');
       return null;
     } finally {
       this.busy = false;

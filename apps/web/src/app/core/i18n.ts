@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { APP } from './i18n-app';
 
 export interface LanguageChoice {
   id: string;
@@ -535,7 +536,7 @@ const BASE: Record<string, Record<string, string>> = {
 };
 
 const packs: Record<string, Record<string, string>> = Object.fromEntries(
-  Object.keys(BASE).map((id) => [id, { ...BASE[id], ...(EXTRA[id] || {}) }]),
+  Object.keys(BASE).map((id) => [id, { ...BASE[id], ...(EXTRA[id] || {}), ...(APP[id] || {}) }]),
 );
 
 @Injectable({ providedIn: 'root' })

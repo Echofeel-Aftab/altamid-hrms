@@ -1,4 +1,5 @@
 import { Component, ElementRef, HostListener, inject, input, model } from '@angular/core';
+import { I18n } from '../core/i18n';
 
 export interface LeavePick {
   id: string;
@@ -13,7 +14,7 @@ export interface LeavePick {
   template: `
     <div class="leave-pick" [class.is-open]="open">
       <button [id]="controlId()" type="button" class="leave-pick-btn" aria-haspopup="listbox" [attr.aria-expanded]="open" (click)="open = !open">
-        <span class="leave-pick-name">{{ current?.name || 'Choose a leave type' }}</span>
+        <span class="leave-pick-name">{{ current?.name || i18n.t('Choose a leave type') }}</span>
         @if (current) { <span class="leave-pick-meta">{{ balanceOf(current) }}</span> }
         <span class="leave-pick-caret" aria-hidden="true"></span>
       </button>
@@ -33,6 +34,7 @@ export interface LeavePick {
   `,
 })
 export class LeaveTypePickComponent {
+  readonly i18n = inject(I18n);
   private readonly host = inject(ElementRef<HTMLElement>);
   readonly types = input<LeavePick[]>([]);
   readonly value = model('');
@@ -44,8 +46,8 @@ export class LeaveTypePickComponent {
   }
 
   balanceOf(type: LeavePick): string {
-    if (!(type.limited ?? !!type.entitled)) return 'Open';
-    return type.left + (type.left === 1 ? ' day left' : ' days left');
+    if (!(type.limited ?? !!type.entitled)) return this.i18n.t('Open');
+    return type.left + ' ' + this.i18n.t(type.left === 1 ? 'day left' : 'days left');
   }
 
   choose(id: string): void {

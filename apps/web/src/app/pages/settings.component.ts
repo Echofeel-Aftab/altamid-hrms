@@ -22,6 +22,7 @@ import { ApprovalFlowsSettingsComponent } from './approval-flows-settings.compon
 import { PasswordToggleDirective } from '../shared/password-toggle.directive';
 import { Sweet } from '../shared/sweet';
 
+import { I18n } from '../core/i18n';
 interface Licence {
   mode: string;
   reason: string;
@@ -74,12 +75,12 @@ interface Licence {
       </div>
     </div>
     @if (canOpen) {
-      <nav class="settings-tabs" aria-label="Settings sections">
+      <nav class="settings-tabs" [attr.aria-label]="i18n.t('Settings sections')">
         @if (canSettings || canFormsOnly) {
         @for (item of visiblePrimary; track item.id) {
           <button type="button" class="settings-tab" [class.is-active]="tab === item.id" (click)="go(item.id)">
             <i [class]="item.icon"></i>
-            <span><strong>{{ item.label }}</strong><small>{{ item.hint }}</small></span>
+            <span><strong>{{ i18n.t(item.label) }}</strong><small>{{ i18n.t(item.hint) }}</small></span>
           </button>
         }
         }
@@ -87,7 +88,7 @@ interface Licence {
         <div class="settings-menu" [class.is-open]="moreOpen">
           <button type="button" class="settings-tab" [class.is-active]="moreOn" (click)="moreOpen = !moreOpen" aria-haspopup="true" [attr.aria-expanded]="moreOpen">
             <i class="bi bi-three-dots"></i>
-            <span><strong>More</strong><small>{{ moreHint }}</small></span>
+            <span><strong>{{ i18n.t('More') }}</strong><small>{{ moreHint }}</small></span>
             <i class="bi bi-chevron-down settings-tab-caret"></i>
           </button>
           @if (moreOpen) {
@@ -95,7 +96,7 @@ interface Licence {
               @for (item of moreItems; track item.id) {
                 <button type="button" class="settings-flyout-item" [class.is-active]="tab === item.id" (click)="go(item.id)">
                   <i [class]="item.icon"></i>
-                  <span><strong>{{ item.label }}</strong><small>{{ item.hint }}</small></span>
+                  <span><strong>{{ i18n.t(item.label) }}</strong><small>{{ i18n.t(item.hint) }}</small></span>
                 </button>
               }
             </div>
@@ -118,36 +119,36 @@ interface Licence {
         @case ('home') { <app-settings-home /> }
         @case ('outlets') { <app-settings-outlets /> }
         @case ('licence') {
-          @if (error) { <p class="form-error">{{ error }}</p> }
-          @if (ok) { <p class="form-ok">{{ ok }}</p> }
+          @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
+          @if (ok) { <p class="form-ok">{{ i18n.t(ok) }}</p> }
           @if (licence?.hasKey && licence?.reason !== 'key_unreadable') {
             <section class="settings-card licence-card">
               <header class="settings-card-head">
                 <span class="settings-icon"><i class="bi bi-key"></i></span>
                 <div>
-                  <h2>Licence</h2>
-                  <p>Features stay on while this key is valid with Altamid Control.</p>
+                  <h2>{{ i18n.t('Licence') }}</h2>
+                  <p>{{ i18n.t('Features stay on while this key is valid with Altamid Control.') }}</p>
                 </div>
-                <span [class]="'chip ' + (licence!.active ? 'is-ok' : 'is-bad')">{{ licence!.active ? 'Active' : unitVerdict(licence!.status || licence!.reason) }}</span>
+                <span [class]="'chip ' + (licence!.active ? 'is-ok' : 'is-bad')">{{ licence!.active ? i18n.t('Active') : unitVerdict(licence!.status || licence!.reason) }}</span>
               </header>
               <div class="settings-card-body">
                 <p data-inline-message [class]="licence!.active ? 'form-ok' : 'form-error'">{{ licence!.message }}</p>
                 <dl class="licence-facts">
-                  <div><dt>Package</dt><dd>{{ licence!.packageLabel || licence!.product }}</dd></div>
-                  <div><dt>Plan</dt><dd>{{ licence!.planName || licence!.planCode || '—' }}</dd></div>
-                  <div><dt>License key</dt><dd class="mono">{{ licence!.keyHint || '••••' }}</dd></div>
-                  <div><dt>Expires</dt><dd>{{ termLabel(licence!.termEndsAt) }}</dd></div>
-                  <div><dt>People</dt><dd>{{ licence!.seats }}@if (licence!.seatLimit !== null) { / {{ licence!.seatLimit }} }</dd></div>
+                  <div><dt>{{ i18n.t('Package') }}</dt><dd>{{ licence!.packageLabel || licence!.product }}</dd></div>
+                  <div><dt>{{ i18n.t('Plan') }}</dt><dd>{{ licence!.planName || licence!.planCode || '—' }}</dd></div>
+                  <div><dt>{{ i18n.t('License key') }}</dt><dd class="mono">{{ licence!.keyHint || '••••' }}</dd></div>
+                  <div><dt>{{ i18n.t('Expires') }}</dt><dd>{{ termLabel(licence!.termEndsAt) }}</dd></div>
+                  <div><dt>{{ i18n.t('People') }}</dt><dd>{{ licence!.seats }}@if (licence!.seatLimit !== null) { / {{ licence!.seatLimit }} }</dd></div>
                   @if (licence!.outlets?.allowed) {
-                    <div><dt>Outlets</dt><dd>{{ licence!.outlets!.allowed }} allowed</dd></div>
+                    <div><dt>{{ i18n.t('Outlets') }}</dt><dd>{{ licence!.outlets!.allowed }} allowed</dd></div>
                   }
                 </dl>
                 @if (licence!.addons?.length) {
-                  <p class="muted" style="margin-top:16px"><strong>Add-ons:</strong> {{ addonNames }}</p>
+                  <p class="muted" style="margin-top:16px"><strong>{{ i18n.t('Add-ons:') }}</strong> {{ addonNames }}</p>
                 }
                 <div class="settings-inline-save licence-actions">
-                  <button type="button" class="btn btn-ghost" [disabled]="!!busy" (click)="testLicence()"><i class="bi bi-wifi"></i> {{ busy === 'test' ? 'Testing…' : 'Test connection' }}</button>
-                  <button type="button" class="btn btn-ghost btn-danger" [disabled]="!!busy" (click)="deactivateLicence()"><i class="bi bi-x-circle"></i> {{ busy === 'off' ? 'Deactivating…' : 'Deactivate' }}</button>
+                  <button type="button" class="btn btn-ghost" [disabled]="!!busy" (click)="testLicence()"><i class="bi bi-wifi"></i> {{ busy === 'test' ? i18n.t('Testing…') : i18n.t('Test connection') }}</button>
+                  <button type="button" class="btn btn-ghost btn-danger" [disabled]="!!busy" (click)="deactivateLicence()"><i class="bi bi-x-circle"></i> {{ busy === 'off' ? i18n.t('Deactivating…') : i18n.t('Deactivate') }}</button>
                 </div>
               </div>
             </section>
@@ -156,8 +157,8 @@ interface Licence {
               <header class="settings-card-head">
                 <span class="settings-icon"><i class="bi bi-key"></i></span>
                 <div>
-                  <h2>{{ licence?.reason === 'key_unreadable' ? 'Re-activate licence' : 'Activate licence' }}</h2>
-                  <p>Paste the license key from Altamid Control. Binding to this host is automatic.</p>
+                  <h2>{{ licence?.reason === 'key_unreadable' ? i18n.t('Re-activate licence') : i18n.t('Activate licence') }}</h2>
+                  <p>{{ i18n.t('Paste the license key from Altamid Control. Binding to this host is automatic.') }}</p>
                 </div>
                 @if (licence?.reason === 'key_unreadable') {
                   <span class="chip is-bad">{{ unitVerdict('key_unreadable') }}</span>
@@ -167,53 +168,53 @@ interface Licence {
                 @if (licence) {
                   <p data-inline-message [class]="licence.reason === 'key_unreadable' ? 'form-error' : 'muted'">{{ licence.message }}</p>
                 }
-                <label for="key">License key</label>
+                <label for="key">{{ i18n.t('License key') }}</label>
                 <input id="key" name="key" [(ngModel)]="licenseKey" placeholder="AS1.HRMS.…" autocomplete="off" required>
                 <div class="settings-inline-save">
-                  <button class="btn btn-gold" type="submit" [disabled]="!!busy || !licenseKey.trim()"><i class="bi bi-check2"></i> {{ busy === 'on' ? 'Activating…' : 'Activate' }}</button>
+                  <button class="btn btn-gold" type="submit" [disabled]="!!busy || !licenseKey.trim()"><i class="bi bi-check2"></i> {{ busy === 'on' ? i18n.t('Activating…') : i18n.t('Activate') }}</button>
                 </div>
               </div>
             </form>
           }
         }
         @case ('password') {
-          @if (error) { <p class="form-error">{{ error }}</p> }
-          @if (ok) { <p class="form-ok">{{ ok }}</p> }
+          @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
+          @if (ok) { <p class="form-ok">{{ i18n.t(ok) }}</p> }
           <form class="settings-card" (ngSubmit)="changePassword()">
             <header class="settings-card-head">
               <span class="settings-icon"><i class="bi bi-shield-lock"></i></span>
               <div>
-                <h2>Your password</h2>
-                <p>Only this sign-in changes. Use 8 or more characters, with a letter and a number. Five wrong passwords pause the sign-in for 15 minutes.</p>
+                <h2>{{ i18n.t('Your password') }}</h2>
+                <p>{{ i18n.t('Only this sign-in changes. Use 8 or more characters, with a letter and a number. Five wrong passwords pause the sign-in for 15 minutes.') }}</p>
               </div>
             </header>
             <div class="settings-card-body">
               <div class="field-grid">
-                <div><label for="current">Current password</label><input id="current" name="current" type="password" [(ngModel)]="current"></div>
-                <div><label for="next">New password</label><input id="next" name="next" type="password" [(ngModel)]="next"></div>
+                <div><label for="current">{{ i18n.t('Current password') }}</label><input id="current" name="current" type="password" [(ngModel)]="current"></div>
+                <div><label for="next">{{ i18n.t('New password') }}</label><input id="next" name="next" type="password" [(ngModel)]="next"></div>
               </div>
               <div class="settings-inline-save">
-                <button class="btn btn-gold" type="submit" [disabled]="!!busy"><i class="bi bi-check2"></i> Update password</button>
+                <button class="btn btn-gold" type="submit" [disabled]="!!busy"><i class="bi bi-check2"></i> {{ i18n.t('Update password') }}</button>
               </div>
             </div>
           </form>
         }
       }
     } @else if (me) {
-      @if (error) { <p class="form-error">{{ error }}</p> }
-      @if (ok) { <p class="form-ok">{{ ok }}</p> }
+      @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
+      @if (ok) { <p class="form-ok">{{ i18n.t(ok) }}</p> }
       <form class="settings-card" (ngSubmit)="changePassword()">
         <header class="settings-card-head">
           <span class="settings-icon"><i class="bi bi-shield-lock"></i></span>
-          <div><h2>Your password</h2><p>Use 8 or more characters, with a letter and a number. Five wrong passwords pause the sign-in for 15 minutes.</p></div>
+          <div><h2>{{ i18n.t('Your password') }}</h2><p>{{ i18n.t('Use 8 or more characters, with a letter and a number. Five wrong passwords pause the sign-in for 15 minutes.') }}</p></div>
         </header>
         <div class="settings-card-body">
-          <label for="current">Current password</label>
+          <label for="current">{{ i18n.t('Current password') }}</label>
           <input id="current" name="current" type="password" [(ngModel)]="current">
-          <label for="next">New password</label>
+          <label for="next">{{ i18n.t('New password') }}</label>
           <input id="next" name="next" type="password" [(ngModel)]="next">
           <div class="settings-inline-save">
-            <button class="btn btn-gold" type="submit" [disabled]="!!busy">Update password</button>
+            <button class="btn btn-gold" type="submit" [disabled]="!!busy">{{ i18n.t('Update password') }}</button>
           </div>
         </div>
       </form>
@@ -221,6 +222,7 @@ interface Licence {
   `,
 })
 export class SettingsComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly store = inject(SessionStore);
   private readonly route = inject(ActivatedRoute);

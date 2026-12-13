@@ -5,6 +5,7 @@ import { NAV_GROUPS } from '../core/nav';
 import { SessionStore } from '../core/session.store';
 import { DiagramComponent, label } from '../shared/diagram.component';
 
+import { I18n } from '../core/i18n';
 interface Field { name: string; type: string; key: string; sealed: boolean }
 interface Entity { name: string; domain: string; records: number | null; fields: Field[] }
 interface Relation { from: string; to: string; label: string; many: boolean; required: boolean }
@@ -165,48 +166,48 @@ const FLOWS: Flow[] = [
     <div class="page-head">
       <div>
         <span class="page-mark" aria-hidden="true"><i class="bi bi-bounding-box-circles"></i></span>
-        <p class="eyebrow">Owner</p>
-        <h1>System map</h1>
+        <p class="eyebrow">{{ i18n.t('Owner') }}</p>
+        <h1>{{ i18n.t('System map') }}</h1>
         <p class="muted">How {{ map?.company || 'this HRMS' }} is put together: modules, roles, data, and the way work moves. Drawn from the live system{{ map ? ', version ' + map.version : '' }}.</p>
       </div>
-      <button type="button" class="btn btn-ghost" (click)="print()"><i class="bi bi-printer"></i> Print</button>
+      <button type="button" class="btn btn-ghost" (click)="print()"><i class="bi bi-printer"></i> {{ i18n.t('Print') }}</button>
     </div>
-    @if (error) { <p class="form-error">{{ error }}</p> }
+    @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
 
     @if (map) {
       <div class="sys-stats">
         @for (tile of tiles(); track tile.label) {
-          <div class="card bento-stat"><span class="bento-ico" [class.is-gold]="tile.gold"><i class="bi" [class]="tile.icon"></i></span><span class="muted">{{ tile.label }}</span><strong>{{ tile.value }}</strong></div>
+          <div class="card bento-stat"><span class="bento-ico" [class.is-gold]="tile.gold"><i class="bi" [class]="tile.icon"></i></span><span class="muted">{{ i18n.t(tile.label) }}</span><strong>{{ tile.value }}</strong></div>
         }
       </div>
 
-      <nav class="settings-tabs sys-tabs" aria-label="System map sections">
+      <nav class="settings-tabs sys-tabs" [attr.aria-label]="i18n.t('System map sections')">
         @for (item of tabs; track item.key) {
-          <button type="button" class="settings-tab" [class.is-active]="tab === item.key" (click)="tab = item.key"><i class="bi" [class]="item.icon"></i> {{ item.label }}</button>
+          <button type="button" class="settings-tab" [class.is-active]="tab === item.key" (click)="tab = item.key"><i class="bi" [class]="item.icon"></i> {{ i18n.t(item.label) }}</button>
         }
       </nav>
 
       @switch (tab) {
         @case ('overview') {
-          <app-diagram title="System architecture" hint="Who uses the HRMS, what sits behind it, and what it talks to." file="hrms-architecture" [code]="architecture" />
-          <app-diagram title="Module hierarchy" hint="Every page in the menu, grouped as people see it, with the access each one needs." file="hrms-modules" [code]="modules" />
+          <app-diagram [title]="i18n.t('System architecture')" hint="Who uses the HRMS, what sits behind it, and what it talks to." file="hrms-architecture" [code]="architecture" />
+          <app-diagram [title]="i18n.t('Module hierarchy')" hint="Every page in the menu, grouped as people see it, with the access each one needs." file="hrms-modules" [code]="modules" />
         }
         @case ('org') {
-          <app-diagram title="Organisation structure" hint="Company, locations, departments, and teams with today's headcount. Exited people are left out." file="hrms-organisation" [code]="organisation" />
+          <app-diagram [title]="i18n.t('Organisation structure')" hint="Company, locations, departments, and teams with today's headcount. Exited people are left out." file="hrms-organisation" [code]="organisation" />
         }
         @case ('access') {
-          <app-diagram title="Role hierarchy" hint="Higher rank sees and decides more. Team roles stay on their own reports." file="hrms-roles" [code]="roles" />
+          <app-diagram [title]="i18n.t('Role hierarchy')" hint="Higher rank sees and decides more. Team roles stay on their own reports." file="hrms-roles" [code]="roles" />
           <section class="card">
-            <div class="dt-title"><h2>Who can manage what</h2><p class="muted">Default access by role. On Settings, the owner can also grant any area to a role, department, level, or one person.</p></div>
+            <div class="dt-title"><h2>{{ i18n.t('Who can manage what') }}</h2><p class="muted">{{ i18n.t('Default access by role. On Settings, the owner can also grant any area to a role, department, level, or one person.') }}</p></div>
             <div class="table-responsive">
               <table class="sys-matrix">
-                <thead><tr><th>Area</th>@for (role of matrixRoles(); track role.key) { <th>{{ role.name }}</th> }</tr></thead>
+                <thead><tr><th>{{ i18n.t('Area') }}</th>@for (role of matrixRoles(); track role.key) { <th>{{ role.name }}</th> }</tr></thead>
                 <tbody>
                   @for (item of map.features; track item.key) {
                     <tr>
-                      <td><strong>{{ item.label }}</strong><small class="muted">{{ item.group }}</small></td>
+                      <td><strong>{{ i18n.t(item.label) }}</strong><small class="muted">{{ item.group }}</small></td>
                       @for (role of matrixRoles(); track role.key) {
-                        <td>@if (item.roles.includes(role.key)) { <i class="bi bi-check-circle-fill sys-yes" aria-label="Yes"></i> } @else { <span class="sys-no" aria-label="No">·</span> }</td>
+                        <td>@if (item.roles.includes(role.key)) { <i class="bi bi-check-circle-fill sys-yes" [attr.aria-label]="i18n.t('Yes')"></i> } @else { <span class="sys-no" [attr.aria-label]="i18n.t('No')">·</span> }</td>
                       }
                     </tr>
                   }
@@ -217,22 +218,22 @@ const FLOWS: Flow[] = [
         }
         @case ('data') {
           <section class="card sys-er-tools">
-            <div class="sys-chips" role="group" aria-label="Data area">
+            <div class="sys-chips" role="group" [attr.aria-label]="i18n.t('Data area')">
               @for (item of domains(); track item.key) {
-                <button type="button" class="sys-chip" [class.is-on]="domain === item.key" (click)="setDomain(item.key)">{{ item.key === 'all' ? 'Everything' : item.key }} <small>{{ item.count }}</small></button>
+                <button type="button" class="sys-chip" [class.is-on]="domain === item.key" (click)="setDomain(item.key)">{{ item.key === 'all' ? i18n.t('Everything') : item.key }} <small>{{ item.count }}</small></button>
               }
             </div>
             <div class="sys-toggles">
-              <label class="switch-line"><input type="checkbox" [(ngModel)]="keysOnly" (ngModelChange)="buildEr()"> Key fields only</label>
-              <label class="switch-line"><input type="checkbox" [(ngModel)]="companyLinks" (ngModelChange)="buildEr()"> Show links to Company</label>
+              <label class="switch-line"><input type="checkbox" [(ngModel)]="keysOnly" (ngModelChange)="buildEr()"> {{ i18n.t('Key fields only') }}</label>
+              <label class="switch-line"><input type="checkbox" [(ngModel)]="companyLinks" (ngModelChange)="buildEr()"> {{ i18n.t('Show links to Company') }}</label>
             </div>
           </section>
-          <app-diagram title="Entity relationship diagram" [hint]="erHint" [file]="'hrms-er-' + domain" [code]="er" />
+          <app-diagram [title]="i18n.t('Entity relationship diagram')" [hint]="erHint" [file]="'hrms-er-' + domain" [code]="er" />
           <section class="card">
-            <div class="dt-title"><h2>Tables</h2><p class="muted">Record counts are for this company only. Sealed fields are encrypted at rest and never shown here.</p></div>
+            <div class="dt-title"><h2>{{ i18n.t('Tables') }}</h2><p class="muted">{{ i18n.t('Record counts are for this company only. Sealed fields are encrypted at rest and never shown here.') }}</p></div>
             <div class="table-responsive">
               <table class="sys-matrix sys-tables">
-                <thead><tr><th>Table</th><th>Area</th><th>Fields</th><th>Links</th><th>Records</th></tr></thead>
+                <thead><tr><th>{{ i18n.t('Table') }}</th><th>{{ i18n.t('Area') }}</th><th>{{ i18n.t('Fields') }}</th><th>{{ i18n.t('Links') }}</th><th>{{ i18n.t('Records') }}</th></tr></thead>
                 <tbody>
                   @for (item of erTables(); track item.name) {
                     <tr>
@@ -249,17 +250,17 @@ const FLOWS: Flow[] = [
           </section>
         }
         @case ('flows') {
-          <div class="sys-chips sys-flow-chips" role="group" aria-label="Workflow">
+          <div class="sys-chips sys-flow-chips" role="group" [attr.aria-label]="i18n.t('Workflow')">
             @for (item of flows; track item.key) {
-              <button type="button" class="sys-chip" [class.is-on]="flow.key === item.key" (click)="flow = item">{{ item.title }}</button>
+              <button type="button" class="sys-chip" [class.is-on]="flow.key === item.key" (click)="flow = item">{{ i18n.t(item.title) }}</button>
             }
           </div>
-          <app-diagram [title]="flow.title" [hint]="flow.hint" [file]="'hrms-flow-' + flow.key" [code]="flow.code" />
+          <app-diagram [title]="i18n.t(flow.title)" [hint]="i18n.t(flow.hint)" [file]="'hrms-flow-' + flow.key" [code]="flow.code" />
         }
         @case ('api') {
-          <app-diagram title="API areas" hint="Share of routes by area. Public routes serve career pages, job feeds, apply forms, punch readers, and sign-in." file="hrms-api" [code]="apiPie" />
+          <app-diagram [title]="i18n.t('API areas')" hint="Share of routes by area. Public routes serve career pages, job feeds, apply forms, punch readers, and sign-in." file="hrms-api" [code]="apiPie" />
           <section class="card">
-            <div class="dt-title"><h2>Routes by area</h2><p class="muted">{{ map.routes.total }} routes in all, {{ map.routes.open }} of them public. Every other route needs a signed-in session.</p></div>
+            <div class="dt-title"><h2>{{ i18n.t('Routes by area') }}</h2><p class="muted">{{ map.routes.total }} routes in all, {{ map.routes.open }} of them public. Every other route needs a signed-in session.</p></div>
             <ul class="sys-bars">
               @for (row of map.routes.areas; track row.area) {
                 <li>
@@ -274,11 +275,12 @@ const FLOWS: Flow[] = [
         }
       }
     } @else if (!error) {
-      <section class="card"><p class="muted"><i class="bi bi-hourglass-split"></i> Reading the system…</p></section>
+      <section class="card"><p class="muted"><i class="bi bi-hourglass-split"></i> {{ i18n.t('Reading the system…') }}</p></section>
     }
   `,
 })
 export class SystemComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly store = inject(SessionStore);
   readonly flows = FLOWS;

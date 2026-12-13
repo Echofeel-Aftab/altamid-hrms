@@ -1,4 +1,5 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
+import { I18n } from '../core/i18n';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 export type ModalTone = 'navy' | 'gold' | 'ok' | 'warn' | 'bad' | 'info';
@@ -16,12 +17,12 @@ let serial = 0;
           <header class="md-head">
             @if (icon) { <span class="md-icon" [class]="'md-icon is-' + tone"><i class="bi" [class]="icon"></i></span> }
             <div class="md-titles">
-              <h2 [id]="titleId">{{ title }}</h2>
-              @if (subtitle) { <p>{{ subtitle }}</p> }
+              <h2 [id]="titleId">{{ i18n.t(title) }}</h2>
+              @if (subtitle) { <p>{{ i18n.t(subtitle) }}</p> }
             </div>
             <ng-content select="[modalHead]" />
             @if (dismissible) {
-              <button type="button" class="md-x" (click)="close()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+              <button type="button" class="md-x" (click)="close()" [attr.aria-label]="i18n.t('Close')"><i class="bi bi-x-lg"></i></button>
             }
           </header>
         }
@@ -32,6 +33,7 @@ let serial = 0;
   `,
 })
 export class ModalComponent implements AfterViewInit, OnChanges, OnDestroy {
+  readonly i18n = inject(I18n);
   @Input() open = false;
   @Input() size: ModalSize = 'md';
   @Input() title = '';

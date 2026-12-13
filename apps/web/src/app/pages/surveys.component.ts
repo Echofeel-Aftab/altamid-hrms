@@ -6,6 +6,7 @@ import { ModalComponent } from '../shared/modal.component';
 import { Sweet } from '../shared/sweet';
 import { Toast } from '../shared/toast';
 
+import { I18n } from '../core/i18n';
 type QuestionType = 'rating' | 'nps' | 'choice' | 'multi' | 'yesno' | 'text';
 interface Question { id: string; type: QuestionType; text: string; options: string[]; required: boolean }
 interface Summary { id: string; title: string; intro: string; anonymous: boolean; status: 'draft' | 'open' | 'closed'; closesOn: string; count: number; createdBy: string; createdAt: string; taken?: boolean; answers?: number }
@@ -40,13 +41,13 @@ const PULSE: Array<[QuestionType, string, string[]]> = [
     <div class="page-head">
       <div>
         <span class="page-mark" aria-hidden="true"><i class="bi bi-clipboard2-pulse"></i></span>
-        <p class="eyebrow">Talent</p>
-        <h1>Surveys</h1>
-        <p class="lede">Quick pulse checks and engagement surveys. Anonymous surveys never store who answered.</p>
+        <p class="eyebrow">{{ i18n.t('Talent') }}</p>
+        <h1>{{ i18n.t('Surveys') }}</h1>
+        <p class="lede">{{ i18n.t('Quick pulse checks and engagement surveys. Anonymous surveys never store who answered.') }}</p>
       </div>
-      @if (list?.canRun) { <button type="button" class="btn btn-gold" (click)="newSurvey()"><i class="bi bi-plus-lg"></i> New survey</button> }
+      @if (list?.canRun) { <button type="button" class="btn btn-gold" (click)="newSurvey()"><i class="bi bi-plus-lg"></i> {{ i18n.t('New survey') }}</button> }
     </div>
-    @if (error) { <p class="form-error">{{ error }}</p> }
+    @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
     @if (list?.canRun) {
       <div class="seg-mini mx-tabs" role="tablist">
         <button type="button" role="tab" [class.is-active]="tab === 'mine'" (click)="tab = 'mine'"><i class="bi bi-inbox"></i> For me · {{ list!.forMe.length }}</button>
@@ -60,17 +61,17 @@ const PULSE: Array<[QuestionType, string, string[]]> = [
           <article class="card mx-survey" [class.is-done]="survey.taken">
             <div class="card-head">
               <h2><i class="bi" [class]="survey.taken ? 'bi-check-circle-fill mx-ok' : 'bi-clipboard2-pulse'"></i> {{ survey.title }}</h2>
-              @if (survey.anonymous) { <span class="chip is-info"><i class="bi bi-incognito"></i> Anonymous</span> }
+              @if (survey.anonymous) { <span class="chip is-info"><i class="bi bi-incognito"></i> {{ i18n.t('Anonymous') }}</span> }
             </div>
             @if (survey.intro) { <p class="muted">{{ survey.intro }}</p> }
             <p class="mx-fine muted">{{ survey.count }} question{{ survey.count === 1 ? '' : 's' }}@if (survey.closesOn) { · closes {{ day(survey.closesOn) }} }</p>
             <div class="actions mx-row-gap">
-              @if (survey.taken) { <span class="chip is-ok">Answered. Thank you</span> }
-              @else { <button type="button" class="btn btn-gold" (click)="take(survey.id)"><i class="bi bi-pencil-square"></i> Answer</button> }
+              @if (survey.taken) { <span class="chip is-ok">{{ i18n.t('Answered. Thank you') }}</span> }
+              @else { <button type="button" class="btn btn-gold" (click)="take(survey.id)"><i class="bi bi-pencil-square"></i> {{ i18n.t('Answer') }}</button> }
             </div>
           </article>
         } @empty {
-          <section class="card empty-state"><i class="bi bi-clipboard2-check"></i><h2>No open surveys</h2><p class="muted">When HR opens a survey for you, it appears here and you get a notification.</p></section>
+          <section class="card empty-state"><i class="bi bi-clipboard2-check"></i><h2>{{ i18n.t('No open surveys') }}</h2><p class="muted">{{ i18n.t('When HR opens a survey for you, it appears here and you get a notification.') }}</p></section>
         }
       </div>
     }
@@ -79,29 +80,29 @@ const PULSE: Array<[QuestionType, string, string[]]> = [
       <section class="card">
         <div class="table-responsive">
           <table>
-            <thead><tr><th>Survey</th><th>Status</th><th>Questions</th><th>Answers</th><th>Closes</th><th></th></tr></thead>
+            <thead><tr><th>{{ i18n.t('Survey') }}</th><th>{{ i18n.t('Status') }}</th><th>{{ i18n.t('Questions') }}</th><th>{{ i18n.t('Answers') }}</th><th>{{ i18n.t('Closes') }}</th><th></th></tr></thead>
             <tbody>
               @for (survey of list.all; track survey.id) {
                 <tr>
-                  <td><strong>{{ survey.title }}</strong><br><small>{{ survey.anonymous ? 'Anonymous' : 'Named' }} · by {{ survey.createdBy }} · {{ day(survey.createdAt) }}</small></td>
+                  <td><strong>{{ survey.title }}</strong><br><small>{{ survey.anonymous ? i18n.t('Anonymous') : i18n.t('Named') }} · by {{ survey.createdBy }} · {{ day(survey.createdAt) }}</small></td>
                   <td><span class="chip" [class]="'chip ' + (survey.status === 'open' ? 'is-ok' : survey.status === 'draft' ? 'is-warn' : '')">{{ statusLabel(survey.status) }}</span></td>
                   <td>{{ survey.count }}</td>
                   <td>{{ survey.answers || 0 }}</td>
                   <td>{{ survey.closesOn ? day(survey.closesOn) : '—' }}</td>
                   <td class="mx-row-actions">
                     @if (survey.status === 'draft') {
-                      <button type="button" class="btn btn-ghost btn-sm" (click)="edit(survey.id)"><i class="bi bi-pencil"></i> Edit</button>
-                      <button type="button" class="btn btn-primary btn-sm" (click)="setStatus(survey, 'open')"><i class="bi bi-send"></i> Open</button>
+                      <button type="button" class="btn btn-ghost btn-sm" (click)="edit(survey.id)"><i class="bi bi-pencil"></i> {{ i18n.t('Edit') }}</button>
+                      <button type="button" class="btn btn-primary btn-sm" (click)="setStatus(survey, 'open')"><i class="bi bi-send"></i> {{ i18n.t('Open') }}</button>
                     } @else {
-                      <button type="button" class="btn btn-ghost btn-sm" (click)="showResults(survey.id)"><i class="bi bi-bar-chart"></i> Results</button>
-                      @if (survey.status === 'open') { <button type="button" class="btn btn-ghost btn-sm" (click)="setStatus(survey, 'closed')"><i class="bi bi-stop-circle"></i> Close</button> }
-                      @else { <button type="button" class="btn btn-ghost btn-sm" (click)="setStatus(survey, 'open')"><i class="bi bi-play-circle"></i> Reopen</button> }
+                      <button type="button" class="btn btn-ghost btn-sm" (click)="showResults(survey.id)"><i class="bi bi-bar-chart"></i> {{ i18n.t('Results') }}</button>
+                      @if (survey.status === 'open') { <button type="button" class="btn btn-ghost btn-sm" (click)="setStatus(survey, 'closed')"><i class="bi bi-stop-circle"></i> {{ i18n.t('Close') }}</button> }
+                      @else { <button type="button" class="btn btn-ghost btn-sm" (click)="setStatus(survey, 'open')"><i class="bi bi-play-circle"></i> {{ i18n.t('Reopen') }}</button> }
                     }
-                    <button type="button" class="btn btn-ghost btn-sm" (click)="copy(survey.id)" title="Copy into a new draft"><i class="bi bi-copy"></i></button>
-                    @if (!survey.answers) { <button type="button" class="btn btn-ghost btn-sm" (click)="remove(survey)" title="Delete"><i class="bi bi-trash"></i></button> }
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="copy(survey.id)" [title]="i18n.t('Copy into a new draft')"><i class="bi bi-copy"></i></button>
+                    @if (!survey.answers) { <button type="button" class="btn btn-ghost btn-sm" (click)="remove(survey)" [title]="i18n.t('Delete')"><i class="bi bi-trash"></i></button> }
                   </td>
                 </tr>
-              } @empty { <tr><td colspan="6" class="muted">No surveys yet. Start with the pulse template in New survey.</td></tr> }
+              } @empty { <tr><td colspan="6" class="muted">{{ i18n.t('No surveys yet. Start with the pulse template in New survey.') }}</td></tr> }
             </tbody>
           </table>
         </div>
@@ -114,7 +115,7 @@ const PULSE: Array<[QuestionType, string, string[]]> = [
         <ol class="mx-questions">
           @for (question of answering.questions; track question.id) {
             <li>
-              <p class="mx-q">{{ question.text }}@if (question.required) { <span class="mx-req" aria-label="required">*</span> }</p>
+              <p class="mx-q">{{ question.text }}@if (question.required) { <span class="mx-req" [attr.aria-label]="i18n.t('required')">*</span> }</p>
               @switch (question.type) {
                 @case ('rating') {
                   <div class="mx-stars is-big" role="radiogroup" [attr.aria-label]="question.text">
@@ -125,7 +126,7 @@ const PULSE: Array<[QuestionType, string, string[]]> = [
                   <div class="mx-scale">
                     @for (n of zeroToTen; track n) { <button type="button" [class.is-on]="given[question.id] === n" (click)="given[question.id] = n">{{ n }}</button> }
                   </div>
-                  <div class="mx-scale-ends"><small>Not likely</small><small>Very likely</small></div>
+                  <div class="mx-scale-ends"><small>{{ i18n.t('Not likely') }}</small><small>{{ i18n.t('Very likely') }}</small></div>
                 }
                 @case ('yesno') {
                   <div class="chip-row">
@@ -151,58 +152,58 @@ const PULSE: Array<[QuestionType, string, string[]]> = [
         </ol>
       }
       <footer modalFooter class="md-foot">
-        <button type="button" class="btn btn-ghost" (click)="answering = null">Later</button>
-        <button type="button" class="btn btn-gold" (click)="sendAnswers()" [disabled]="busy"><i class="bi bi-send"></i> Send answers</button>
+        <button type="button" class="btn btn-ghost" (click)="answering = null">{{ i18n.t('Later') }}</button>
+        <button type="button" class="btn btn-gold" (click)="sendAnswers()" [disabled]="busy"><i class="bi bi-send"></i> {{ i18n.t('Send answers') }}</button>
       </footer>
     </app-modal>
 
-    <app-modal [open]="!!draft" size="xl" [title]="draft?.id ? 'Edit survey' : 'New survey'" subtitle="It stays a draft until you open it. Opening it notifies everyone it is for." icon="bi-clipboard2-pulse" tone="navy" (closed)="draft = null">
+    <app-modal [open]="!!draft" size="xl" [title]="draft?.id ? i18n.t('Edit survey') : i18n.t('New survey')" subtitle="It stays a draft until you open it. Opening it notifies everyone it is for." icon="bi-clipboard2-pulse" tone="navy" (closed)="draft = null">
       @if (draft) {
         <div class="field-grid">
-          <div class="span-2"><label for="sv-title">Title</label><input id="sv-title" maxlength="120" [(ngModel)]="draft.title" placeholder="Quarterly pulse"></div>
-          <div class="span-2"><label for="sv-intro">Introduction</label><textarea id="sv-intro" rows="2" maxlength="1000" [(ngModel)]="draft.intro" placeholder="Why we are asking, and what happens with the answers"></textarea></div>
-          <div><label for="sv-closes">Closes on</label><input id="sv-closes" type="date" [(ngModel)]="draft.closesOn"></div>
+          <div class="span-2"><label for="sv-title">{{ i18n.t('Title') }}</label><input id="sv-title" maxlength="120" [(ngModel)]="draft.title" [placeholder]="i18n.t('Quarterly pulse')"></div>
+          <div class="span-2"><label for="sv-intro">{{ i18n.t('Introduction') }}</label><textarea id="sv-intro" rows="2" maxlength="1000" [(ngModel)]="draft.intro" [placeholder]="i18n.t('Why we are asking, and what happens with the answers')"></textarea></div>
+          <div><label for="sv-closes">{{ i18n.t('Closes on') }}</label><input id="sv-closes" type="date" [(ngModel)]="draft.closesOn"></div>
           <div><label class="check mx-check"><input type="checkbox" [(ngModel)]="draft.anonymous"> Anonymous (results show after {{ list?.anonFloor || 3 }} answers)</label></div>
         </div>
-        <label>Who is it for?</label>
+        <label>{{ i18n.t('Who is it for?') }}</label>
         <div class="chip-row">
-          <button type="button" class="chip" [class.is-on]="!draft.departments.length" (click)="draft.departments = []">Everyone</button>
+          <button type="button" class="chip" [class.is-on]="!draft.departments.length" (click)="draft.departments = []">{{ i18n.t('Everyone') }}</button>
           @for (department of list?.departments || []; track department.id) {
             <button type="button" class="chip" [class.is-on]="draft.departments.includes(department.id)" (click)="toggleDepartment(department.id)">{{ department.name }}</button>
           }
         </div>
         <div class="card-head mx-row-gap">
           <h3>Questions · {{ draft.questions.length }}</h3>
-          @if (!draft.questions.length) { <button type="button" class="btn btn-ghost btn-sm" (click)="usePulse()"><i class="bi bi-magic"></i> Use the pulse template</button> }
+          @if (!draft.questions.length) { <button type="button" class="btn btn-ghost btn-sm" (click)="usePulse()"><i class="bi bi-magic"></i> {{ i18n.t('Use the pulse template') }}</button> }
         </div>
         <ol class="mx-builder">
           @for (question of draft.questions; track question.id; let i = $index) {
             <li>
               <div class="mx-builder-row">
                 <span class="mx-num-badge">{{ i + 1 }}</span>
-                <input [(ngModel)]="question.text" maxlength="300" placeholder="Question" [attr.aria-label]="'Question ' + (i + 1)">
+                <input [(ngModel)]="question.text" maxlength="300" [placeholder]="i18n.t('Question')" [attr.aria-label]="'Question ' + (i + 1)">
                 <select [(ngModel)]="question.type" [attr.aria-label]="'Type of question ' + (i + 1)">
-                  @for (type of types; track type.key) { <option [value]="type.key">{{ type.label }}</option> }
+                  @for (type of types; track type.key) { <option [value]="type.key">{{ i18n.t(type.label) }}</option> }
                 </select>
-                <button type="button" class="mx-x" (click)="move(i, -1)" [disabled]="i === 0" aria-label="Move up"><i class="bi bi-arrow-up"></i></button>
-                <button type="button" class="mx-x" (click)="move(i, 1)" [disabled]="i === draft.questions.length - 1" aria-label="Move down"><i class="bi bi-arrow-down"></i></button>
-                <button type="button" class="mx-x" (click)="draft.questions.splice(i, 1)" aria-label="Remove question"><i class="bi bi-trash"></i></button>
+                <button type="button" class="mx-x" (click)="move(i, -1)" [disabled]="i === 0" [attr.aria-label]="i18n.t('Move up')"><i class="bi bi-arrow-up"></i></button>
+                <button type="button" class="mx-x" (click)="move(i, 1)" [disabled]="i === draft.questions.length - 1" [attr.aria-label]="i18n.t('Move down')"><i class="bi bi-arrow-down"></i></button>
+                <button type="button" class="mx-x" (click)="draft.questions.splice(i, 1)" [attr.aria-label]="i18n.t('Remove question')"><i class="bi bi-trash"></i></button>
               </div>
               @if (question.type === 'choice' || question.type === 'multi') {
-                <textarea rows="3" [(ngModel)]="question.optionsText" placeholder="One option on each line" aria-label="Options"></textarea>
+                <textarea rows="3" [(ngModel)]="question.optionsText" [placeholder]="i18n.t('One option on each line')" [attr.aria-label]="i18n.t('Options')"></textarea>
               }
-              <label class="check"><input type="checkbox" [(ngModel)]="question.required"> Required</label>
+              <label class="check"><input type="checkbox" [(ngModel)]="question.required"> {{ i18n.t('Required') }}</label>
             </li>
           }
         </ol>
         <div class="chip-row mx-row-gap">
-          @for (type of types; track type.key) { <button type="button" class="chip" (click)="addQuestion(type.key)"><i class="bi" [class]="type.icon"></i> {{ type.label }}</button> }
+          @for (type of types; track type.key) { <button type="button" class="chip" (click)="addQuestion(type.key)"><i class="bi" [class]="type.icon"></i> {{ i18n.t(type.label) }}</button> }
         </div>
       }
       <footer modalFooter class="md-foot">
-        <button type="button" class="btn btn-ghost" (click)="draft = null">Cancel</button>
-        <button type="button" class="btn btn-primary" (click)="saveDraft(false)" [disabled]="busy"><i class="bi bi-save"></i> Save draft</button>
-        <button type="button" class="btn btn-gold" (click)="saveDraft(true)" [disabled]="busy"><i class="bi bi-send"></i> Save and open</button>
+        <button type="button" class="btn btn-ghost" (click)="draft = null">{{ i18n.t('Cancel') }}</button>
+        <button type="button" class="btn btn-primary" (click)="saveDraft(false)" [disabled]="busy"><i class="bi bi-save"></i> {{ i18n.t('Save draft') }}</button>
+        <button type="button" class="btn btn-gold" (click)="saveDraft(true)" [disabled]="busy"><i class="bi bi-send"></i> {{ i18n.t('Save and open') }}</button>
       </footer>
     </app-modal>
 
@@ -230,7 +231,7 @@ const PULSE: Array<[QuestionType, string, string[]]> = [
                 }
                 @if (question.texts) {
                   <ul class="mx-quotes">
-                    @for (item of question.texts; track $index) { <li>“{{ item.text }}”@if (item.by) { <small> · {{ item.by }}</small> }</li> } @empty { <li class="muted">No written answers.</li> }
+                    @for (item of question.texts; track $index) { <li>“{{ item.text }}”@if (item.by) { <small> · {{ item.by }}</small> }</li> } @empty { <li class="muted">{{ i18n.t('No written answers.') }}</li> }
                   </ul>
                 }
               </section>
@@ -238,11 +239,12 @@ const PULSE: Array<[QuestionType, string, string[]]> = [
           </div>
         }
       }
-      <footer modalFooter class="md-foot"><button type="button" class="btn btn-ghost" (click)="results = null">Close</button></footer>
+      <footer modalFooter class="md-foot"><button type="button" class="btn btn-ghost" (click)="results = null">{{ i18n.t('Close') }}</button></footer>
     </app-modal>
   `,
 })
 export class SurveysComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly sweet = inject(Sweet);
   private readonly toast = inject(Toast);

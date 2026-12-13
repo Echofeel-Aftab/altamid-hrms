@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../core/api.service';
 import { DataColumn, DataTableComponent, RowActionsDirective } from '../shared/data-table.component';
 import { Sweet } from '../shared/sweet';
+import { I18n } from '../core/i18n';
 
 interface MonthRow {
   employeeId: string;
@@ -37,16 +38,16 @@ interface PayAccount { id: string; label: string; bank: string; mask: string; is
     <section class="card pm-card">
       <div class="pm-head">
         <div>
-          <h2><i class="bi bi-calendar2-check"></i> Payroll month</h2>
-          <p class="muted">Start every slip from the CTC, check paid and loss of pay days from attendance, publish together, then lock the month and download the bank file.</p>
+          <h2><i class="bi bi-calendar2-check"></i> {{ i18n.t('Payroll month') }}</h2>
+          <p class="muted">{{ i18n.t('Start every slip from the CTC, check paid and loss of pay days from attendance, publish together, then lock the month and download the bank file.') }}</p>
         </div>
         <label class="pm-month">
-          <span>Month</span>
-          <input type="month" [(ngModel)]="month" (ngModelChange)="load()" aria-label="Payroll month" />
+          <span>{{ i18n.t('Month') }}</span>
+          <input type="month" [(ngModel)]="month" (ngModelChange)="load()" [attr.aria-label]="i18n.t('Payroll month')" />
         </label>
       </div>
       @if (loading && !board) {
-        <div class="dt-skeleton" aria-busy="true" aria-label="Loading payroll month">
+        <div class="dt-skeleton" aria-busy="true" [attr.aria-label]="i18n.t('Loading payroll month')">
           @for (row of [1,2,3,4,5]; track row) {
             <div class="dt-skeleton-row">
               <span class="skeleton skeleton-line is-mid"></span>
@@ -60,51 +61,51 @@ interface PayAccount { id: string; label: string; bank: string; mask: string; is
       }
       @if (board) {
         <div class="pm-tiles">
-          <div class="pm-tile"><span>People</span><strong>{{ board.totals.people }}</strong></div>
-          <div class="pm-tile"><span>CTC entered</span><strong>{{ board.totals.withCtc }}</strong></div>
-          <div class="pm-tile"><span>Draft slips</span><strong>{{ board.totals.drafts }}</strong></div>
-          <div class="pm-tile"><span>Published</span><strong>{{ board.totals.published }}</strong></div>
+          <div class="pm-tile"><span>{{ i18n.t('People') }}</span><strong>{{ board.totals.people }}</strong></div>
+          <div class="pm-tile"><span>{{ i18n.t('CTC entered') }}</span><strong>{{ board.totals.withCtc }}</strong></div>
+          <div class="pm-tile"><span>{{ i18n.t('Draft slips') }}</span><strong>{{ board.totals.drafts }}</strong></div>
+          <div class="pm-tile"><span>{{ i18n.t('Published') }}</span><strong>{{ board.totals.published }}</strong></div>
           <div class="pm-tile" [class.is-locked]="board.locked">
-            <span>Month</span>
-            <strong>{{ board.locked ? 'Locked' : 'Open' }}</strong>
+            <span>{{ i18n.t('Month') }}</span>
+            <strong>{{ board.locked ? i18n.t('Locked') : i18n.t('Open') }}</strong>
           </div>
         </div>
         @if (board.locked) {
-          <p class="pm-note"><i class="bi bi-lock"></i> Locked by {{ board.locked.by || 'payroll' }} on {{ when(board.locked.at) }}. Slips cannot change until the month is reopened.</p>
+          <p class="pm-note"><i class="bi bi-lock"></i> {{ i18n.t('Locked by') }} {{ board.locked.by || i18n.t('payroll') }} {{ i18n.t('on') }} {{ when(board.locked.at) }}. {{ i18n.t('Slips cannot change until the month is reopened.') }}</p>
         } @else if (!board.finished) {
-          <p class="pm-note"><i class="bi bi-info-circle"></i> {{ board.label }} is not over yet. Absence and unpaid leave are counted up to today, and the rest of the month is assumed paid.</p>
+          <p class="pm-note"><i class="bi bi-info-circle"></i> {{ board.label }} {{ i18n.t('is not over yet. Absence and unpaid leave are counted up to today, and the rest of the month is assumed paid.') }}</p>
         }
         @if (holidayHints()) {
-          <p class="pm-note"><i class="bi bi-brightness-high"></i> {{ holidayHints() }} person(s) have approved holiday work. Open each slip and add an earning line using the holiday pay multiplier from Rules.</p>
+          <p class="pm-note"><i class="bi bi-brightness-high"></i> {{ holidayHints() }} {{ i18n.t('person(s) have approved holiday work. Open each slip and add an earning line using the holiday pay multiplier from Rules.') }}</p>
         }
         <div class="actions pm-actions">
           @if (!board.locked) {
             <button type="button" class="btn btn-primary" (click)="start()" [disabled]="busy || !startable()">
-              <i class="bi bi-magic"></i> Start {{ startable() }} draft slip(s) from CTC
+              <i class="bi bi-magic"></i> {{ i18n.t('Start') }} {{ startable() }} {{ i18n.t('draft slip(s) from CTC') }}
             </button>
             <button type="button" class="btn btn-ghost" (click)="publish()" [disabled]="busy || !board.totals.drafts">
-              <i class="bi bi-send-check"></i> Publish {{ board.totals.drafts }} draft(s)
+              <i class="bi bi-send-check"></i> {{ i18n.t('Publish') }} {{ board.totals.drafts }} {{ i18n.t('draft(s)') }}
             </button>
             <button type="button" class="btn btn-ghost" (click)="lock(true)" [disabled]="busy || !board.totals.published || board.totals.drafts > 0">
-              <i class="bi bi-lock"></i> Lock month
+              <i class="bi bi-lock"></i> {{ i18n.t('Lock month') }}
             </button>
           } @else {
-            <button type="button" class="btn btn-ghost" (click)="lock(false)" [disabled]="busy"><i class="bi bi-unlock"></i> Reopen month</button>
+            <button type="button" class="btn btn-ghost" (click)="lock(false)" [disabled]="busy"><i class="bi bi-unlock"></i> {{ i18n.t('Reopen month') }}</button>
           }
           @if (board.accounts.length > 1) {
-            <select class="pm-account" [(ngModel)]="accountId" aria-label="Pay from">
+            <select class="pm-account" [(ngModel)]="accountId" [attr.aria-label]="i18n.t('Pay from')">
               @for (account of board.accounts; track account.id) {
-                <option [value]="account.id">{{ account.label }} {{ account.mask }} · {{ account.published }} slip(s)</option>
+                <option [value]="account.id">{{ account.label }} {{ account.mask }} · {{ account.published }} {{ i18n.t('slip(s)') }}</option>
               }
             </select>
           }
           <button type="button" class="btn btn-ghost" (click)="bankFile()" [disabled]="busy || !board.totals.published || (board.accounts.length > 1 && !chosen()?.published)">
-            <i class="bi bi-bank"></i> Bank transfer file
+            <i class="bi bi-bank"></i> {{ i18n.t('Bank transfer file') }}
           </button>
         </div>
         <app-data-table tableId="payroll-month" title="People in the month" empty="Nobody was employed in this month." [rows]="board.rows" [columns]="columns" [loading]="loading">
           <ng-template appRowActions let-item>
-            <button type="button" class="btn btn-sm" (click)="open.emit(item.employeeId)"><i class="bi bi-pencil-square"></i> Open</button>
+            <button type="button" class="btn btn-sm" (click)="open.emit(item.employeeId)"><i class="bi bi-pencil-square"></i> {{ i18n.t('Open') }}</button>
           </ng-template>
         </app-data-table>
       }
@@ -112,6 +113,7 @@ interface PayAccount { id: string; label: string; bank: string; mask: string; is
   `,
 })
 export class PayrollMonthComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly sweet = inject(Sweet);
   @Output() readonly open = new EventEmitter<string>();
@@ -163,7 +165,7 @@ export class PayrollMonthComponent implements OnInit {
   }
 
   when(value: string): string {
-    return new Date(value).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return new Date(value).toLocaleString(this.i18n.locale(), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   }
 
   async load(): Promise<void> {
@@ -174,7 +176,7 @@ export class PayrollMonthComponent implements OnInit {
       if (!this.board.accounts.some((account) => account.id === this.accountId)) this.accountId = this.board.accounts.find((account) => account.isDefault)?.id || '';
     } catch (error) {
       this.board = null;
-      await this.sweet.error({ title: 'Payroll month not loaded', text: this.message(error) });
+      await this.sweet.error({ title: this.i18n.t('Payroll month not loaded'), text: this.message(error) });
     } finally {
       this.loading = false;
     }
@@ -183,7 +185,7 @@ export class PayrollMonthComponent implements OnInit {
   async start(): Promise<void> {
     const count = this.startable();
     const ok = await this.sweet.confirm({
-      title: `Start ${count} draft slip(s)?`,
+      title: this.i18n.t('Start') + ' ' + count + ' ' + this.i18n.t('draft slip(s) from CTC'),
       text: 'Each slip starts from the person’s CTC divided by 12, with paid and loss of pay days from attendance. Deductions such as PF, ESI, PT and TDS are not added. Enter them on each slip. Nothing is published.',
       confirmText: 'Start drafts',
     });
@@ -191,14 +193,14 @@ export class PayrollMonthComponent implements OnInit {
     await this.act(async () => {
       const result = await this.api.post<{ created: number; noCtc: number; month: MonthBoard }>('/v1/payroll/month/start', { month: this.month });
       this.board = result.month;
-      await this.sweet.success({ title: `${result.created} draft slip(s) started`, text: result.noCtc ? `${result.noCtc} person(s) have no CTC yet, so no slip was started for them.` : 'Open each person to add deductions, then publish.' });
+      await this.sweet.success({ title: result.created + ' ' + this.i18n.t('draft slip(s) started'), text: result.noCtc ? result.noCtc + ' ' + this.i18n.t('person(s) have no CTC yet, so no slip was started for them.') : this.i18n.t('Open each person to add deductions, then publish.') });
     });
   }
 
   async publish(): Promise<void> {
     if (!this.board) return;
     const ok = await this.sweet.confirm({
-      title: `Publish ${this.board.totals.drafts} slip(s) for ${this.board.label}?`,
+      title: this.i18n.t('Publish') + ' ' + this.board.totals.drafts + ' ' + this.i18n.t('slip(s) for') + ' ' + this.board.label,
       text: 'Each person will see their slip on My pay. If the payslip email is set to send automatically, it is emailed too.',
       confirmText: 'Publish',
     });
@@ -206,7 +208,7 @@ export class PayrollMonthComponent implements OnInit {
     await this.act(async () => {
       const result = await this.api.post<{ published: number; emailed: number; month: MonthBoard }>('/v1/payroll/month/publish', { month: this.month });
       this.board = result.month;
-      await this.sweet.success({ title: `${result.published} slip(s) published`, text: result.emailed ? `${result.emailed} emailed.` : 'No emails were sent.' });
+      await this.sweet.success({ title: result.published + ' ' + this.i18n.t('slip(s) published'), text: result.emailed ? result.emailed + ' ' + this.i18n.t('emailed.') : this.i18n.t('No emails were sent.') });
     });
   }
 
@@ -214,8 +216,8 @@ export class PayrollMonthComponent implements OnInit {
     if (!this.board) return;
     const ok = await this.sweet.confirm(
       locked
-        ? { title: `Lock ${this.board.label}?`, text: 'Slips for this month cannot be changed until someone with Payroll desk access reopens it. Reopening is recorded in the activity log.', confirmText: 'Lock month' }
-        : { title: `Reopen ${this.board.label}?`, text: 'Slips can be changed again. This is recorded in the activity log.', confirmText: 'Reopen', danger: true },
+        ? { title: this.i18n.t('Lock month') + ': ' + this.board.label, text: 'Slips for this month cannot be changed until someone with Payroll desk access reopens it. Reopening is recorded in the activity log.', confirmText: 'Lock month' }
+        : { title: this.i18n.t('Reopen month') + ': ' + this.board.label, text: 'Slips can be changed again. This is recorded in the activity log.', confirmText: 'Reopen', danger: true },
     );
     if (!ok) return;
     await this.act(async () => {
@@ -244,13 +246,13 @@ export class PayrollMonthComponent implements OnInit {
       await work();
       if (reload) this.changed.emit();
     } catch (error) {
-      await this.sweet.error({ title: 'That did not work', text: this.message(error) });
+      await this.sweet.error({ title: this.i18n.t('That did not work'), text: this.message(error) });
     } finally {
       this.busy = false;
     }
   }
 
   private message(error: unknown): string {
-    return error instanceof Error ? error.message : 'Try again.';
+    return error instanceof Error ? error.message : this.i18n.t('Try again.');
   }
 }

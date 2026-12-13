@@ -31,7 +31,7 @@ const SIDEBAR_KEY = 'altamid_hrms_sidebar';
   template: `
     <div class="app-shell" [class.nav-open]="open">
       <aside class="sidebar" (mouseover)="showFlyout($event)" (mouseout)="hideFlyout($event)">
-        <a class="sidebar-brand" routerLink="/" (click)="open = false" aria-label="Altamid HRMS & Payroll">
+        <a class="sidebar-brand" routerLink="/" (click)="open = false" [attr.aria-label]="i18n.t('Altamid HRMS & Payroll')">
           <span class="brand-mark"><img [src]="iconSrc" alt=""></span>
           <span class="brand-text">
             <strong>{{ brandName }}</strong>
@@ -73,7 +73,7 @@ const SIDEBAR_KEY = 'altamid_hrms_sidebar';
       @if (flyout) {
         <div class="nav-flyout" [style.top.px]="flyoutTop">{{ flyout }}</div>
       }
-      <button type="button" class="scrim" aria-label="Close menu" (click)="open = false"></button>
+      <button type="button" class="scrim" [attr.aria-label]="i18n.t('Close menu')" (click)="open = false"></button>
       <div class="workspace">
         <header class="topbar">
           <div class="topbar-left">
@@ -140,7 +140,7 @@ const SIDEBAR_KEY = 'altamid_hrms_sidebar';
                   <i class="bi bi-chevron-down"></i>
                 </button>
                 @if (outletOpen) {
-                  <div class="outlet-menu" role="listbox" aria-label="Switch outlet">
+                  <div class="outlet-menu" role="listbox" [attr.aria-label]="i18n.t('Switch outlet')">
                     @if (store.me?.outlets?.master) {
                       <button type="button" role="option" [attr.aria-selected]="!store.me?.outlets?.current" [class.is-on]="!store.me?.outlets?.current" (click)="switchOutlet('all')">
                         <i class="bi bi-diagram-3"></i> All outlets
@@ -172,11 +172,11 @@ const SIDEBAR_KEY = 'altamid_hrms_sidebar';
                 </div>
               }
             </div>
-            <button type="button" class="icon-btn" (click)="toggleTheme()" [attr.aria-label]="dark ? 'Switch to light mode' : 'Switch to dark mode'">
+            <button type="button" class="icon-btn" (click)="toggleTheme()" [attr.aria-label]="dark ? i18n.t('Switch to light mode') : i18n.t('Switch to dark mode')">
               <i class="bi" [class.bi-sun-fill]="dark" [class.bi-moon-stars-fill]="!dark"></i>
             </button>
             <div class="notify-drop" (click)="$event.stopPropagation()">
-              <button type="button" class="icon-btn" (click)="toggleNotes()" [attr.aria-expanded]="notesOpen" aria-label="Notifications" title="Notifications">
+              <button type="button" class="icon-btn" (click)="toggleNotes()" [attr.aria-expanded]="notesOpen" [attr.aria-label]="i18n.t('Notifications')" [attr.title]="i18n.t('Notifications')">
                 <i class="bi bi-bell"></i>
                 <span class="notify-count" [class.is-zero]="unread < 1">{{ unread > 9 ? '9+' : unread }}</span>
               </button>
@@ -257,7 +257,7 @@ const SIDEBAR_KEY = 'altamid_hrms_sidebar';
             <h2><i class="bi bi-grid-3x3-gap-fill"></i> {{ i18n.t('All modules') }}</h2>
             <p>{{ i18n.t('Pin up to 12 pages to keep them at the top of the menu.') }}</p>
           </div>
-          <button type="button" class="icon-btn" (click)="launchOpen = false" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+          <button type="button" class="icon-btn" (click)="launchOpen = false" [attr.aria-label]="i18n.t('Close')"><i class="bi bi-x-lg"></i></button>
         </header>
         <div class="launch-search">
           <i class="bi bi-search"></i>

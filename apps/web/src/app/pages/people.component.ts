@@ -6,24 +6,25 @@ import { Person } from '../core/models';
 import { SessionStore } from '../core/session.store';
 import { DataColumn, DataTableComponent } from '../shared/data-table.component';
 import { ListingFilterItem, ListingFiltersComponent } from '../shared/listing-filters.component';
+import { I18n } from '../core/i18n';
 
 @Component({
   selector: 'app-people',
   imports: [FormsModule, RouterLink, DataTableComponent, ListingFiltersComponent],
   template: `
     <div class="page-head">
-      <div><span class="page-mark" aria-hidden="true"><i class="bi bi-people"></i></span><p class="eyebrow">Directory</p><h1>People</h1><p class="muted">The first 100 records load. Search to find anyone in a larger company.</p></div>
-      @if (canOpen && canEdit) { <div class="actions"><a class="btn btn-ghost" routerLink="/people/import"><i class="bi bi-file-earmark-arrow-up"></i> Import</a><a class="btn btn-primary" routerLink="/people/new"><i class="bi bi-person-plus"></i> Add a person</a></div> }
+      <div><span class="page-mark" aria-hidden="true"><i class="bi bi-people"></i></span><p class="eyebrow">{{ i18n.t('Directory') }}</p><h1>{{ i18n.t('People') }}</h1><p class="muted">{{ i18n.t('The first 100 records load. Search to find anyone in a larger company.') }}</p></div>
+      @if (canOpen && canEdit) { <div class="actions"><a class="btn btn-ghost" routerLink="/people/import"><i class="bi bi-file-earmark-arrow-up"></i> {{ i18n.t('Import') }}</a><a class="btn btn-primary" routerLink="/people/new"><i class="bi bi-person-plus"></i> {{ i18n.t('Add a person') }}</a></div> }
     </div>
     @if (!canOpen) {
-      <section class="card"><h2><i class="bi bi-people"></i> People</h2><p class="muted">The company directory is turned off for your role.</p></section>
+      <section class="card"><h2><i class="bi bi-people"></i> {{ i18n.t('People') }}</h2><p class="muted">{{ i18n.t('The company directory is turned off for your role.') }}</p></section>
     } @else {
     @if (error) { <p class="form-error">{{ error }}</p> }
     <app-data-table tableId="people" empty="No one matches that filter." [rows]="people" [columns]="columns" [loading]="loading">
       <div tableFilter class="people-toolbar-filters">
-        <label class="sr" for="people-q">Directory search</label>
-        <input id="people-q" class="listing-bar-filter is-search" [(ngModel)]="query" placeholder="Name, code, or department" (keyup.enter)="load()">
-        <button class="btn btn-ghost btn-sm" type="button" (click)="load()"><i class="bi bi-search"></i> Search</button>
+        <label class="sr" for="people-q">{{ i18n.t('Directory search') }}</label>
+        <input id="people-q" class="listing-bar-filter is-search" [(ngModel)]="query" [placeholder]="i18n.t('Name, code, or department')" (keyup.enter)="load()">
+        <button class="btn btn-ghost btn-sm" type="button" (click)="load()"><i class="bi bi-search"></i> {{ i18n.t('Search') }}</button>
         <app-listing-filters
           storageKey="people"
           [catalog]="filterCatalog"
@@ -36,6 +37,7 @@ import { ListingFilterItem, ListingFiltersComponent } from '../shared/listing-fi
   `,
 })
 export class PeopleComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly store = inject(SessionStore);
   people: Person[] = [];
@@ -116,7 +118,7 @@ export class PeopleComponent implements OnInit {
       this.people = data.people;
       this.departments = data.departments;
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not load people.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not load people.');
     } finally {
       this.loading = false;
     }

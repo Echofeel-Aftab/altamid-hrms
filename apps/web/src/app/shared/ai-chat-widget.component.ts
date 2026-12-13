@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AiStatusService } from '../core/ai-status.service';
 import { ApiService } from '../core/api.service';
+import { I18n } from '../core/i18n';
 
 interface ChatLine {
   role: 'user' | 'assistant';
@@ -34,25 +35,25 @@ interface Boot {
   imports: [FormsModule],
   template: `
     @if (ready()) {
-      <button type="button" class="ai-chat-fab" (click)="toggle()" aria-label="Open assistant">
+      <button type="button" class="ai-chat-fab" (click)="toggle()" [attr.aria-label]="i18n.t('Open assistant')">
         <i class="bi bi-stars"></i>
       </button>
     }
     @if (ready() && open()) {
-      <section class="ai-chat-panel card" aria-label="Assistant">
+      <section class="ai-chat-panel card" [attr.aria-label]="i18n.t('Assistant')">
         <header class="ai-chat-head">
           <div>
-            <strong>HRMS assistant</strong>
+            <strong>{{ i18n.t('HRMS assistant') }}</strong>
             <small class="muted">{{ statusLabel() }}</small>
           </div>
           <div class="ai-chat-head-actions">
             @if (chips().length && ready()) {
               <button type="button" class="btn btn-ghost btn-sm" (click)="showChips.set(!showChips())" [attr.aria-expanded]="showChips()">
                 <i class="bi bi-lightbulb"></i>
-                {{ showChips() ? 'Hide tips' : 'Tips' }}
+                {{ showChips() ? i18n.t('Hide tips') : i18n.t('Tips') }}
               </button>
             }
-            <button type="button" class="icon-btn" (click)="toggle()" aria-label="Close assistant"><i class="bi bi-x-lg"></i></button>
+            <button type="button" class="icon-btn" (click)="toggle()" [attr.aria-label]="i18n.t('Close assistant')"><i class="bi bi-x-lg"></i></button>
           </div>
         </header>
         @if (chips().length && ready() && showChips()) {
@@ -73,16 +74,16 @@ interface Boot {
               <strong>{{ confirm()!.summary }}</strong>
               @if (confirm()!.hint) { <p class="muted small">{{ confirm()!.hint }}</p> }
               <div class="ai-confirm-actions">
-                <button type="button" class="btn btn-gold btn-sm" (click)="confirmYes()" [disabled]="busy()">Confirm</button>
-                <button type="button" class="btn btn-ghost btn-sm" (click)="confirmNo()" [disabled]="busy()">Cancel</button>
+                <button type="button" class="btn btn-gold btn-sm" (click)="confirmYes()" [disabled]="busy()">{{ i18n.t('Confirm') }}</button>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="confirmNo()" [disabled]="busy()">{{ i18n.t('Cancel') }}</button>
               </div>
             </div>
           }
-          @if (busy()) { <p class="ai-chat-line muted">Thinking…</p> }
+          @if (busy()) { <p class="ai-chat-line muted">{{ i18n.t('Thinking…') }}</p> }
         </div>
         <form class="ai-chat-compose" (ngSubmit)="send()">
-          <textarea rows="2" [(ngModel)]="draft" name="draft" placeholder="Ask about rules, people, reports…" [disabled]="busy() || !ready()" (keydown.enter)="onEnter($event)"></textarea>
-          <button class="btn btn-gold ai-chat-send" type="submit" [disabled]="busy() || !ready() || !draft.trim()" aria-label="Send">
+          <textarea rows="2" [(ngModel)]="draft" name="draft" [placeholder]="i18n.t('Ask about rules, people, reports…')" [disabled]="busy() || !ready()" (keydown.enter)="onEnter($event)"></textarea>
+          <button class="btn btn-gold ai-chat-send" type="submit" [disabled]="busy() || !ready() || !draft.trim()" [attr.aria-label]="i18n.t('Send')">
             <i class="bi bi-send"></i>
           </button>
         </form>
@@ -91,6 +92,7 @@ interface Boot {
   `,
 })
 export class AiChatWidgetComponent implements OnInit, OnDestroy {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
   private readonly aiStatus = inject(AiStatusService);

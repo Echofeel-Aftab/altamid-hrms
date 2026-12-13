@@ -1,6 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../core/api.service';
+import { I18n } from '../core/i18n';
 import { dayLabel, errorText, inr } from '../shared/kit';
 import { Sweet } from '../shared/sweet';
 import { Toast } from '../shared/toast';
@@ -33,9 +34,9 @@ const KIND_LABEL: Record<Kind, string> = { insurance: 'Insurance', wellness: 'We
     <div class="page-head">
       <div>
         <span class="page-mark" aria-hidden="true"><i class="bi bi-gift"></i></span>
-        <p class="eyebrow">My pay</p>
-        <h1>Total rewards</h1>
-        <p class="lede">Cash pay, company contributions, benefits and paid time off — the full picture of what you earn.</p>
+        <p class="eyebrow">{{ i18n.t('My pay') }}</p>
+        <h1>{{ i18n.t('Total rewards') }}</h1>
+        <p class="lede">{{ i18n.t('Cash pay, company contributions, benefits and paid time off — the full picture of what you earn.') }}</p>
       </div>
     </div>
     @if (error) { <p class="form-error">{{ error }}</p> }
@@ -44,24 +45,24 @@ const KIND_LABEL: Record<Kind, string> = { insurance: 'Insurance', wellness: 'We
       <div class="rw-rail">
         @if (view.canDesk) {
           <div class="seg-mini mx-tabs" role="tablist">
-            <button type="button" role="tab" [class.is-active]="tab === 'statement'" (click)="tab = 'statement'"><i class="bi bi-receipt"></i> Statement</button>
-            <button type="button" role="tab" [class.is-active]="tab === 'setup'" (click)="openSetup()"><i class="bi bi-gear"></i> Benefits setup</button>
+            <button type="button" role="tab" [class.is-active]="tab === 'statement'" (click)="tab = 'statement'"><i class="bi bi-receipt"></i> {{ i18n.t('Statement') }}</button>
+            <button type="button" role="tab" [class.is-active]="tab === 'setup'" (click)="openSetup()"><i class="bi bi-gear"></i> {{ i18n.t('Benefits setup') }}</button>
           </div>
         } @else {
-          <span class="rw-rail-label"><i class="bi bi-receipt"></i> Your statement</span>
+          <span class="rw-rail-label"><i class="bi bi-receipt"></i> {{ i18n.t('Your statement') }}</span>
         }
         <div class="rw-rail-actions">
           @if (view.canDesk && tab === 'statement') {
             <label class="rw-who">
-              <span class="sr">Person</span>
-              <select [ngModel]="personId" (ngModelChange)="pick($event)" aria-label="Show the statement for">
-                <option value="">My statement</option>
+              <span class="sr">{{ i18n.t('Person') }}</span>
+              <select [ngModel]="personId" (ngModelChange)="pick($event)" [attr.aria-label]="i18n.t('Show the statement for')">
+                <option value="">{{ i18n.t('My statement') }}</option>
                 @for (person of view.people; track person.id) { <option [value]="person.id">{{ person.name }} · {{ person.code }}</option> }
               </select>
             </label>
           }
           @if (tab === 'statement' && view.statement) {
-            <button type="button" class="btn btn-gold btn-sm" (click)="download()" [disabled]="busy"><i class="bi bi-file-earmark-pdf"></i> Statement PDF</button>
+            <button type="button" class="btn btn-gold btn-sm" (click)="download()" [disabled]="busy"><i class="bi bi-file-earmark-pdf"></i> {{ i18n.t('Statement PDF') }}</button>
           }
         </div>
       </div>
@@ -74,29 +75,29 @@ const KIND_LABEL: Record<Kind, string> = { insurance: 'Insurance', wellness: 'We
             <div class="rw-identity">
               <span class="rw-avatar" aria-hidden="true">{{ initials(s.person.name) }}</span>
               <div>
-                <p class="rw-kicker">Total rewards · FY {{ s.year }}</p>
+                <p class="rw-kicker">{{ i18n.t('Total rewards') }} · {{ i18n.t('FY') }} {{ s.year }}</p>
                 <h2 id="rw-total" class="rw-total">{{ money(s.total) }}</h2>
                 <p class="rw-person">{{ s.person.name }} · {{ s.person.code }}</p>
-                <p class="rw-role">{{ s.person.designation || 'Team member' }}@if (s.person.department) { · {{ s.person.department }} }</p>
+                <p class="rw-role">{{ s.person.designation || i18n.t('Team member') }}@if (s.person.department) { · {{ s.person.department }} }</p>
               </div>
             </div>
             <div class="rw-metrics">
               <article class="rw-metric">
-                <small>CTC</small>
+                <small>{{ i18n.t('CTC') }}</small>
                 <strong>{{ money(s.ctc) }}</strong>
-                @if (s.effectiveFrom) { <span>since {{ day(s.effectiveFrom) }}</span> }
+                @if (s.effectiveFrom) { <span>{{ i18n.t('since') }} {{ day(s.effectiveFrom) }}</span> }
               </article>
               @if (s.growth) {
                 <article class="rw-metric">
-                  <small>Growth</small>
+                  <small>{{ i18n.t('Growth') }}</small>
                   <strong class="is-up"><i class="bi bi-arrow-up-right"></i> {{ s.growth.percent }}%</strong>
-                  <span>from {{ money(s.growth.from) }}</span>
+                  <span>{{ i18n.t('from') }} {{ money(s.growth.from) }}</span>
                 </article>
               }
               <article class="rw-metric">
-                <small>Recognitions</small>
+                <small>{{ i18n.t('Recognitions') }}</small>
                 <strong><i class="bi bi-award"></i> {{ s.recognition }}</strong>
-                <span>this year</span>
+                <span>{{ i18n.t('this year') }}</span>
               </article>
             </div>
           </div>
@@ -105,7 +106,7 @@ const KIND_LABEL: Record<Kind, string> = { insurance: 'Insurance', wellness: 'We
               <div class="rw-stack" role="img" [attr.aria-label]="stackLabel(s)">
                 @for (block of counted(s); track block.key) {
                   @if (block.total) {
-                    <span [class]="'rw-stack-part ' + look(block.key).tone" [style.flex-grow]="block.total" [title]="block.label + ': ' + money(block.total)"></span>
+                    <span [class]="'rw-stack-part ' + look(block.key).tone" [style.flex-grow]="block.total" [title]="i18n.t(block.label) + ': ' + money(block.total)"></span>
                   }
                 }
               </div>
@@ -114,7 +115,7 @@ const KIND_LABEL: Record<Kind, string> = { insurance: 'Insurance', wellness: 'We
                   @if (block.total) {
                     <li>
                       <i [class]="'rw-dot ' + look(block.key).tone"></i>
-                      <span>{{ block.label }}</span>
+                      <span>{{ i18n.t(block.label) }}</span>
                       <b>{{ percent(block.total, s.total) }}%</b>
                       <em>{{ money(block.total) }}</em>
                     </li>
@@ -132,8 +133,8 @@ const KIND_LABEL: Record<Kind, string> = { insurance: 'Insurance', wellness: 'We
                 <header class="rw-block-head">
                   <span class="rw-block-ico" aria-hidden="true"><i class="bi" [class]="look(block.key).icon"></i></span>
                   <div>
-                    <h3>{{ block.label }}</h3>
-                    <p>{{ block.hint }}@if (block.key === 'time') { · for information only }</p>
+                    <h3>{{ i18n.t(block.label) }}</h3>
+                    <p>{{ i18n.t(block.hint) }}@if (block.key === 'time') { · {{ i18n.t('for information only') }} }</p>
                   </div>
                   @if (block.total) { <strong>{{ money(block.total) }}</strong> }
                 </header>
@@ -142,16 +143,16 @@ const KIND_LABEL: Record<Kind, string> = { insurance: 'Insurance', wellness: 'We
                     @for (line of block.lines; track $index) {
                       <li>
                         <span>
-                          {{ line.label }}
-                          @if (line.hint) { <small>{{ line.hint }}</small> }
+                          {{ i18n.t(line.label) }}
+                          @if (line.hint) { <small>{{ i18n.t(line.hint) }}</small> }
                         </span>
-                        <b [class.is-soft]="!line.amount">{{ line.amount ? money(line.amount) : line.text || 'Included' }}</b>
+                        <b [class.is-soft]="!line.amount">{{ line.amount ? money(line.amount) : line.text || i18n.t('Included') }}</b>
                       </li>
                     }
                   </ul>
                 }
                 @if (block.key === 'cash' && s.flex.length) {
-                  <p class="rw-flex"><i class="bi bi-sliders2"></i> Choice pay: {{ flexText(s) }}</p>
+                  <p class="rw-flex"><i class="bi bi-sliders2"></i> {{ i18n.t('Choice pay') }}: {{ flexText(s) }}</p>
                 }
               </section>
             }
@@ -159,35 +160,35 @@ const KIND_LABEL: Record<Kind, string> = { insurance: 'Insurance', wellness: 'We
         </div>
         @if (s.note) { <p class="mx-note"><i class="bi bi-info-circle"></i> {{ s.note }}</p> }
       } @else {
-        <section class="card empty-state"><i class="bi bi-gift"></i><h2>No statement yet</h2><p class="muted">Your statement appears once payroll publishes your salary structure.</p></section>
+        <section class="card empty-state"><i class="bi bi-gift"></i><h2>{{ i18n.t('No statement yet') }}</h2><p class="muted">{{ i18n.t('Your statement appears once payroll publishes your salary structure.') }}</p></section>
       }
     }
 
     @if (view && tab === 'setup' && setup) {
       <section class="card">
-        <div class="card-head"><h2><i class="bi bi-heart-pulse"></i> Benefits on every statement</h2></div>
-        <p class="muted">Add the yearly cost per person. Leave it at 0 to show the benefit as “Included”.</p>
+        <div class="card-head"><h2><i class="bi bi-heart-pulse"></i> {{ i18n.t('Benefits on every statement') }}</h2></div>
+        <p class="muted">{{ i18n.t('Add the yearly cost per person. Leave it at 0 to show the benefit as “Included”.') }}</p>
         <div class="table-responsive">
           <table class="mx-settle">
-            <thead><tr><th>Benefit</th><th>Hint</th><th>Type</th><th>Yearly value</th><th></th></tr></thead>
+            <thead><tr><th>{{ i18n.t('Benefit') }}</th><th>{{ i18n.t('Hint') }}</th><th>{{ i18n.t('Type') }}</th><th>{{ i18n.t('Yearly value') }}</th><th></th></tr></thead>
             <tbody>
               @for (item of setup.benefits; track $index) {
                 <tr>
-                  <td><input [(ngModel)]="item.label" maxlength="80" aria-label="Benefit"></td>
-                  <td><input [(ngModel)]="item.hint" maxlength="160" aria-label="Hint"></td>
-                  <td><select [(ngModel)]="item.kind" aria-label="Type">@for (kind of view.kinds; track kind) { <option [value]="kind">{{ kindLabel(kind) }}</option> }</select></td>
-                  <td><input type="number" min="0" class="mx-num" [(ngModel)]="item.annual" aria-label="Yearly value"></td>
-                  <td><button type="button" class="mx-x" (click)="setup.benefits.splice($index, 1)" aria-label="Remove"><i class="bi bi-trash"></i></button></td>
+                  <td><input [(ngModel)]="item.label" maxlength="80" [attr.aria-label]="i18n.t('Benefit')"></td>
+                  <td><input [(ngModel)]="item.hint" maxlength="160" [attr.aria-label]="i18n.t('Hint')"></td>
+                  <td><select [(ngModel)]="item.kind" [attr.aria-label]="i18n.t('Type')">@for (kind of view.kinds; track kind) { <option [value]="kind">{{ kindLabel(kind) }}</option> }</select></td>
+                  <td><input type="number" min="0" class="mx-num" [(ngModel)]="item.annual" [attr.aria-label]="i18n.t('Yearly value')"></td>
+                  <td><button type="button" class="mx-x" (click)="setup.benefits.splice($index, 1)" [attr.aria-label]="i18n.t('Remove')"><i class="bi bi-trash"></i></button></td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
-        <label for="rw-note">Note at the bottom of every statement</label>
+        <label for="rw-note">{{ i18n.t('Note at the bottom of every statement') }}</label>
         <textarea id="rw-note" rows="2" maxlength="600" [(ngModel)]="setup.note"></textarea>
         <div class="actions mx-savebar">
-          <button type="button" class="btn btn-ghost" (click)="addBenefit()"><i class="bi bi-plus-lg"></i> Add a benefit</button>
-          <button type="button" class="btn btn-gold" (click)="saveSetup()" [disabled]="busy"><i class="bi bi-check2"></i> Save</button>
+          <button type="button" class="btn btn-ghost" (click)="addBenefit()"><i class="bi bi-plus-lg"></i> {{ i18n.t('Add a benefit') }}</button>
+          <button type="button" class="btn btn-gold" (click)="saveSetup()" [disabled]="busy"><i class="bi bi-check2"></i> {{ i18n.t('Save') }}</button>
         </div>
       </section>
     }
@@ -197,6 +198,7 @@ export class RewardsComponent implements OnInit {
   private readonly api = inject(ApiService);
   private readonly sweet = inject(Sweet);
   private readonly toast = inject(Toast);
+  readonly i18n = inject(I18n);
   view: View | null = null;
   tab: 'statement' | 'setup' = 'statement';
   personId = '';
@@ -211,18 +213,18 @@ export class RewardsComponent implements OnInit {
       this.view = await this.api.get<View>('/v1/rewards' + (this.personId ? '?person=' + this.personId : ''));
       this.error = '';
     } catch (error) {
-      this.error = errorText(error, 'Could not load total rewards.');
+      this.error = errorText(error, this.i18n.t('Could not load total rewards.'));
     }
   }
 
   money(value: number): string { return inr(value); }
   day(value: string): string { return dayLabel(value); }
   look(key: string) { return BLOCK_LOOK[key] || BLOCK_LOOK['cash']; }
-  kindLabel(kind: Kind): string { return KIND_LABEL[kind]; }
+  kindLabel(kind: Kind): string { return this.i18n.t(KIND_LABEL[kind]); }
   counted(s: Statement): Block[] { return s.blocks.filter((block) => block.key !== 'time'); }
   percent(part: number, total: number): number { return total ? Math.round(part / total * 100) : 0; }
-  flexText(s: Statement): string { return s.flex.map((line) => `${line.label} ${this.money(line.amount)}`).join(', '); }
-  stackLabel(s: Statement): string { return this.counted(s).map((block) => `${block.label} ${this.percent(block.total, s.total)}%`).join(', '); }
+  flexText(s: Statement): string { return s.flex.map((line) => `${this.i18n.t(line.label)} ${this.money(line.amount)}`).join(', '); }
+  stackLabel(s: Statement): string { return this.counted(s).map((block) => `${this.i18n.t(block.label)} ${this.percent(block.total, s.total)}%`).join(', '); }
 
   initials(name: string): string {
     const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
@@ -242,9 +244,9 @@ export class RewardsComponent implements OnInit {
     this.busy = true;
     try {
       const blob = await this.api.blob('/v1/rewards/pdf' + (this.personId ? '?person=' + this.personId : ''));
-      await this.sweet.preview({ title: 'Total rewards statement', subtitle: `${s.person.name} · FY ${s.year}`, blob, fileName: `total-rewards-${s.person.code}-${s.year}.pdf` });
+      await this.sweet.preview({ title: this.i18n.t('Total rewards statement'), subtitle: `${s.person.name} · FY ${s.year}`, blob, fileName: `total-rewards-${s.person.code}-${s.year}.pdf` });
     } catch (error) {
-      this.toast.error(errorText(error, 'Could not make the statement.'));
+      this.toast.error(errorText(error, this.i18n.t('Could not make the statement.')));
     }
     this.busy = false;
   }
@@ -265,9 +267,9 @@ export class RewardsComponent implements OnInit {
       this.view = await this.api.post<View>('/v1/rewards/config', this.setup);
       this.setup = JSON.parse(JSON.stringify(this.view.config)) as Config;
       this.personId = '';
-      this.toast.success('Benefits saved. Every statement shows them now.');
+      this.toast.success(this.i18n.t('Benefits saved. Every statement shows them now.'));
     } catch (error) {
-      this.toast.error(errorText(error, 'Could not save the benefits.'));
+      this.toast.error(errorText(error, this.i18n.t('Could not save the benefits.')));
     }
     this.busy = false;
   }

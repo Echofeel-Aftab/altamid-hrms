@@ -1,5 +1,6 @@
 import { Component, Injectable, OnDestroy, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { I18n } from '../core/i18n';
 import { ModalComponent, ModalSize, ModalTone } from './modal.component';
 
 export type SweetKind = 'info' | 'success' | 'warning' | 'error' | 'question';
@@ -46,6 +47,7 @@ let serial = 0;
 @Injectable({ providedIn: 'root' })
 export class Sweet {
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly i18n = inject(I18n);
   readonly queue = signal<SweetItem[]>([]);
   private static guardsOn = false;
 
@@ -58,10 +60,15 @@ export class Sweet {
     if (Sweet.guardsOn || typeof window === 'undefined') return;
     Sweet.guardsOn = true;
     window.alert = (message?: string) => {
-      void this.info({ title: 'Notice', text: String(message ?? ''), confirmText: 'Got it' });
+      void this.info({ title: this.i18n.t('Notice'), text: String(message ?? ''), confirmText: this.i18n.t('Got it') });
     };
     window.confirm = ((message?: string) => {
-      void this.confirm({ title: 'Please confirm', text: String(message ?? ''), confirmText: 'Continue', cancelText: 'Cancel' });
+      void this.confirm({
+        title: this.i18n.t('Please confirm'),
+        text: String(message ?? ''),
+        confirmText: this.i18n.t('Continue'),
+        cancelText: this.i18n.t('Cancel'),
+      });
       // Native confirm is sync; callers must use Sweet.confirm instead. Returning false refuses the unsafe path.
       return false;
     }) as typeof window.confirm;
@@ -80,7 +87,12 @@ export class Sweet {
   }
 
   confirm(options: SweetOptions | string): Promise<boolean> {
-    return this.push('confirm', { kind: 'question', confirmText: 'Yes, continue', cancelText: 'Cancel', ...this.wrap(options) });
+    return this.push('confirm', {
+      kind: 'question',
+      confirmText: this.i18n.t('Yes, continue'),
+      cancelText: this.i18n.t('Cancel'),
+      ...this.wrap(options),
+    });
   }
 
   async preview(options: PreviewOptions): Promise<void> {
@@ -118,7 +130,17 @@ export class Sweet {
   }
 
   private wrap(options: SweetOptions | string): SweetOptions {
-    return typeof options === 'string' ? { title: options } : options;
+    if (typeof options === 'string') return { title: this.i18n.t(options) };
+    return {
+      ...options,
+      title: this.i18n.t(options.title),
+      text: options.text ? this.i18n.t(options.text) : options.text,
+      confirmText: options.confirmText ? this.i18n.t(options.confirmText) : options.confirmText,
+      cancelText: options.cancelText ? this.i18n.t(options.cancelText) : options.cancelText,
+      pointsTitle: options.pointsTitle ? this.i18n.t(options.pointsTitle) : options.pointsTitle,
+      points: options.points?.map((point) => this.i18n.t(point)),
+      rows: options.rows?.map((row) => ({ ...row, label: this.i18n.t(row.label) })),
+    };
   }
 
   private push(mode: SweetItem['mode'], options: SweetOptions & { preview?: SweetItem['preview'] }): Promise<boolean> {
@@ -141,15 +163,15 @@ export class Sweet {
               @case ('image') { <img [src]="file.safe" [alt]="item.title"> }
               @case ('text') { <pre>{{ file.text }}</pre> }
               @default {
-                <div class="sw-none"><i class="bi bi-file-earmark"></i><strong>This file cannot be shown here</strong><p class="muted">Download it to open it on your computer.</p></div>
+                <div class="sw-none"><i class="bi bi-file-earmark"></i><strong>{{ i18n.t('This file cannot be shown here') }}</strong><p class="muted">{{ i18n.t('Download it to open it on your computer.') }}</p></div>
               }
             }
           </div>
           <footer modalFooter class="md-foot">
-            <span class="muted md-foot-note"><i class="bi bi-shield-lock"></i> Opened privately in your browser</span>
-            <a class="btn btn-ghost" [href]="file.safe" [attr.download]="file.fileName"><i class="bi bi-download"></i> Download</a>
-            @if (file.type === 'pdf') { <a class="btn btn-ghost" [href]="file.safe" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> New tab</a> }
-            <button type="button" class="btn btn-primary" (click)="sweet.settle(item.id, false)">Close</button>
+            <span class="muted md-foot-note"><i class="bi bi-shield-lock"></i> {{ i18n.t('Opened privately in your browser') }}</span>
+            <a class="btn btn-ghost" [href]="file.safe" [attr.download]="file.fileName"><i class="bi bi-download"></i> {{ i18n.t('Download') }}</a>
+            @if (file.type === 'pdf') { <a class="btn btn-ghost" [href]="file.safe" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> {{ i18n.t('New tab') }}</a> }
+            <button type="button" class="btn btn-primary" (click)="sweet.settle(item.id, false)">{{ i18n.t('Close') }}</button>
           </footer>
         </app-modal>
       } @else {
@@ -172,10 +194,10 @@ export class Sweet {
           </div>
           <footer modalFooter class="md-foot is-center">
             @if (item.mode === 'confirm') {
-              <button type="button" class="btn btn-ghost" (click)="sweet.settle(item.id, false)">{{ item.cancelText || 'Cancel' }}</button>
-              <button type="button" class="btn" [class.btn-primary]="!item.danger" [class.btn-danger-solid]="item.danger" (click)="sweet.settle(item.id, true)" autofocus>{{ item.confirmText || 'Yes, continue' }}</button>
+              <button type="button" class="btn btn-ghost" (click)="sweet.settle(item.id, false)">{{ item.cancelText || i18n.t('Cancel') }}</button>
+              <button type="button" class="btn" [class.btn-primary]="!item.danger" [class.btn-danger-solid]="item.danger" (click)="sweet.settle(item.id, true)" autofocus>{{ item.confirmText || i18n.t('Yes, continue') }}</button>
             } @else {
-              <button type="button" class="btn btn-primary" (click)="sweet.settle(item.id, true)" autofocus>{{ item.confirmText || 'Got it' }}</button>
+              <button type="button" class="btn btn-primary" (click)="sweet.settle(item.id, true)" autofocus>{{ item.confirmText || i18n.t('Got it') }}</button>
             }
           </footer>
         </app-modal>
@@ -185,6 +207,7 @@ export class Sweet {
 })
 export class SweetHostComponent implements OnDestroy {
   readonly sweet = inject(Sweet);
+  readonly i18n = inject(I18n);
 
   ngOnDestroy(): void {
     for (const item of this.sweet.queue()) this.sweet.settle(item.id, false);

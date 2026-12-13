@@ -5,6 +5,7 @@ import { Announcement, Org, when } from '../core/models';
 import { SessionStore } from '../core/session.store';
 import { RichEditorComponent, RichViewComponent } from '../shared/rich-editor.component';
 
+import { I18n } from '../core/i18n';
 type NewsTab = 'feed' | 'post';
 
 @Component({
@@ -14,72 +15,72 @@ type NewsTab = 'feed' | 'post';
     <div class="page-head">
       <div>
         <span class="page-mark" aria-hidden="true"><i class="bi bi-megaphone"></i></span>
-        <p class="eyebrow">Company</p>
-        <h1>Announcements</h1>
+        <p class="eyebrow">{{ i18n.t('Company') }}</p>
+        <h1>{{ i18n.t('Announcements') }}</h1>
         <p class="lede">{{ tabLede }}</p>
       </div>
     </div>
-    @if (error) { <p class="form-error">{{ error }}</p> }
+    @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
 
-    <div class="seg-tabs page-tabs" role="tablist" aria-label="Announcement sections">
+    <div class="seg-tabs page-tabs" role="tablist" [attr.aria-label]="i18n.t('Announcement sections')">
       <button type="button" role="tab" [attr.aria-selected]="tab === 'feed'" [class.is-on]="tab === 'feed'" (click)="setTab('feed')">
-        <i class="bi bi-collection"></i> Feed
+        <i class="bi bi-collection"></i> {{ i18n.t('Feed') }}
         @if (items.length) { <span class="chip">{{ items.length }}</span> }
       </button>
       @if (canPost) {
         <button type="button" role="tab" [attr.aria-selected]="tab === 'post'" [class.is-on]="tab === 'post'" (click)="setTab('post')">
-          <i class="bi bi-megaphone"></i> Post
+          <i class="bi bi-megaphone"></i> {{ i18n.t('Post') }}
         </button>
       }
     </div>
 
     @if (tab === 'post' && canPost) {
       <form class="card form-grid" (ngSubmit)="post()">
-        <h2><i class="bi bi-megaphone"></i> Post an announcement</h2>
-        <label for="title">Title</label>
+        <h2><i class="bi bi-megaphone"></i> {{ i18n.t('Post an announcement') }}</h2>
+        <label for="title">{{ i18n.t('Title') }}</label>
         <input id="title" name="title" [(ngModel)]="title" required>
-        <label for="body">Message</label>
-        <app-rich-editor inputId="body" name="body" label="Message" placeholder="Write the announcement. Use headings, lists, and links." [max]="4000" [(ngModel)]="body" required />
+        <label for="body">{{ i18n.t('Message') }}</label>
+        <app-rich-editor inputId="body" name="body" label="Message" [placeholder]="i18n.t('Write the announcement. Use headings, lists, and links.')" [max]="4000" [(ngModel)]="body" required />
         <div class="split">
           <div>
-            <label for="audience">Who sees it</label>
+            <label for="audience">{{ i18n.t('Who sees it') }}</label>
             <select id="audience" name="audience" [(ngModel)]="audience">
-              <option value="all">Everyone</option>
-              <option value="department">One department</option>
-              <option value="location">One location</option>
+              <option value="all">{{ i18n.t('Everyone') }}</option>
+              <option value="department">{{ i18n.t('One department') }}</option>
+              <option value="location">{{ i18n.t('One location') }}</option>
             </select>
           </div>
           <div>
-            <label for="expires">Expires, optional</label>
+            <label for="expires">{{ i18n.t('Expires, optional') }}</label>
             <input id="expires" name="expires" type="date" [(ngModel)]="expiresOn">
           </div>
         </div>
         @if (audience === 'department') {
-          <label for="department">Department</label>
+          <label for="department">{{ i18n.t('Department') }}</label>
           <select id="department" name="department" [(ngModel)]="departmentId">
             @for (item of org?.departments || []; track item.id) { <option [value]="item.id">{{ item.name }}</option> }
           </select>
         }
         @if (audience === 'location') {
-          <label for="location">Location</label>
+          <label for="location">{{ i18n.t('Location') }}</label>
           <select id="location" name="location" [(ngModel)]="locationId">
             @for (item of org?.locations || []; track item.id) { <option [value]="item.id">{{ item.name }}</option> }
           </select>
         }
-        <label class="check"><input type="checkbox" name="pinned" [(ngModel)]="pinned"> Pin to the top</label>
-        <button class="btn btn-primary" type="submit" [disabled]="busy">{{ busy ? 'Posting…' : 'Post' }}</button>
+        <label class="check"><input type="checkbox" name="pinned" [(ngModel)]="pinned"> {{ i18n.t('Pin to the top') }}</label>
+        <button class="btn btn-primary" type="submit" [disabled]="busy">{{ busy ? i18n.t('Posting…') : i18n.t('Post') }}</button>
       </form>
     }
 
     @if (tab === 'feed') {
       @if (!items.length) {
-        <section class="card"><p class="muted">No announcements yet.</p></section>
+        <section class="card"><p class="muted">{{ i18n.t('No announcements yet.') }}</p></section>
       }
       @for (item of items; track item.id) {
         <article class="card feed-item">
           <div class="row-between">
             <h2>{{ item.title }}</h2>
-            @if (item.pinned) { <span class="pill gold">Pinned</span> }
+            @if (item.pinned) { <span class="pill gold">{{ i18n.t('Pinned') }}</span> }
           </div>
           <app-rich-view [value]="item.body" />
           <small>{{ item.authorName }} · {{ posted(item.createdAt) }} · {{ item.audience }}</small>
@@ -89,6 +90,7 @@ type NewsTab = 'feed' | 'post';
   `,
 })
 export class NewsComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly store = inject(SessionStore);
   private readonly tabKey = 'altamid.news.tab';

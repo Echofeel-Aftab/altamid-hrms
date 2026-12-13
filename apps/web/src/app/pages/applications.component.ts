@@ -6,6 +6,7 @@ import { DataColumn, DataTableComponent, RowActionsDirective } from '../shared/d
 import { ListingFilterItem, ListingFiltersComponent } from '../shared/listing-filters.component';
 import { ModalComponent } from '../shared/modal.component';
 import { Sweet } from '../shared/sweet';
+import { I18n } from '../core/i18n';
 
 interface ApplicationRow {
   id: string;
@@ -63,13 +64,13 @@ export function scoreLabel(score: number | null | undefined): string {
     <div class="page-head">
       <div>
         <span class="page-mark" aria-hidden="true"><i class="bi bi-inboxes"></i></span>
-        <p class="eyebrow">HR</p>
-        <h1>Applications</h1>
-        <p class="muted">Resumes are read against the job description. Filter by match strength or skill, then open a candidate for highlights and AI notes.</p>
+        <p class="eyebrow">{{ i18n.t('HR') }}</p>
+        <h1>{{ i18n.t('Applications') }}</h1>
+        <p class="muted">{{ i18n.t('Resumes are read against the job description. Filter by match strength or skill, then open a candidate for highlights and AI notes.') }}</p>
       </div>
       <div class="actions">
-        <button type="button" class="btn btn-ghost" (click)="openRules()"><i class="bi bi-hourglass-split"></i> Reapply rules</button>
-        <a class="btn btn-ghost" routerLink="/hiring"><i class="bi bi-briefcase"></i> Jobs</a>
+        <button type="button" class="btn btn-ghost" (click)="openRules()"><i class="bi bi-hourglass-split"></i> {{ i18n.t('Reapply rules') }}</button>
+        <a class="btn btn-ghost" routerLink="/hiring"><i class="bi bi-briefcase"></i> {{ i18n.t('Jobs') }}</a>
       </div>
     </div>
     @if (error) { <p class="form-error">{{ error }}</p> }
@@ -78,7 +79,7 @@ export function scoreLabel(score: number | null | undefined): string {
       @for (tile of tiles(); track tile.key) {
         <button type="button" class="card bento-stat appl-stat" [class.is-on]="statusFilter === tile.key" (click)="pickStatusTile(tile.key)">
           <span class="bento-ico" [class]="'bento-ico ' + tile.tone"><i class="bi" [class]="tile.icon"></i></span>
-          <span class="muted">{{ tile.label }}</span>
+          <span class="muted">{{ i18n.t(tile.label) }}</span>
           <strong>{{ tile.count }}</strong>
         </button>
       }
@@ -86,9 +87,9 @@ export function scoreLabel(score: number | null | undefined): string {
 
     <app-data-table tableId="hiring-applications" title="Received" empty="No applications match." [rows]="filtered()" [columns]="columns" [loading]="loading">
       <div tableFilter>
-        <select class="listing-bar-filter" aria-label="Sort" [(ngModel)]="sortMode" (ngModelChange)="onSort()">
-          <option value="match">Best match</option>
-          <option value="newest">Newest</option>
+        <select class="listing-bar-filter" [attr.aria-label]="i18n.t('Sort')" [(ngModel)]="sortMode" (ngModelChange)="onSort()">
+          <option value="match">{{ i18n.t('Best match') }}</option>
+          <option value="newest">{{ i18n.t('Newest') }}</option>
         </select>
         <app-listing-filters
           storageKey="hiring-applications"
@@ -97,7 +98,7 @@ export function scoreLabel(score: number | null | undefined): string {
           (valuesChange)="onFilters($event)" />
       </div>
       <ng-template appRowActions let-item>
-        <a class="btn btn-sm" [routerLink]="['/hiring/applications', item.id]"><i class="bi bi-person-vcard"></i> Details</a>
+        <a class="btn btn-sm" [routerLink]="['/hiring/applications', item.id]"><i class="bi bi-person-vcard"></i> {{ i18n.t('Details') }}</a>
       </ng-template>
     </app-data-table>
 
@@ -106,41 +107,42 @@ export function scoreLabel(score: number | null | undefined): string {
         <form id="rules-form" class="rules-form" (ngSubmit)="saveRules()">
           <div class="form-cols">
             <div>
-              <label for="r-reject">After a rejection</label>
-              <div class="input-unit"><input id="r-reject" name="rejectDays" type="number" min="0" max="1095" [(ngModel)]="rules.rejectDays"><span>days</span></div>
+              <label for="r-reject">{{ i18n.t('After a rejection') }}</label>
+              <div class="input-unit"><input id="r-reject" name="rejectDays" type="number" min="0" max="1095" [(ngModel)]="rules.rejectDays"><span>{{ i18n.t('days') }}</span></div>
             </div>
             <div>
-              <label for="r-exit">After someone leaves</label>
-              <div class="input-unit"><input id="r-exit" name="exitDays" type="number" min="0" max="1095" [(ngModel)]="rules.exitDays"><span>days</span></div>
+              <label for="r-exit">{{ i18n.t('After someone leaves') }}</label>
+              <div class="input-unit"><input id="r-exit" name="exitDays" type="number" min="0" max="1095" [(ngModel)]="rules.exitDays"><span>{{ i18n.t('days') }}</span></div>
             </div>
           </div>
-          <p class="muted rules-hint">0 means no gap. People are matched on email or mobile number. A phone number shared by three or more people, such as an office line, is not used.</p>
-          <label class="check"><input type="checkbox" name="tell" [(ngModel)]="rules.tellApplicant"> Show the applicant a reply on the form</label>
-          <label for="r-message">Reply to the applicant</label>
+          <p class="muted rules-hint">{{ i18n.t('0 means no gap. People are matched on email or mobile number. A phone number shared by three or more people, such as an office line, is not used.') }}</p>
+          <label class="check"><input type="checkbox" name="tell" [(ngModel)]="rules.tellApplicant"> {{ i18n.t('Show the applicant a reply on the form') }}</label>
+          <label for="r-message">{{ i18n.t('Reply to the applicant') }}</label>
           <textarea id="r-message" name="message" rows="4" maxlength="600" [(ngModel)]="rules.message"></textarea>
-          <p class="muted rules-hint">Use {{ '{{' }}date{{ '}}' }} for the day they can apply again. {{ '{{' }}name{{ '}}' }} and {{ '{{' }}job{{ '}}' }} also work.</p>
+          <p class="muted rules-hint">{{ i18n.t('Use') }} {{ '{{' }}date{{ '}}' }} {{ i18n.t('for the day they can apply again.') }} {{ '{{' }}name{{ '}}' }} {{ i18n.t('and') }} {{ '{{' }}job{{ '}}' }} {{ i18n.t('also work.') }}</p>
           <div class="rules-mail" [class.is-on]="rules.emailAuto && rules.mailbox">
             <i class="bi" [class]="rules.emailAuto && rules.mailbox ? 'bi-envelope-check' : 'bi-envelope-slash'"></i>
             <div>
-              <strong>{{ rules.emailAuto && rules.mailbox ? 'The reply is also emailed' : 'The reply is not emailed' }}</strong>
+              <strong>{{ rules.emailAuto && rules.mailbox ? i18n.t('The reply is also emailed') : i18n.t('The reply is not emailed') }}</strong>
               <small class="muted">
-                @if (!rules.mailbox) { Add a mailbox in Settings → Email first. }
-                @if (rules.mailbox && !rules.emailAuto) { Turn on automatic sending for "Cooling period reply" in Settings → Templates. }
-                @if (rules.mailbox && rules.emailAuto) { It uses the "Cooling period reply" template in Settings → Templates. }
+                @if (!rules.mailbox) { {{ i18n.t('Add a mailbox in Settings → Email first.') }} }
+                @if (rules.mailbox && !rules.emailAuto) { {{ i18n.t('Turn on automatic sending for "Cooling period reply" in Settings → Templates.') }} }
+                @if (rules.mailbox && rules.emailAuto) { {{ i18n.t('It uses the "Cooling period reply" template in Settings → Templates.') }} }
               </small>
             </div>
           </div>
-          <p class="muted rules-hint">The application is still kept, marked Cooling period, so it shows in the person's history.</p>
+          <p class="muted rules-hint">{{ i18n.t("The application is still kept, marked Cooling period, so it shows in the person's history.") }}</p>
         </form>
       }
       <footer modalFooter class="md-foot">
-        <button type="button" class="btn btn-ghost" (click)="rulesOpen = false">Cancel</button>
-        <button type="submit" form="rules-form" class="btn btn-primary" [disabled]="savingRules || !rules"><i class="bi bi-check2"></i> {{ savingRules ? 'Saving…' : 'Save rules' }}</button>
+        <button type="button" class="btn btn-ghost" (click)="rulesOpen = false">{{ i18n.t('Cancel') }}</button>
+        <button type="submit" form="rules-form" class="btn btn-primary" [disabled]="savingRules || !rules"><i class="bi bi-check2"></i> {{ savingRules ? i18n.t('Saving…') : i18n.t('Save rules') }}</button>
       </footer>
     </app-modal>
   `,
 })
 export class ApplicationsComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly sweet = inject(Sweet);
   readonly statuses = APPLICATION_STATUSES;
@@ -324,7 +326,7 @@ export class ApplicationsComponent implements OnInit {
       this.rules = await this.api.get<HiringRules>('/v1/hiring/rules');
       this.rulesOpen = true;
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not load the rules.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not load the rules.');
     }
   }
 
@@ -341,15 +343,15 @@ export class ApplicationsComponent implements OnInit {
       this.rulesOpen = false;
       const on = this.rules.rejectDays || this.rules.exitDays;
       this.sweet.success({
-        title: 'Rules saved',
-        text: on ? 'New applications inside the gap are marked Cooling period.' : 'There is no gap now. Everyone can apply again at any time.',
+        title: this.i18n.t('Rules saved'),
+        text: on ? this.i18n.t('New applications inside the gap are marked Cooling period.') : this.i18n.t('There is no gap now. Everyone can apply again at any time.'),
         rows: [
-          { label: 'After a rejection', value: this.rules.rejectDays ? this.rules.rejectDays + ' days' : 'No gap' },
-          { label: 'After someone leaves', value: this.rules.exitDays ? this.rules.exitDays + ' days' : 'No gap' },
+          { label: this.i18n.t('After a rejection'), value: this.rules.rejectDays ? this.rules.rejectDays + ' ' + this.i18n.t('days') : this.i18n.t('No gap') },
+          { label: this.i18n.t('After someone leaves'), value: this.rules.exitDays ? this.rules.exitDays + ' ' + this.i18n.t('days') : this.i18n.t('No gap') },
         ],
       });
     } catch (error) {
-      this.sweet.error({ title: 'Rules not saved', text: error instanceof Error ? error.message : 'Try again.' });
+      this.sweet.error({ title: this.i18n.t('Rules not saved'), text: error instanceof Error ? error.message : this.i18n.t('Try again.') });
     } finally {
       this.savingRules = false;
     }
@@ -360,7 +362,7 @@ export class ApplicationsComponent implements OnInit {
   }
 
   received(row: ApplicationRow): string {
-    return new Date(row.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+    return new Date(row.createdAt).toLocaleString(this.i18n.locale(), { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
   }
 
   private async load(): Promise<void> {
@@ -370,7 +372,7 @@ export class ApplicationsComponent implements OnInit {
       const rows = await this.api.get<ApplicationRow[]>('/v1/hiring/applications');
       this.rows = (rows || []).map((row) => ({ ...row, skills: row.skills || [], repeat: row.repeat || { times: 0, rejected: 0, employee: '', sameName: 0 } }));
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not load applications.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not load applications.');
     } finally {
       this.loading = false;
     }

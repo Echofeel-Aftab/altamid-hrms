@@ -5,6 +5,7 @@ import { ApiService } from '../core/api.service';
 import { Sweet } from '../shared/sweet';
 import { RichEditorComponent, RichViewComponent } from '../shared/rich-editor.component';
 
+import { I18n } from '../core/i18n';
 interface WidgetRow { key: string; label: string; audience: string; visible: boolean }
 interface HelpRow { id: string; title: string; body: string; published: boolean; audience?: string; audienceLabel?: string }
 interface Handbook { id: string; title: string; version: string; fileName: string; publishedOn: string }
@@ -20,52 +21,52 @@ type LibraryTab = 'documents' | 'handbook' | 'help' | 'audience';
     <div class="page-head">
       <div>
         <span class="page-mark" aria-hidden="true"><i class="bi bi-journal-text"></i></span>
-        <p class="eyebrow">Company</p>
-        <h1>Library</h1>
+        <p class="eyebrow">{{ i18n.t('Company') }}</p>
+        <h1>{{ i18n.t('Library') }}</h1>
         <p class="lede">{{ tabLede }}</p>
       </div>
     </div>
-    @if (error) { <p class="form-error">{{ error }}</p> }
-    @if (ok) { <p class="form-ok">{{ ok }}</p> }
+    @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
+    @if (ok) { <p class="form-ok">{{ i18n.t(ok) }}</p> }
 
-    <div class="seg-tabs page-tabs" role="tablist" aria-label="Library sections">
+    <div class="seg-tabs page-tabs" role="tablist" [attr.aria-label]="i18n.t('Library sections')">
       <button type="button" role="tab" [attr.aria-selected]="tab === 'documents'" [class.is-on]="tab === 'documents'" (click)="setTab('documents')">
-        <i class="bi bi-folder2-open"></i> Documents
+        <i class="bi bi-folder2-open"></i> {{ i18n.t('Documents') }}
         @if (documents.length) { <span class="chip">{{ documents.length }}</span> }
       </button>
       @if (canEdit || visible) {
         <button type="button" role="tab" [attr.aria-selected]="tab === 'handbook'" [class.is-on]="tab === 'handbook'" (click)="setTab('handbook')">
-          <i class="bi bi-journal-bookmark"></i> Handbook
+          <i class="bi bi-journal-bookmark"></i> {{ i18n.t('Handbook') }}
         </button>
         <button type="button" role="tab" [attr.aria-selected]="tab === 'help'" [class.is-on]="tab === 'help'" (click)="setTab('help')">
-          <i class="bi bi-life-preserver"></i> Help
+          <i class="bi bi-life-preserver"></i> {{ i18n.t('Help') }}
           @if (help.length) { <span class="chip">{{ help.length }}</span> }
         </button>
       }
       @if (canEdit) {
         <button type="button" role="tab" [attr.aria-selected]="tab === 'audience'" [class.is-on]="tab === 'audience'" (click)="setTab('audience')">
-          <i class="bi bi-eye"></i> Audience
+          <i class="bi bi-eye"></i> {{ i18n.t('Audience') }}
         </button>
       }
     </div>
 
     @if (tab === 'audience' && canEdit) {
       <section class="card">
-        <h2><i class="bi bi-eye"></i> Who can use these</h2>
-        <p class="muted">Everyone, managers, or only the owner and HR. Hidden turns the feature off. To choose which blocks each role, department, or person sees on Home, open <a routerLink="/settings" [queryParams]="{ tab: 'home' }">Settings → Home layouts</a>.</p>
+        <h2><i class="bi bi-eye"></i> {{ i18n.t('Who can use these') }}</h2>
+        <p class="muted">{{ i18n.t('Everyone, managers, or only the owner and HR. Hidden turns the feature off. To choose which blocks each role, department, or person sees on Home, open') }} <a routerLink="/settings" [queryParams]="{ tab: 'home' }">{{ i18n.t('Settings → Home layouts') }}</a>.</p>
         <form (ngSubmit)="saveWidgets()">
           @for (item of widgets; track item.key) {
             <div class="split">
-              <label [for]="'w-' + item.key">{{ item.label }}</label>
+              <label [for]="'w-' + item.key">{{ i18n.t(item.label) }}</label>
               <select [id]="'w-' + item.key" [name]="item.key" [(ngModel)]="item.audience">
-                <option value="all">Everyone</option>
-                <option value="managers">Managers, HR, and the owner</option>
-                <option value="hr">Owner and HR</option>
-                <option value="off">Hidden</option>
+                <option value="all">{{ i18n.t('Everyone') }}</option>
+                <option value="managers">{{ i18n.t('Managers, HR, and the owner') }}</option>
+                <option value="hr">{{ i18n.t('Owner and HR') }}</option>
+                <option value="off">{{ i18n.t('Hidden') }}</option>
               </select>
             </div>
           }
-          <div class="actions"><button class="btn btn-primary" type="submit" [disabled]="busy">Save who can see this</button></div>
+          <div class="actions"><button class="btn btn-primary" type="submit" [disabled]="busy">{{ i18n.t('Save who can see this') }}</button></div>
         </form>
       </section>
     }
@@ -73,64 +74,64 @@ type LibraryTab = 'documents' | 'handbook' | 'help' | 'audience';
     @if (tab === 'handbook') {
       @if (canEdit) {
         <section class="card">
-          <h2><i class="bi bi-journal-bookmark"></i> Handbook</h2>
-          <p class="muted">One current PDF. Publishing a new file keeps the previous one unpublished.</p>
+          <h2><i class="bi bi-journal-bookmark"></i> {{ i18n.t('Handbook') }}</h2>
+          <p class="muted">{{ i18n.t('One current PDF. Publishing a new file keeps the previous one unpublished.') }}</p>
           <form (ngSubmit)="saveHandbook()">
             <div class="split">
-              <div><label for="hb-title">Title</label><input id="hb-title" name="title" [(ngModel)]="title" required></div>
-              <div><label for="hb-version">Version</label><input id="hb-version" name="version" [(ngModel)]="version" required></div>
+              <div><label for="hb-title">{{ i18n.t('Title') }}</label><input id="hb-title" name="title" [(ngModel)]="title" required></div>
+              <div><label for="hb-version">{{ i18n.t('Version') }}</label><input id="hb-version" name="version" [(ngModel)]="version" required></div>
             </div>
             <label for="hb-file">PDF</label>
             <input id="hb-file" name="file" type="file" accept="application/pdf" (change)="pickFile($event)" required>
-            <div class="actions"><button class="btn btn-primary" type="submit" [disabled]="busy">Publish handbook</button></div>
+            <div class="actions"><button class="btn btn-primary" type="submit" [disabled]="busy">{{ i18n.t('Publish handbook') }}</button></div>
           </form>
         </section>
       }
       @if (!canEdit && !visible && !documents.length) {
-        <section class="card"><h2><i class="bi bi-collection"></i> Library</h2><p class="muted">The handbook and help articles are turned off for your role.</p></section>
+        <section class="card"><h2><i class="bi bi-collection"></i> {{ i18n.t('Library') }}</h2><p class="muted">{{ i18n.t('The handbook and help articles are turned off for your role.') }}</p></section>
       } @else if (handbook) {
         <section class="card">
           <h2>{{ handbook.title }}</h2>
           <p class="muted">Version {{ handbook.version }} · {{ handbook.publishedOn }}</p>
-          <div class="actions"><button type="button" class="btn btn-ghost" (click)="openHandbook()"><i class="bi bi-eye"></i> Open the handbook</button></div>
+          <div class="actions"><button type="button" class="btn btn-ghost" (click)="openHandbook()"><i class="bi bi-eye"></i> {{ i18n.t('Open the handbook') }}</button></div>
         </section>
       } @else if (!canEdit && visible) {
-        <section class="card"><h2><i class="bi bi-journal-bookmark"></i> Handbook</h2><p class="muted">HR has not published a handbook yet.</p></section>
+        <section class="card"><h2><i class="bi bi-journal-bookmark"></i> {{ i18n.t('Handbook') }}</h2><p class="muted">{{ i18n.t('HR has not published a handbook yet.') }}</p></section>
       }
     }
 
     @if (tab === 'help' && (canEdit || visible)) {
       @if (canEdit) {
         <section class="card">
-          <h2><i class="bi bi-question-circle"></i> Help article</h2>
+          <h2><i class="bi bi-question-circle"></i> {{ i18n.t('Help article') }}</h2>
           <form (ngSubmit)="saveHelp()">
-            <label for="help-title">Title</label>
+            <label for="help-title">{{ i18n.t('Title') }}</label>
             <input id="help-title" name="helpTitle" [(ngModel)]="helpTitle" required>
-            <label for="help-who">Who this answer is for</label>
+            <label for="help-who">{{ i18n.t('Who this answer is for') }}</label>
             <select id="help-who" name="helpAudience" [(ngModel)]="helpAudience">
-              <option value="all">Everyone</option>
-              <option value="employee">Employees</option>
-              <option value="managers">Managers</option>
-              <option value="staff">Payroll and accounts</option>
-              <option value="hr">Owner and HR</option>
+              <option value="all">{{ i18n.t('Everyone') }}</option>
+              <option value="employee">{{ i18n.t('Employees') }}</option>
+              <option value="managers">{{ i18n.t('Managers') }}</option>
+              <option value="staff">{{ i18n.t('Payroll and accounts') }}</option>
+              <option value="hr">{{ i18n.t('Owner and HR') }}</option>
             </select>
-            <p class="muted rules-hint">An employee only sees answers for everyone and for employees. Managers, payroll, and HR see the answers for their own work. Owner and HR can read every answer.</p>
-            <label for="help-body">Answer</label>
-            <app-rich-editor inputId="help-body" name="helpBody" label="Answer" placeholder="Explain the answer. Steps work well as a numbered list." [max]="8000" [(ngModel)]="helpBody" required />
-            <div class="actions"><button class="btn btn-primary" type="submit" [disabled]="busy">Publish article</button></div>
+            <p class="muted rules-hint">{{ i18n.t('An employee only sees answers for everyone and for employees. Managers, payroll, and HR see the answers for their own work. Owner and HR can read every answer.') }}</p>
+            <label for="help-body">{{ i18n.t('Answer') }}</label>
+            <app-rich-editor inputId="help-body" name="helpBody" label="Answer" [placeholder]="i18n.t('Explain the answer. Steps work well as a numbered list.')" [max]="8000" [(ngModel)]="helpBody" required />
+            <div class="actions"><button class="btn btn-primary" type="submit" [disabled]="busy">{{ i18n.t('Publish article') }}</button></div>
           </form>
         </section>
       }
       <section class="card">
-        <h2><i class="bi bi-life-preserver"></i> Help</h2>
-        @if (!help.length) { <p class="muted">No articles yet.</p> }
+        <h2><i class="bi bi-life-preserver"></i> {{ i18n.t('Help') }}</h2>
+        @if (!help.length) { <p class="muted">{{ i18n.t('No articles yet.') }}</p> }
         @for (item of help; track item.id) {
           <article class="feed-item">
             <div class="row-between">
               <h3>{{ item.title }}</h3>
               @if (item.audienceLabel) { <span class="pill">{{ item.audienceLabel }}</span> }
-              @if (canEdit && !item.published) { <span class="pill">Hidden</span> }
-              @if (canEdit) { <button type="button" class="btn btn-ghost btn-sm" (click)="removeHelp(item.id)">Remove</button> }
+              @if (canEdit && !item.published) { <span class="pill">{{ i18n.t('Hidden') }}</span> }
+              @if (canEdit) { <button type="button" class="btn btn-ghost btn-sm" (click)="removeHelp(item.id)">{{ i18n.t('Remove') }}</button> }
             </div>
             <app-rich-view [value]="item.body" />
           </article>
@@ -141,100 +142,101 @@ type LibraryTab = 'documents' | 'handbook' | 'help' | 'audience';
     @if (tab === 'documents') {
       @if (canEdit) {
         <section class="card">
-          <h2><i class="bi bi-share"></i> Share a document</h2>
-          <p class="muted">Upload the PDF. A letter is opened only by that person, plus the owner and HR. The portal does not write pay figures into the file.</p>
+          <h2><i class="bi bi-share"></i> {{ i18n.t('Share a document') }}</h2>
+          <p class="muted">{{ i18n.t('Upload the PDF. A letter is opened only by that person, plus the owner and HR. The portal does not write pay figures into the file.') }}</p>
           <form (ngSubmit)="saveDocument()">
             <div class="split">
               <div>
-                <label for="doc-kind">Kind</label>
+                <label for="doc-kind">{{ i18n.t('Kind') }}</label>
                 <select id="doc-kind" name="docKind" [(ngModel)]="docKind" (ngModelChange)="kindChanged()">
-                  @for (item of kinds; track item.key) { <option [value]="item.key">{{ item.label }}</option> }
+                  @for (item of kinds; track item.key) { <option [value]="item.key">{{ i18n.t(item.label) }}</option> }
                 </select>
               </div>
               <div>
-                <label for="doc-title">Title</label>
+                <label for="doc-title">{{ i18n.t('Title') }}</label>
                 <input id="doc-title" name="docTitle" [(ngModel)]="docTitle" required>
               </div>
             </div>
             @if (!personal) {
-              <label for="doc-who">Who can open it</label>
+              <label for="doc-who">{{ i18n.t('Who can open it') }}</label>
               <select id="doc-who" name="docAudience" [(ngModel)]="docAudience">
-                <option value="all">Everyone</option>
-                <option value="person">One person</option>
-                <option value="department">One department</option>
-                <option value="location">One location</option>
-                <option value="managers">Managers, HR, and the owner</option>
-                <option value="hr">Owner and HR</option>
+                <option value="all">{{ i18n.t('Everyone') }}</option>
+                <option value="person">{{ i18n.t('One person') }}</option>
+                <option value="department">{{ i18n.t('One department') }}</option>
+                <option value="location">{{ i18n.t('One location') }}</option>
+                <option value="managers">{{ i18n.t('Managers, HR, and the owner') }}</option>
+                <option value="hr">{{ i18n.t('Owner and HR') }}</option>
               </select>
             }
             @if (personal || docAudience === 'person') {
-              <label for="doc-person">Person</label>
+              <label for="doc-person">{{ i18n.t('Person') }}</label>
               <select id="doc-person" name="docPerson" [(ngModel)]="docPerson">
-                <option value="">Choose a person</option>
+                <option value="">{{ i18n.t('Choose a person') }}</option>
                 @for (person of targets.people; track person.id) { <option [value]="person.id">{{ person.name }} · {{ person.code }}</option> }
               </select>
             }
             @if (!personal && docAudience === 'department') {
-              <label for="doc-dept">Department</label>
+              <label for="doc-dept">{{ i18n.t('Department') }}</label>
               <select id="doc-dept" name="docDepartment" [(ngModel)]="docDepartment">
-                <option value="">Choose a department</option>
+                <option value="">{{ i18n.t('Choose a department') }}</option>
                 @for (item of targets.departments; track item.id) { <option [value]="item.id">{{ item.name }}</option> }
               </select>
             }
             @if (!personal && docAudience === 'location') {
-              <label for="doc-loc">Location</label>
+              <label for="doc-loc">{{ i18n.t('Location') }}</label>
               <select id="doc-loc" name="docLocation" [(ngModel)]="docLocation">
-                <option value="">Choose a location</option>
+                <option value="">{{ i18n.t('Choose a location') }}</option>
                 @for (item of targets.locations; track item.id) { <option [value]="item.id">{{ item.name }}</option> }
               </select>
             }
             <label for="doc-file">PDF</label>
             <input id="doc-file" name="docFile" type="file" accept="application/pdf" (change)="pickDocument($event)" required>
-            <div class="actions"><button class="btn btn-primary" type="submit" [disabled]="busy">Share document</button></div>
+            <div class="actions"><button class="btn btn-primary" type="submit" [disabled]="busy">{{ i18n.t('Share document') }}</button></div>
           </form>
         </section>
       }
       @if (documents.length || canEdit) {
         <section class="card">
           <div class="row-between">
-            <h2><i class="bi bi-folder2-open"></i> Documents</h2>
-            <label class="sr" for="doc-filter">Show</label>
+            <h2><i class="bi bi-folder2-open"></i> {{ i18n.t('Documents') }}</h2>
+            <label class="sr" for="doc-filter">{{ i18n.t('Show') }}</label>
             <select id="doc-filter" [(ngModel)]="docFilter">
-              <option value="">All</option>
-              <option value="mine">Addressed to me</option>
-              <option value="offer">Offer letters</option>
-              <option value="increment">Increment letters</option>
-              <option value="holiday">Holiday lists</option>
-              <option value="circular">Circulars</option>
-              <option value="handbook">Handbooks</option>
-              <option value="policy">Policies</option>
+              <option value="">{{ i18n.t('All') }}</option>
+              <option value="mine">{{ i18n.t('Addressed to me') }}</option>
+              <option value="offer">{{ i18n.t('Offer letters') }}</option>
+              <option value="increment">{{ i18n.t('Increment letters') }}</option>
+              <option value="holiday">{{ i18n.t('Holiday lists') }}</option>
+              <option value="circular">{{ i18n.t('Circulars') }}</option>
+              <option value="handbook">{{ i18n.t('Handbooks') }}</option>
+              <option value="policy">{{ i18n.t('Policies') }}</option>
             </select>
           </div>
-          @if (!shown.length) { <p class="muted">Nothing in this list yet.</p> }
+          @if (!shown.length) { <p class="muted">{{ i18n.t('Nothing in this list yet.') }}</p> }
           @for (item of shown; track item.id) {
             <article class="feed-item">
               <div class="row-between">
                 <h3>{{ item.title }}</h3>
-                <span class="pill">{{ item.kindLabel }}</span>
+                <span class="pill">{{ i18n.t(item.kindLabel) }}</span>
               </div>
               <p class="muted">{{ item.access }} · {{ item.sharedOn }}</p>
               <div class="actions">
-                <button type="button" class="btn btn-ghost" (click)="openDocument(item.id, item.title, item.access)"><i class="bi bi-eye"></i> Preview</button>
+                <button type="button" class="btn btn-ghost" (click)="openDocument(item.id, item.title, item.access)"><i class="bi bi-eye"></i> {{ i18n.t('Preview') }}</button>
                 @if (canEdit) {
-                  <button type="button" class="btn btn-ghost" (click)="publishDocument(item)">{{ item.published ? 'Hide' : 'Show' }}</button>
-                  <button type="button" class="btn btn-ghost" (click)="removeDocument(item.id)">Remove</button>
+                  <button type="button" class="btn btn-ghost" (click)="publishDocument(item)">{{ item.published ? i18n.t('Hide') : i18n.t('Show') }}</button>
+                  <button type="button" class="btn btn-ghost" (click)="removeDocument(item.id)">{{ i18n.t('Remove') }}</button>
                 }
               </div>
             </article>
           }
         </section>
       } @else if (!canEdit && !visible) {
-        <section class="card"><h2><i class="bi bi-collection"></i> Library</h2><p class="muted">The handbook and help articles are turned off for your role.</p></section>
+        <section class="card"><h2><i class="bi bi-collection"></i> {{ i18n.t('Library') }}</h2><p class="muted">{{ i18n.t('The handbook and help articles are turned off for your role.') }}</p></section>
       }
     }
   `,
 })
 export class LibraryComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly sweet = inject(Sweet);
   private readonly tabKey = 'altamid.library.tab';

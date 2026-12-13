@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
 
+import { I18n } from '../core/i18n';
 interface ManualView {
   company: string;
   preparedFor: string;
@@ -43,48 +44,48 @@ const GROUP_ICONS: Record<string, string> = {
     <div class="page-head">
       <div>
         <span class="page-mark" aria-hidden="true"><i class="bi bi-book"></i></span>
-        <p class="eyebrow">Help</p>
-        <h1>User manual</h1>
+        <p class="eyebrow">{{ i18n.t('Help') }}</p>
+        <h1>{{ i18n.t('User manual') }}</h1>
       </div>
       <div class="actions">
-        <button type="button" class="btn btn-ghost" (click)="print()" [disabled]="!view"><i class="bi bi-printer"></i> Print</button>
-        <button type="button" class="btn btn-primary" (click)="download()" [disabled]="!view || busy"><i class="bi" [class]="busy ? 'bi-hourglass-split' : 'bi-download'"></i> Download PDF</button>
+        <button type="button" class="btn btn-ghost" (click)="print()" [disabled]="!view"><i class="bi bi-printer"></i> {{ i18n.t('Print') }}</button>
+        <button type="button" class="btn btn-primary" (click)="download()" [disabled]="!view || busy"><i class="bi" [class]="busy ? 'bi-hourglass-split' : 'bi-download'"></i> {{ i18n.t('Download PDF') }}</button>
       </div>
     </div>
-    @if (error) { <p class="form-error">{{ error }}</p> }
+    @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
 
     @if (view) {
       <section class="um-hero">
         <div>
           <p class="um-kicker">{{ view.roleLabel }} edition · {{ view.company }}</p>
-          <h2>{{ view.forRole ? 'Manual for the ' + view.roleLabel + ' role' : 'Your guide to ' + view.company + ' HRMS' }}</h2>
-          <p>{{ view.forRole ? 'This preview shows what everyone in this role can open, before any department, grade or personal access.' : 'Written for ' + view.preparedFor + '. It lists only the screens and actions your access allows, so anything you cannot open is left out on purpose.' }}</p>
+          <h2>{{ view.forRole ? i18n.t('Manual for the ') + view.roleLabel + ' role' : i18n.t('Your guide to ') + view.company + ' HRMS' }}</h2>
+          <p>{{ view.forRole ? i18n.t('This preview shows what everyone in this role can open, before any department, grade or personal access.') : i18n.t('Written for ') + view.preparedFor + '. It lists only the screens and actions your access allows, so anything you cannot open is left out on purpose.' }}</p>
         </div>
         <dl class="um-facts">
-          <div><dt>Topics</dt><dd>{{ view.sections.length }}</dd></div>
-          <div><dt>Areas</dt><dd>{{ view.index.length }}</dd></div>
-          <div><dt>Updated</dt><dd>{{ view.generatedAt }}</dd></div>
+          <div><dt>{{ i18n.t('Topics') }}</dt><dd>{{ view.sections.length }}</dd></div>
+          <div><dt>{{ i18n.t('Areas') }}</dt><dd>{{ view.index.length }}</dd></div>
+          <div><dt>{{ i18n.t('Updated') }}</dt><dd>{{ view.generatedAt }}</dd></div>
         </dl>
       </section>
 
       @if (view.roles.length) {
         <section class="card um-role">
           <div class="um-role-copy">
-            <h2><i class="bi bi-person-badge"></i> Manual for a role</h2>
-            <p class="muted">Preview or download the manual someone in a role gets, to hand to new joiners.</p>
+            <h2><i class="bi bi-person-badge"></i> {{ i18n.t('Manual for a role') }}</h2>
+            <p class="muted">{{ i18n.t('Preview or download the manual someone in a role gets, to hand to new joiners.') }}</p>
           </div>
           <div class="um-role-pick">
-            <label class="sr-only" for="um-role">Role</label>
+            <label class="sr-only" for="um-role">{{ i18n.t('Role') }}</label>
             <select id="um-role" [(ngModel)]="role" (ngModelChange)="load()">
-              <option value="">My own manual</option>
-              @for (item of view.roles; track item.id) { <option [value]="item.id">{{ item.label }}</option> }
+              <option value="">{{ i18n.t('My own manual') }}</option>
+              @for (item of view.roles; track item.id) { <option [value]="item.id">{{ i18n.t(item.label) }}</option> }
             </select>
           </div>
         </section>
       }
 
       @if (view.index.length > 1) {
-        <div class="seg-tabs page-tabs" role="tablist" aria-label="Manual areas">
+        <div class="seg-tabs page-tabs" role="tablist" [attr.aria-label]="i18n.t('Manual areas')">
           @for (block of view.index; track block.group) {
             <button type="button" role="tab" [attr.aria-selected]="tab === block.group" [class.is-on]="tab === block.group" (click)="setTab(block.group)">
               <i class="bi" [class]="icon(block.group)"></i> {{ block.group }}
@@ -98,9 +99,9 @@ const GROUP_ICONS: Record<string, string> = {
         <aside class="um-toc">
           <div class="um-search">
             <i class="bi bi-search" aria-hidden="true"></i>
-            <input type="search" [(ngModel)]="query" placeholder="Search the manual" aria-label="Search the manual">
+            <input type="search" [(ngModel)]="query" [placeholder]="i18n.t('Search the manual')" [attr.aria-label]="i18n.t('Search the manual')">
           </div>
-          <nav aria-label="Manual index">
+          <nav [attr.aria-label]="i18n.t('Manual index')">
             @for (block of view.index; track block.group) {
               @if (block.group === tab && visibleIn(block.group).length) {
                 <div class="um-toc-group">
@@ -128,12 +129,12 @@ const GROUP_ICONS: Record<string, string> = {
                       @if (section.menu) { <p class="um-where"><i class="bi bi-signpost-split"></i> {{ section.menu }}</p> }
                     </div>
                     @if (section.path && section.path !== '/login' && !view.forRole) {
-                      <a class="btn btn-ghost btn-sm" [routerLink]="section.path">Open <i class="bi bi-arrow-right"></i></a>
+                      <a class="btn btn-ghost btn-sm" [routerLink]="section.path">{{ i18n.t('Open') }} <i class="bi bi-arrow-right"></i></a>
                     }
                   </header>
                   <p class="um-why">{{ section.why }}</p>
                   @if (section.example) {
-                    <div class="um-example"><strong>Example</strong><p>{{ section.example }}</p></div>
+                    <div class="um-example"><strong>{{ i18n.t('Example') }}</strong><p>{{ section.example }}</p></div>
                   }
                   @for (item of section.howTo; track item.title) {
                     <div class="um-howto">
@@ -148,7 +149,7 @@ const GROUP_ICONS: Record<string, string> = {
                   }
                   @if (section.tips.length) {
                     <div class="um-tips">
-                      <strong><i class="bi bi-lightbulb"></i> Good to know</strong>
+                      <strong><i class="bi bi-lightbulb"></i> {{ i18n.t('Good to know') }}</strong>
                       <ul>
                         @for (tip of section.tips; track $index) { <li>{{ tip }}</li> }
                       </ul>
@@ -159,16 +160,17 @@ const GROUP_ICONS: Record<string, string> = {
             }
           }
           @if (!visibleIn(tab).length) {
-            <section class="card"><p class="muted">@if (query) { Nothing in {{ tab }} matches "{{ query }}". } @else { No topics in this area for your access. }</p></section>
+            <section class="card"><p class="muted">@if (query) { Nothing in {{ tab }} matches "{{ query }}". } @else { {{ i18n.t('No topics in this area for your access.') }} }</p></section>
           }
         </div>
       </div>
     } @else if (!error) {
-      <p class="muted">Preparing your manual…</p>
+      <p class="muted">{{ i18n.t('Preparing your manual…') }}</p>
     }
   `,
 })
 export class ManualComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly tabKey = 'altamid.manual.tab';
   view: ManualView | null = null;

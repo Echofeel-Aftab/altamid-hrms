@@ -5,6 +5,7 @@ import { Person } from '../core/models';
 import { SessionStore } from '../core/session.store';
 import { Sweet } from '../shared/sweet';
 import { PayrollMonthComponent } from './payroll-month.component';
+import { I18n } from '../core/i18n';
 
 interface EditorLine { side: string; name: string; rupees: string; show: boolean }
 interface CtcTemplate { id: string; name: string; lines: Array<{ side: string; name: string; percent: number; show: boolean }> }
@@ -31,29 +32,29 @@ type PersonPayTab = 'ctc' | 'month' | 'form16';
     <div class="page-head">
       <div>
         <span class="page-mark" aria-hidden="true"><i class="bi bi-cash-stack"></i></span>
-        <p class="eyebrow">Payroll</p>
-        <h1>Publish pay</h1>
+        <p class="eyebrow">{{ i18n.t('Payroll') }}</p>
+        <h1>{{ i18n.t('Publish pay') }}</h1>
         <p class="lede">{{ tabLede }}</p>
       </div>
     </div>
     @if (!canOpen) {
-      <section class="card"><h2><i class="bi bi-wallet2"></i> Payroll</h2><p class="muted">Payroll is turned off for your role.</p></section>
+      <section class="card"><h2><i class="bi bi-wallet2"></i> {{ i18n.t('Payroll') }}</h2><p class="muted">{{ i18n.t('Payroll is turned off for your role.') }}</p></section>
     } @else {
     @if (error) { <p class="form-error">{{ error }}</p> }
     @if (ok) { <p class="form-ok">{{ ok }}</p> }
 
-    <div class="seg-tabs page-tabs" role="tablist" aria-label="Payroll sections">
+    <div class="seg-tabs page-tabs" role="tablist" [attr.aria-label]="i18n.t('Payroll sections')">
       <button type="button" role="tab" [attr.aria-selected]="tab === 'board'" [class.is-on]="tab === 'board'" (click)="setTab('board')">
-        <i class="bi bi-kanban"></i> Month board
+        <i class="bi bi-kanban"></i> {{ i18n.t('Month board') }}
       </button>
       @if (layout) {
         <button type="button" role="tab" [attr.aria-selected]="tab === 'design'" [class.is-on]="tab === 'design'" (click)="setTab('design')">
-          <i class="bi bi-receipt"></i> Slip design
+          <i class="bi bi-receipt"></i> {{ i18n.t('Slip design') }}
         </button>
       }
       <button type="button" role="tab" [attr.aria-selected]="tab === 'person'" [class.is-on]="tab === 'person'" (click)="setTab('person')">
-        <i class="bi bi-person"></i> Person
-        @if (employeeId) { <span class="chip">{{ pack ? 'Loaded' : 'Picked' }}</span> }
+        <i class="bi bi-person"></i> {{ i18n.t('Person') }}
+        @if (employeeId) { <span class="chip">{{ pack ? i18n.t('Loaded') : i18n.t('Picked') }}</span> }
       </button>
     </div>
 
@@ -63,157 +64,157 @@ type PersonPayTab = 'ctc' | 'month' | 'form16';
 
     @if (tab === 'design' && layout) {
       <section class="card">
-        <h2><i class="bi bi-receipt"></i> Slip design</h2>
-        <p class="muted">These choices apply to every salary slip. A line you leave off one person’s month stays in the net and is hidden on their copy. PAN and the bank account, when included, show only the last four characters.</p>
+        <h2><i class="bi bi-receipt"></i> {{ i18n.t('Slip design') }}</h2>
+        <p class="muted">{{ i18n.t('These choices apply to every salary slip. A line you leave off one person’s month stays in the net and is hidden on their copy. PAN and the bank account, when included, show only the last four characters.') }}</p>
         <div class="slip-flags">
           @for (item of flags; track item.key) {
-            <label class="checkline"><input type="checkbox" [name]="item.key" [(ngModel)]="layout[item.key]"> {{ item.label }}</label>
+            <label class="checkline"><input type="checkbox" [name]="item.key" [(ngModel)]="layout[item.key]"> {{ i18n.t(item.label) }}</label>
           }
         </div>
         <div class="actions">
-          <button type="button" class="btn btn-primary" (click)="saveLayout()" [disabled]="busy">Save slip design</button>
+          <button type="button" class="btn btn-primary" (click)="saveLayout()" [disabled]="busy">{{ i18n.t('Save slip design') }}</button>
         </div>
       </section>
     }
 
     @if (tab === 'person') {
     <section class="card" id="pay-person-card">
-      <label for="pay-find">Find a person</label>
+      <label for="pay-find">{{ i18n.t('Find a person') }}</label>
       <div class="split">
-        <input id="pay-find" name="payFind" [(ngModel)]="finder" placeholder="Name or code" (keyup.enter)="findPeople()">
-        <button type="button" class="btn btn-ghost" (click)="findPeople()"><i class="bi bi-search"></i> Search</button>
+        <input id="pay-find" name="payFind" [(ngModel)]="finder" [placeholder]="i18n.t('Name or code')" (keyup.enter)="findPeople()">
+        <button type="button" class="btn btn-ghost" (click)="findPeople()"><i class="bi bi-search"></i> {{ i18n.t('Search') }}</button>
       </div>
       @if (finderHint) { <p class="muted">{{ finderHint }}</p> }
-      <label for="pay-person">Person</label>
+      <label for="pay-person">{{ i18n.t('Person') }}</label>
       <select id="pay-person" [(ngModel)]="employeeId" (ngModelChange)="loadPerson()">
-        <option value="">Choose a person</option>
+        <option value="">{{ i18n.t('Choose a person') }}</option>
         @for (person of people; track person.id) { <option [value]="person.id">{{ person.name }} · {{ person.code }}</option> }
       </select>
     </section>
     @if (pack) {
-      <div class="seg-mini mx-tabs" role="tablist" aria-label="Person payroll">
-        <button type="button" role="tab" [class.is-active]="personTab === 'ctc'" (click)="personTab = 'ctc'"><i class="bi bi-pie-chart"></i> CTC</button>
-        <button type="button" role="tab" [class.is-active]="personTab === 'month'" (click)="personTab = 'month'"><i class="bi bi-calendar-month"></i> Salary month</button>
-        <button type="button" role="tab" [class.is-active]="personTab === 'form16'" (click)="personTab = 'form16'"><i class="bi bi-file-earmark-text"></i> Form 16</button>
+      <div class="seg-mini mx-tabs" role="tablist" [attr.aria-label]="i18n.t('Person payroll')">
+        <button type="button" role="tab" [class.is-active]="personTab === 'ctc'" (click)="personTab = 'ctc'"><i class="bi bi-pie-chart"></i> {{ i18n.t('CTC') }}</button>
+        <button type="button" role="tab" [class.is-active]="personTab === 'month'" (click)="personTab = 'month'"><i class="bi bi-calendar-month"></i> {{ i18n.t('Salary month') }}</button>
+        <button type="button" role="tab" [class.is-active]="personTab === 'form16'" (click)="personTab = 'form16'"><i class="bi bi-file-earmark-text"></i> {{ i18n.t('Form 16') }}</button>
       </div>
       @if (personTab === 'ctc') {
       <section class="card">
-        <h2><i class="bi bi-pie-chart"></i> CTC breakup</h2>
-        <p class="muted">{{ pack.structure ? 'Annual CTC ' + pack.structure.annual : 'No CTC published yet.' }}</p>
+        <h2><i class="bi bi-pie-chart"></i> {{ i18n.t('CTC breakup') }}</h2>
+        <p class="muted">{{ pack.structure ? i18n.t('Annual CTC') + ' ' + pack.structure.annual : i18n.t('No CTC published yet.') }}</p>
         <div class="ctc-templates" style="margin-bottom: 16px">
-          <label for="ctc-template">Start from a template</label>
+          <label for="ctc-template">{{ i18n.t('Start from a template') }}</label>
           <div class="split">
-            <select id="ctc-template" name="ctcTemplate" [(ngModel)]="templateId" aria-label="CTC template">
-              <option value="">{{ ctcTemplates.length ? 'Choose a template' : 'No templates saved yet' }}</option>
+            <select id="ctc-template" name="ctcTemplate" [(ngModel)]="templateId" [attr.aria-label]="i18n.t('CTC template')">
+              <option value="">{{ ctcTemplates.length ? i18n.t('Choose a template') : i18n.t('No templates saved yet') }}</option>
               @for (item of ctcTemplates; track item.id) { <option [value]="item.id">{{ item.name }}</option> }
             </select>
-            <input name="templateCtc" [(ngModel)]="templateCtc" inputmode="decimal" placeholder="Annual CTC in rupees" aria-label="Annual CTC for the template">
-            <button type="button" class="btn btn-ghost" [disabled]="busy || !templateId || !templateCtc" (click)="applyTemplate()"><i class="bi bi-magic"></i> Fill lines</button>
-            <button type="button" class="btn btn-ghost btn-danger" [disabled]="busy || !templateId" (click)="removeTemplate()"><i class="bi bi-trash"></i> Delete</button>
+            <input name="templateCtc" [(ngModel)]="templateCtc" inputmode="decimal" [placeholder]="i18n.t('Annual CTC in rupees')" [attr.aria-label]="i18n.t('Annual CTC for the template')">
+            <button type="button" class="btn btn-ghost" [disabled]="busy || !templateId || !templateCtc" (click)="applyTemplate()"><i class="bi bi-magic"></i> {{ i18n.t('Fill lines') }}</button>
+            <button type="button" class="btn btn-ghost btn-danger" [disabled]="busy || !templateId" (click)="removeTemplate()"><i class="bi bi-trash"></i> {{ i18n.t('Delete') }}</button>
           </div>
-          <p class="muted">A template is a share of the annual CTC for each line. Filling lines only fills the form below; nothing is saved until you save the CTC.</p>
+          <p class="muted">{{ i18n.t('A template is a share of the annual CTC for each line. Filling lines only fills the form below; nothing is saved until you save the CTC.') }}</p>
         </div>
         <form (ngSubmit)="saveStructure()">
-          <label for="ctc-from">Effective from</label>
+          <label for="ctc-from">{{ i18n.t('Effective from') }}</label>
           <input id="ctc-from" type="date" name="effectiveFrom" [(ngModel)]="effectiveFrom" required>
           @for (line of structureLines; track $index) {
             <div class="pay-editor">
-              <select [name]="'ctc-side-' + $index" [(ngModel)]="line.side" aria-label="CTC line type">
-                <option value="earning">Earning</option>
-                <option value="employer">Employer contribution</option>
+              <select [name]="'ctc-side-' + $index" [(ngModel)]="line.side" [attr.aria-label]="i18n.t('CTC line type')">
+                <option value="earning">{{ i18n.t('Earning') }}</option>
+                <option value="employer">{{ i18n.t('Employer contribution') }}</option>
               </select>
-              <input [name]="'ctc-name-' + $index" [(ngModel)]="line.name" placeholder="Basic" aria-label="CTC line name">
-              <input [name]="'ctc-rupees-' + $index" [(ngModel)]="line.rupees" inputmode="decimal" placeholder="Annual rupees" aria-label="Annual rupees">
-              <button type="button" class="btn btn-ghost" (click)="structureLines.splice($index, 1)">Remove</button>
+              <input [name]="'ctc-name-' + $index" [(ngModel)]="line.name" [placeholder]="i18n.t('Basic')" [attr.aria-label]="i18n.t('CTC line name')">
+              <input [name]="'ctc-rupees-' + $index" [(ngModel)]="line.rupees" inputmode="decimal" [placeholder]="i18n.t('Annual rupees')" [attr.aria-label]="i18n.t('Annual rupees')">
+              <button type="button" class="btn btn-ghost" (click)="structureLines.splice($index, 1)">{{ i18n.t('Remove') }}</button>
             </div>
           }
           <div class="actions">
-            <button type="button" class="btn btn-ghost" (click)="structureLines.push({ side: 'earning', name: '', rupees: '', show: true })">Add a line</button>
-            <label class="checkline"><input type="checkbox" name="ctcPublish" [(ngModel)]="structurePublished"> Publish for the employee</label>
-            <button class="btn btn-primary" type="submit" [disabled]="busy">Save CTC</button>
+            <button type="button" class="btn btn-ghost" (click)="structureLines.push({ side: 'earning', name: '', rupees: '', show: true })">{{ i18n.t('Add a line') }}</button>
+            <label class="checkline"><input type="checkbox" name="ctcPublish" [(ngModel)]="structurePublished"> {{ i18n.t('Publish for the employee') }}</label>
+            <button class="btn btn-primary" type="submit" [disabled]="busy">{{ i18n.t('Save CTC') }}</button>
           </div>
-          <label for="ctc-template-name">Save these lines as a template</label>
+          <label for="ctc-template-name">{{ i18n.t('Save these lines as a template') }}</label>
           <div class="split">
-            <input id="ctc-template-name" name="templateName" [(ngModel)]="templateName" maxlength="60" placeholder="Template name, for example Grade 3 staff">
-            <button type="button" class="btn btn-ghost" [disabled]="busy || !templateName.trim()" (click)="saveTemplate()"><i class="bi bi-bookmark-plus"></i> Save template</button>
+            <input id="ctc-template-name" name="templateName" [(ngModel)]="templateName" maxlength="60" [placeholder]="i18n.t('Template name, for example Grade 3 staff')">
+            <button type="button" class="btn btn-ghost" [disabled]="busy || !templateName.trim()" (click)="saveTemplate()"><i class="bi bi-bookmark-plus"></i> {{ i18n.t('Save template') }}</button>
           </div>
         </form>
       </section>
       }
       @if (personTab === 'month') {
       <section class="card">
-        <h2><i class="bi bi-calendar-month"></i> Salary month</h2>
+        <h2><i class="bi bi-calendar-month"></i> {{ i18n.t('Salary month') }}</h2>
         @if (pack.slips.length) {
           <ul class="plain">
             @for (slip of pack.slips; track slip.month) {
-              <li><span>{{ slip.label }} · {{ slip.net }}</span><strong>{{ slip.published ? 'Published' : 'Hidden' }}</strong></li>
+              <li><span>{{ slip.label }} · {{ slip.net }}</span><strong>{{ slip.published ? i18n.t('Published') : i18n.t('Hidden') }}</strong></li>
             }
           </ul>
         }
         <form (ngSubmit)="saveSlip()">
-          <label for="slip-month">Month</label>
+          <label for="slip-month">{{ i18n.t('Month') }}</label>
           <input id="slip-month" type="month" name="month" [(ngModel)]="month" (ngModelChange)="applySlip()" required>
           @if (slipHint) { <p class="muted">{{ slipHint }}</p> }
           @for (line of slipLines; track $index) {
             <div class="pay-editor">
-              <select [name]="'slip-side-' + $index" [(ngModel)]="line.side" aria-label="Salary line type">
-                <option value="earning">Earning</option>
-                <option value="deduction">Deduction</option>
-                <option value="employer">Employer contribution</option>
+              <select [name]="'slip-side-' + $index" [(ngModel)]="line.side" [attr.aria-label]="i18n.t('Salary line type')">
+                <option value="earning">{{ i18n.t('Earning') }}</option>
+                <option value="deduction">{{ i18n.t('Deduction') }}</option>
+                <option value="employer">{{ i18n.t('Employer contribution') }}</option>
               </select>
-              <input [name]="'slip-name-' + $index" [(ngModel)]="line.name" placeholder="Basic" aria-label="Salary line name">
-              <input [name]="'slip-rupees-' + $index" [(ngModel)]="line.rupees" inputmode="decimal" placeholder="Rupees" aria-label="Rupees">
-              <label class="checkline"><input type="checkbox" [name]="'slip-show-' + $index" [(ngModel)]="line.show"> On slip</label>
-              <button type="button" class="btn btn-ghost" (click)="slipLines.splice($index, 1)">Remove</button>
+              <input [name]="'slip-name-' + $index" [(ngModel)]="line.name" [placeholder]="i18n.t('Basic')" [attr.aria-label]="i18n.t('Salary line name')">
+              <input [name]="'slip-rupees-' + $index" [(ngModel)]="line.rupees" inputmode="decimal" [placeholder]="i18n.t('Rupees')" [attr.aria-label]="i18n.t('Rupees')">
+              <label class="checkline"><input type="checkbox" [name]="'slip-show-' + $index" [(ngModel)]="line.show"> {{ i18n.t('On slip') }}</label>
+              <button type="button" class="btn btn-ghost" (click)="slipLines.splice($index, 1)">{{ i18n.t('Remove') }}</button>
             </div>
           }
           <div class="split">
             <div>
-              <label for="paid-days">Paid days</label>
-              <input id="paid-days" name="paidDays" [(ngModel)]="paidDays" inputmode="decimal" placeholder="Shown only if the design includes it">
+              <label for="paid-days">{{ i18n.t('Paid days') }}</label>
+              <input id="paid-days" name="paidDays" [(ngModel)]="paidDays" inputmode="decimal" [placeholder]="i18n.t('Shown only if the design includes it')">
             </div>
             <div>
-              <label for="lop-days">Loss of pay days</label>
-              <input id="lop-days" name="lopDays" [(ngModel)]="lopDays" inputmode="decimal" placeholder="Shown only if the design includes it">
+              <label for="lop-days">{{ i18n.t('Loss of pay days') }}</label>
+              <input id="lop-days" name="lopDays" [(ngModel)]="lopDays" inputmode="decimal" [placeholder]="i18n.t('Shown only if the design includes it')">
             </div>
           </div>
           <div class="actions pm-fill">
-            <button type="button" class="btn btn-ghost btn-sm" (click)="fillDays()" [disabled]="busy"><i class="bi bi-calendar-check"></i> Fill from attendance</button>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="fillDays()" [disabled]="busy"><i class="bi bi-calendar-check"></i> {{ i18n.t('Fill from attendance') }}</button>
             @if (daysHint) { <span class="muted">{{ daysHint }}</span> }
           </div>
-          <label for="slip-note">Note</label>
-          <input id="slip-note" name="note" [(ngModel)]="note" placeholder="Optional note on the slip">
+          <label for="slip-note">{{ i18n.t('Note') }}</label>
+          <input id="slip-note" name="note" [(ngModel)]="note" [placeholder]="i18n.t('Optional note on the slip')">
           <div class="actions">
-            <button type="button" class="btn btn-ghost" (click)="slipLines.push({ side: 'earning', name: '', rupees: '', show: true })">Add a line</button>
-            <label class="checkline"><input type="checkbox" name="slipPublish" [(ngModel)]="slipPublished"> Publish for the employee</label>
-            <button class="btn btn-primary" type="submit" [disabled]="busy">Save month</button>
+            <button type="button" class="btn btn-ghost" (click)="slipLines.push({ side: 'earning', name: '', rupees: '', show: true })">{{ i18n.t('Add a line') }}</button>
+            <label class="checkline"><input type="checkbox" name="slipPublish" [(ngModel)]="slipPublished"> {{ i18n.t('Publish for the employee') }}</label>
+            <button class="btn btn-primary" type="submit" [disabled]="busy">{{ i18n.t('Save month') }}</button>
           </div>
         </form>
       </section>
       }
       @if (personTab === 'form16') {
       <section class="card">
-        <h2><i class="bi bi-file-earmark-text"></i> Form 16</h2>
+        <h2><i class="bi bi-file-earmark-text"></i> {{ i18n.t('Form 16') }}</h2>
         @for (form of pack.forms; track form.id) {
           <div class="row-between">
-            <span>{{ form.year }} {{ form.published ? '' : '· hidden' }}</span>
-            <button type="button" class="btn btn-ghost" (click)="removeForm(form.id)">Remove</button>
+            <span>{{ form.year }} {{ form.published ? '' : '· ' + i18n.t('hidden') }}</span>
+            <button type="button" class="btn btn-ghost" (click)="removeForm(form.id)">{{ i18n.t('Remove') }}</button>
           </div>
         }
         <form (ngSubmit)="saveForm()">
           <div class="split">
             <div>
-              <label for="form-year">Financial year</label>
+              <label for="form-year">{{ i18n.t('Financial year') }}</label>
               <input id="form-year" name="year" [(ngModel)]="year" placeholder="2025-26" required>
             </div>
             <div>
-              <label for="form-file">PDF</label>
+              <label for="form-file">{{ i18n.t('PDF') }}</label>
               <input id="form-file" type="file" accept="application/pdf" (change)="pickForm($event)">
             </div>
           </div>
           <div class="actions">
-            <label class="checkline"><input type="checkbox" name="formPublish" [(ngModel)]="formPublished"> Publish for the employee</label>
-            <button class="btn btn-primary" type="submit" [disabled]="busy">Save Form 16</button>
+            <label class="checkline"><input type="checkbox" name="formPublish" [(ngModel)]="formPublished"> {{ i18n.t('Publish for the employee') }}</label>
+            <button class="btn btn-primary" type="submit" [disabled]="busy">{{ i18n.t('Save Form 16') }}</button>
           </div>
         </form>
       </section>
@@ -224,6 +225,7 @@ type PersonPayTab = 'ctc' | 'month' | 'form16';
   `,
 })
 export class PayrollComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly store = inject(SessionStore);
   private readonly sweet = inject(Sweet);
@@ -281,9 +283,9 @@ export class PayrollComponent implements OnInit {
 
   get tabLede(): string {
     const lines: Record<PayrollTab, string> = {
-      board: 'See who is published for each month and open someone to edit their pay.',
-      design: 'Choose what every salary slip shows. Amounts are what you enter. PF, ESI, and tax are not calculated here.',
-      person: 'Find an employee, set CTC, publish a salary month, and upload Form 16.',
+      board: this.i18n.t('See who is published for each month and open someone to edit their pay.'),
+      design: this.i18n.t('Choose what every salary slip shows. Amounts are what you enter. PF, ESI, and tax are not calculated here.'),
+      person: this.i18n.t('Find an employee, set CTC, publish a salary month, and upload Form 16.'),
     };
     return lines[this.tab];
   }
@@ -306,7 +308,7 @@ export class PayrollComponent implements OnInit {
       this.ctcTemplates = (await this.api.get<{ templates: CtcTemplate[] }>('/v1/pay/ctc-templates').catch(() => ({ templates: [] }))).templates;
       if (this.tab === 'design' && !this.layout) this.tab = 'board';
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not load people.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not load people.');
     }
   }
 
@@ -328,14 +330,14 @@ export class PayrollComponent implements OnInit {
         '/v1/payroll/days?employeeId=' + encodeURIComponent(this.employeeId) + '&month=' + encodeURIComponent(this.month),
       );
       if (!days.tracked) {
-        this.daysHint = 'No punches, leave or on-duty days are recorded for this month, so nothing was filled. Enter the days by hand.';
+        this.daysHint = this.i18n.t('No punches, leave or on-duty days are recorded for this month, so nothing was filled. Enter the days by hand.');
         return;
       }
       this.paidDays = days.paidDays;
       this.lopDays = days.lopDays;
-      this.daysHint = `${days.employed} days employed, ${days.absent} absent, ${days.unpaid} unpaid leave` + (days.finished ? '.' : '. The month is not over: absence is counted up to today and the rest of the month is assumed paid.') + ' Check before saving.';
+      this.daysHint = `${days.employed} ${this.i18n.t('days employed,')} ${days.absent} ${this.i18n.t('absent,')} ${days.unpaid} ${this.i18n.t('unpaid leave')}` + (days.finished ? '.' : '. ' + this.i18n.t('The month is not over: absence is counted up to today and the rest of the month is assumed paid.')) + ' ' + this.i18n.t('Check before saving.');
     } catch (error) {
-      this.daysHint = error instanceof Error ? error.message : 'Attendance could not be read.';
+      this.daysHint = error instanceof Error ? error.message : this.i18n.t('Attendance could not be read.');
     }
   }
 
@@ -348,7 +350,7 @@ export class PayrollComponent implements OnInit {
     } catch {
       // Without the People list, fall back to the scoped colleague search (two letters or more). Nothing is scanned on the client.
       if (q.length < 2) {
-        this.finderHint = 'Type at least two letters of a name or code, then search.';
+        this.finderHint = this.i18n.t('Type at least two letters of a name or code, then search.');
       } else {
         found = (await this.api.get<{ people: Array<{ id: string; name: string; code: string }> }>('/v1/directory?q=' + encodeURIComponent(q))).people as unknown as Person[];
       }
@@ -372,7 +374,7 @@ export class PayrollComponent implements OnInit {
       }
       this.applySlip();
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not load that pay record.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not load that pay record.');
     }
   }
 
@@ -390,7 +392,7 @@ export class PayrollComponent implements OnInit {
     }
     const previous = this.pack.slips[0];
     if (previous) {
-      this.slipHint = 'Filled from ' + previous.label + '. Nothing is saved until you save this month.';
+      this.slipHint = this.i18n.t('Filled from') + ' ' + previous.label + '. ' + this.i18n.t('Nothing is saved until you save this month.');
       this.slipPublished = false;
       this.note = previous.note;
       this.paidDays = previous.paidDays || '';
@@ -399,7 +401,7 @@ export class PayrollComponent implements OnInit {
       return;
     }
     if (this.pack.structure?.lines.length) {
-      this.slipHint = 'Filled from the CTC as a monthly starting point. Nothing is saved until you save.';
+      this.slipHint = this.i18n.t('Filled from the CTC as a monthly starting point. Nothing is saved until you save.');
       this.slipPublished = false;
       this.slipLines = this.pack.structure.lines.map((line) => ({ side: line.side === 'employer' ? 'employer' : 'earning', name: line.name, rupees: this.perMonth(line.rupees), show: true }));
     }
@@ -428,16 +430,16 @@ export class PayrollComponent implements OnInit {
     try {
       this.layout = await this.api.post<SlipLayout>('/v1/pay/layout', this.layout);
       if (this.employeeId) await this.loadPerson();
-      this.ok = 'Slip design saved. It applies to every employee.';
+      this.ok = this.i18n.t('Slip design saved. It applies to every employee.');
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not save the slip design.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not save the slip design.');
     } finally {
       this.busy = false;
     }
   }
 
   async saveStructure(): Promise<void> {
-    await this.run('CTC saved.', () => this.api.post('/v1/pay/structure', {
+    await this.run(this.i18n.t('CTC saved.'), () => this.api.post('/v1/pay/structure', {
       employeeId: this.employeeId,
       effectiveFrom: this.effectiveFrom,
       published: this.structurePublished,
@@ -446,7 +448,7 @@ export class PayrollComponent implements OnInit {
   }
 
   async saveSlip(): Promise<void> {
-    await this.run('Salary month saved.', () => this.api.post('/v1/pay/slip', {
+    await this.run(this.i18n.t('Salary month saved.'), () => this.api.post('/v1/pay/slip', {
       employeeId: this.employeeId,
       month: this.month,
       published: this.slipPublished,
@@ -458,7 +460,7 @@ export class PayrollComponent implements OnInit {
   }
 
   async saveForm(): Promise<void> {
-    await this.run('Form 16 saved.', () => this.api.post('/v1/pay/form', {
+    await this.run(this.i18n.t('Form 16 saved.'), () => this.api.post('/v1/pay/form', {
       employeeId: this.employeeId,
       year: this.year,
       published: this.formPublished,
@@ -470,13 +472,13 @@ export class PayrollComponent implements OnInit {
   async removeForm(id: string): Promise<void> {
     const form = this.pack?.forms.find((row) => row.id === id);
     const yes = await this.sweet.confirm({
-      title: form ? `Remove Form 16 for ${form.year}?` : 'Remove this Form 16?',
+      title: form ? this.i18n.t('Remove Form 16 for') + ' ' + form.year : this.i18n.t('Remove this Form 16?'),
       text: 'The uploaded file is deleted. You can upload another later.',
       confirmText: 'Remove',
       danger: true,
     });
     if (!yes) return;
-    await this.run('Form 16 removed.', () => this.api.post('/v1/pay/form/delete', { id }));
+    await this.run(this.i18n.t('Form 16 removed.'), () => this.api.post('/v1/pay/form/delete', { id }));
   }
 
   /** Fills the CTC lines from a template. The server works the amounts out; nothing is saved for the person. */
@@ -484,7 +486,7 @@ export class PayrollComponent implements OnInit {
     await this.template(async () => {
       const result = await this.api.post<{ annual: string; lines: EditorLine[] }>('/v1/pay/ctc-templates/apply', { templateId: this.templateId, annualCtc: this.templateCtc });
       this.structureLines = result.lines.map((line) => ({ side: line.side, name: line.name, rupees: line.rupees, show: true }));
-      this.ok = 'Filled the lines for ' + result.annual + '. Check them, then save the CTC.';
+      this.ok = this.i18n.t('Filled the lines for') + ' ' + result.annual + '. ' + this.i18n.t('Check them, then save the CTC.');
     });
   }
 
@@ -493,7 +495,7 @@ export class PayrollComponent implements OnInit {
     await this.template(async () => {
       const lines = this.structureLines.filter((line) => line.name.trim() && Number(line.rupees) > 0);
       const total = lines.reduce((sum, line) => sum + Number(line.rupees), 0);
-      if (!lines.length || total <= 0) throw new Error('Fill in the CTC lines with amounts first. A template stores each line as a share of the total.');
+      if (!lines.length || total <= 0) throw new Error(this.i18n.t('Fill in the CTC lines with amounts first. A template stores each line as a share of the total.'));
       const shares = lines.map((line) => Math.round((Number(line.rupees) / total) * 10000) / 100);
       const drift = Math.round((100 - shares.reduce((sum, value) => sum + value, 0)) * 100) / 100;
       shares[shares.indexOf(Math.max(...shares))] += drift;
@@ -505,15 +507,15 @@ export class PayrollComponent implements OnInit {
       });
       this.ctcTemplates = result.templates;
       this.templateId = result.templates.find((item) => item.name.toLowerCase() === this.templateName.trim().toLowerCase())?.id || '';
-      this.ok = 'Template saved.';
+      this.ok = this.i18n.t('Template saved.');
     });
   }
 
   async removeTemplate(): Promise<void> {
     if (!this.templateId) return;
-    const named = this.ctcTemplates.find((item) => item.id === this.templateId)?.name || 'this template';
+    const named = this.ctcTemplates.find((item) => item.id === this.templateId)?.name || this.i18n.t('this template');
     const yes = await this.sweet.confirm({
-      title: `Remove ${named}?`,
+      title: this.i18n.t('Remove') + ' ' + named + '?',
       text: 'People who already have a CTC keep their lines. This template can no longer be applied.',
       confirmText: 'Remove',
       danger: true,
@@ -523,7 +525,7 @@ export class PayrollComponent implements OnInit {
       const result = await this.api.post<{ templates: CtcTemplate[] }>('/v1/pay/ctc-templates/delete', { id: this.templateId });
       this.ctcTemplates = result.templates;
       this.templateId = '';
-      this.ok = 'Template removed.';
+      this.ok = this.i18n.t('Template removed.');
     });
   }
 
@@ -534,7 +536,7 @@ export class PayrollComponent implements OnInit {
     try {
       await work();
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not use the template.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not use the template.');
     } finally {
       this.busy = false;
     }
@@ -549,7 +551,7 @@ export class PayrollComponent implements OnInit {
       this.ok = message;
       await this.loadPerson();
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not save.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not save.');
     } finally {
       this.busy = false;
     }

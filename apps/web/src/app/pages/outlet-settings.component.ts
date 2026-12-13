@@ -6,6 +6,7 @@ import { citiesOf, COUNTRY_CURRENCY, CURRENCIES, regionsOf, zoneLabel, zonesOf }
 import { SessionStore } from '../core/session.store';
 import { Sweet } from '../shared/sweet';
 
+import { I18n } from '../core/i18n';
 interface OutletAdmin { userId: string; role: string; name: string }
 interface OutletRow {
   id: string;
@@ -51,46 +52,46 @@ const ROLES = [
   selector: 'app-settings-outlets',
   imports: [FormsModule],
   template: `
-    @if (error) { <p class="form-error">{{ error }}</p> }
-    @if (ok) { <p class="form-ok">{{ ok }}</p> }
+    @if (error) { <p class="form-error">{{ i18n.t(error) }}</p> }
+    @if (ok) { <p class="form-ok">{{ i18n.t(ok) }}</p> }
     @if (board) {
       <div class="att-stack">
       <header class="settings-panel-head">
-        <h2><i class="bi bi-diagram-3"></i> Branches and who works in them</h2>
-        <p>Each outlet is one branch with its own people and setup. Masters switch between all outlets from the top bar. Everyone else only sees outlets they are given below.</p>
+        <h2><i class="bi bi-diagram-3"></i> {{ i18n.t('Branches and who works in them') }}</h2>
+        <p>{{ i18n.t('Each outlet is one branch with its own people and setup. Masters switch between all outlets from the top bar. Everyone else only sees outlets they are given below.') }}</p>
       </header>
       <section class="settings-card">
         <header class="settings-card-head">
           <span class="settings-icon"><i class="bi bi-building"></i></span>
           <div>
-            <h2>Outlets</h2>
+            <h2>{{ i18n.t('Outlets') }}</h2>
             <p>{{ board.open }} of {{ board.allowed }} {{ board.allowed === 1 ? 'outlet' : 'outlets' }} open. Each HRMS subscription opens one outlet.</p>
           </div>
-          <button type="button" class="btn btn-gold outlet-add" (click)="startAdd()" [disabled]="!board.canAdd || !!draft" title="Opens another branch when a free subscription is available">
-            <i class="bi bi-plus-lg"></i> Add outlet
+          <button type="button" class="btn btn-gold outlet-add" (click)="startAdd()" [disabled]="!board.canAdd || !!draft" [title]="i18n.t('Opens another branch when a free subscription is available')">
+            <i class="bi bi-plus-lg"></i> {{ i18n.t('Add outlet') }}
           </button>
         </header>
         <div class="settings-card-body">
           @if (!board.canAdd) {
-            <p class="banner outlet-note"><i class="bi bi-info-circle"></i> Every outlet your subscriptions pay for is open. To open another, add an HRMS subscription as an outlet in Altamid Control. It shows here after the next check-in.</p>
+            <p class="banner outlet-note"><i class="bi bi-info-circle"></i> {{ i18n.t('Every outlet your subscriptions pay for is open. To open another, add an HRMS subscription as an outlet in Altamid Control. It shows here after the next check-in.') }}</p>
           }
           @if (draft) {
             <form class="outlet-form" (ngSubmit)="save()">
-              <h3 class="settings-subhead">{{ editing ? 'Edit ' + editingName : 'New outlet' }}</h3>
+              <h3 class="settings-subhead">{{ editing ? i18n.t('Edit ') + editingName : i18n.t('New outlet') }}</h3>
               <div class="field-grid">
-                <div><label for="o-name">Outlet name</label><input id="o-name" name="name" [(ngModel)]="draft.name" placeholder="Delhi Office" required></div>
-                <div><label for="o-code">Short code</label><input id="o-code" name="code" [(ngModel)]="draft.code" placeholder="DEL" maxlength="8"></div>
+                <div><label for="o-name">{{ i18n.t('Outlet name') }}</label><input id="o-name" name="name" [(ngModel)]="draft.name" placeholder="Delhi Office" required></div>
+                <div><label for="o-code">{{ i18n.t('Short code') }}</label><input id="o-code" name="code" [(ngModel)]="draft.code" placeholder="DEL" maxlength="8"></div>
                 <div>
-                  <label for="o-country">Country</label>
+                  <label for="o-country">{{ i18n.t('Country') }}</label>
                   <select id="o-country" name="country" [(ngModel)]="draft.country" (ngModelChange)="countryChanged()">
                     @for (code of board.countries; track code) { <option [value]="code">{{ countryName(code) }}</option> }
                   </select>
                 </div>
                 <div>
-                  <label for="o-state">State or region</label>
+                  <label for="o-state">{{ i18n.t('State or region') }}</label>
                   @if (stateOptions().length) {
                     <select id="o-state" name="state" [(ngModel)]="draft.state" (ngModelChange)="stateChanged()">
-                      <option value="">Choose a state or region</option>
+                      <option value="">{{ i18n.t('Choose a state or region') }}</option>
                       @for (item of stateOptions(); track item) { <option [value]="item">{{ item }}</option> }
                     </select>
                   } @else {
@@ -98,41 +99,41 @@ const ROLES = [
                   }
                 </div>
                 <div>
-                  <label for="o-city">City</label>
+                  <label for="o-city">{{ i18n.t('City') }}</label>
                   @if (cityOptions().length) {
                     <select id="o-city" name="city" [ngModel]="cityOther ? other : draft.city" (ngModelChange)="pickCity($event)">
-                      <option value="">{{ draft.country === 'IN' && !draft.state ? 'Choose the state first' : 'Choose a city' }}</option>
+                      <option value="">{{ draft.country === 'IN' && !draft.state ? i18n.t('Choose the state first') : i18n.t('Choose a city') }}</option>
                       @for (item of cityOptions(); track item) { <option [value]="item">{{ item }}</option> }
-                      <option [value]="other">Other city…</option>
+                      <option [value]="other">{{ i18n.t('Other city…') }}</option>
                     </select>
                     @if (cityOther) {
-                      <input class="outlet-city-other" name="cityOther" [(ngModel)]="draft.city" maxlength="60" placeholder="Type the city" aria-label="City name">
+                      <input class="outlet-city-other" name="cityOther" [(ngModel)]="draft.city" maxlength="60" [placeholder]="i18n.t('Type the city')" [attr.aria-label]="i18n.t('City name')">
                     }
                   } @else {
-                    <input id="o-city" name="city" [(ngModel)]="draft.city" maxlength="60" [placeholder]="draft.country === 'IN' ? 'Choose the state first' : 'City'">
+                    <input id="o-city" name="city" [(ngModel)]="draft.city" maxlength="60" [placeholder]="draft.country === 'IN' ? i18n.t('Choose the state first') : i18n.t('City')">
                   }
                 </div>
                 <div>
-                  <label for="o-tz">Time zone</label>
+                  <label for="o-tz">{{ i18n.t('Time zone') }}</label>
                   <select id="o-tz" name="timezone" [(ngModel)]="draft.timezone">
-                    @if (!draft.timezone) { <option value="">Choose a time zone</option> }
+                    @if (!draft.timezone) { <option value="">{{ i18n.t('Choose a time zone') }}</option> }
                     @for (item of zoneOptions(); track item) { <option [value]="item">{{ zoneLabel(item) }}</option> }
                   </select>
                 </div>
                 <div>
-                  <label for="o-cur">Currency</label>
+                  <label for="o-cur">{{ i18n.t('Currency') }}</label>
                   <select id="o-cur" name="currency" [(ngModel)]="draft.currency">
-                    @if (!draft.currency) { <option value="">Choose a currency</option> }
+                    @if (!draft.currency) { <option value="">{{ i18n.t('Choose a currency') }}</option> }
                     @for (item of currencyOptions(); track item.code) { <option [value]="item.code">{{ item.code }} · {{ item.name }}</option> }
                   </select>
                 </div>
               </div>
               @if (draft.country !== 'IN') {
-                <p class="banner outlet-note">Outlets outside India use the HR features: people, attendance, leave, hiring and documents. Payroll stays off for them.</p>
+                <p class="banner outlet-note">{{ i18n.t('Outlets outside India use the HR features: people, attendance, leave, hiring and documents. Payroll stays off for them.') }}</p>
               }
               <div class="settings-inline-save">
-                <button type="submit" class="btn btn-gold" [disabled]="busy"><i class="bi bi-check2"></i> {{ editing ? 'Save outlet' : 'Open outlet' }}</button>
-                <button type="button" class="btn btn-ghost" (click)="draft = null" [disabled]="busy">Cancel</button>
+                <button type="submit" class="btn btn-gold" [disabled]="busy"><i class="bi bi-check2"></i> {{ editing ? i18n.t('Save outlet') : i18n.t('Open outlet') }}</button>
+                <button type="button" class="btn btn-ghost" (click)="draft = null" [disabled]="busy">{{ i18n.t('Cancel') }}</button>
               </div>
             </form>
           }
@@ -143,10 +144,10 @@ const ROLES = [
                   <strong>{{ outlet.name }} @if (outlet.code) { <small>{{ outlet.code }}</small> }</strong>
                   <span class="muted">{{ place(outlet) }} · {{ outlet.people }} {{ outlet.people === 1 ? 'person' : 'people' }}@if (outlet.termEndsAt) { · term ends {{ day(outlet.termEndsAt) }} }</span>
                   <span class="chip-row">
-                    @if (outlet.status !== 'active') { <span class="chip">Archived</span> }
-                    @else if (!outlet.usable) { <span class="chip is-bad">Subscription paused</span> }
-                    @else { <span class="chip is-ok">Open</span> }
-                    <span [class]="'chip ' + (outlet.payroll ? 'is-info' : 'is-warn')">{{ outlet.payroll ? 'HR and payroll' : 'HR only' }}</span>
+                    @if (outlet.status !== 'active') { <span class="chip">{{ i18n.t('Archived') }}</span> }
+                    @else if (!outlet.usable) { <span class="chip is-bad">{{ i18n.t('Subscription paused') }}</span> }
+                    @else { <span class="chip is-ok">{{ i18n.t('Open') }}</span> }
+                    <span [class]="'chip ' + (outlet.payroll ? 'is-info' : 'is-warn')">{{ outlet.payroll ? i18n.t('HR and payroll') : i18n.t('HR only') }}</span>
                     @if (outlet.admins.length) {
                       <span class="chip is-soft">{{ outlet.admins.length }} sign-in{{ outlet.admins.length === 1 ? '' : 's' }} here</span>
                     }
@@ -154,41 +155,41 @@ const ROLES = [
                 </div>
                 <div class="outlet-row-actions">
                   @if (outlet.status === 'active') {
-                    <button type="button" class="btn btn-ghost btn-sm" (click)="startEdit(outlet)" title="Change name, place, time zone or currency"><i class="bi bi-pencil"></i> Edit</button>
-                    <button type="button" class="btn btn-ghost btn-sm" [class.is-active]="adminFor === outlet.id" (click)="openAdmins(outlet)" title="Let a staff sign-in work in this outlet"><i class="bi bi-person-plus"></i> Who can work here</button>
-                    <button type="button" class="btn btn-ghost btn-sm" [class.is-active]="copyFor === outlet.id" (click)="openCopy(outlet)" [disabled]="board.outlets.length < 2" [attr.title]="board.outlets.length < 2 ? 'Need another outlet to copy from' : 'Copy departments, leave types and more from another outlet'"><i class="bi bi-files"></i> Copy setup</button>
-                    <button type="button" class="btn btn-ghost btn-sm btn-danger" (click)="archive(outlet, true)" [disabled]="board.open < 2" [attr.title]="board.open < 2 ? 'Keep at least one outlet open' : 'Close this outlet and free its subscription'"><i class="bi bi-archive"></i> Archive</button>
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="startEdit(outlet)" [title]="i18n.t('Change name, place, time zone or currency')"><i class="bi bi-pencil"></i> {{ i18n.t('Edit') }}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" [class.is-active]="adminFor === outlet.id" (click)="openAdmins(outlet)" [title]="i18n.t('Let a staff sign-in work in this outlet')"><i class="bi bi-person-plus"></i> {{ i18n.t('Who can work here') }}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" [class.is-active]="copyFor === outlet.id" (click)="openCopy(outlet)" [disabled]="board.outlets.length < 2" [attr.title]="board.outlets.length < 2 ? i18n.t('Need another outlet to copy from') : i18n.t('Copy departments, leave types and more from another outlet')"><i class="bi bi-files"></i> {{ i18n.t('Copy setup') }}</button>
+                    <button type="button" class="btn btn-ghost btn-sm btn-danger" (click)="archive(outlet, true)" [disabled]="board.open < 2" [attr.title]="board.open < 2 ? i18n.t('Keep at least one outlet open') : i18n.t('Close this outlet and free its subscription')"><i class="bi bi-archive"></i> {{ i18n.t('Archive') }}</button>
                   } @else {
-                    <button type="button" class="btn btn-ghost btn-sm" (click)="archive(outlet, false)" [disabled]="!board.canAdd" title="Open this outlet again if a subscription is free"><i class="bi bi-arrow-counterclockwise"></i> Reopen</button>
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="archive(outlet, false)" [disabled]="!board.canAdd" [title]="i18n.t('Open this outlet again if a subscription is free')"><i class="bi bi-arrow-counterclockwise"></i> {{ i18n.t('Reopen') }}</button>
                   }
                 </div>
                 @if (adminFor === outlet.id) {
                   <div class="outlet-panel">
                     <div class="outlet-panel-head">
                       <strong>Who can work in {{ outlet.name }}</strong>
-                      <p class="muted">This is not a new password. It links an existing HRMS sign-in (email login) to this outlet so they can switch into it. Masters already see every outlet — you do not need to add them here.</p>
+                      <p class="muted">{{ i18n.t('This is not a new password. It links an existing HRMS sign-in (email login) to this outlet so they can switch into it. Masters already see every outlet — you do not need to add them here.') }}</p>
                     </div>
                     @if (outlet.admins.length) {
                       <ul class="outlet-member-list">
                         @for (admin of outlet.admins; track admin.userId) {
                           <li>
                             <span>
-                              <strong>{{ admin.name || 'Sign-in' }}</strong>
-                              <small>{{ memberEmail(admin.userId) }} · {{ admin.role ? roleLabel(admin.role) + ' here' : 'Same role as their sign-in' }}@if (isMasterUser(admin.userId)) { · also a master }</small>
+                              <strong>{{ admin.name || i18n.t('Sign-in') }}</strong>
+                              <small>{{ memberEmail(admin.userId) }} · {{ admin.role ? roleLabel(admin.role) + ' here' : i18n.t('Same role as their sign-in') }}@if (isMasterUser(admin.userId)) { · also a master }</small>
                             </span>
-                            <button type="button" class="btn btn-ghost btn-sm" (click)="removeAdmin(outlet, admin)" [disabled]="busy">Remove</button>
+                            <button type="button" class="btn btn-ghost btn-sm" (click)="removeAdmin(outlet, admin)" [disabled]="busy">{{ i18n.t('Remove') }}</button>
                           </li>
                         }
                       </ul>
                     } @else {
-                      <p class="outlet-empty muted">Nobody is linked yet. People whose employee record is in this outlet still appear in People; this list is for extra sign-ins that should open this branch.</p>
+                      <p class="outlet-empty muted">{{ i18n.t('Nobody is linked yet. People whose employee record is in this outlet still appear in People; this list is for extra sign-ins that should open this branch.') }}</p>
                     }
                     <form class="outlet-inline" (ngSubmit)="addAdmin(outlet)">
                       @if (availableUsers(outlet).length) {
                         <div>
-                          <label [for]="'a-user-' + outlet.id">Sign-in to add</label>
+                          <label [for]="'a-user-' + outlet.id">{{ i18n.t('Sign-in to add') }}</label>
                           <select [id]="'a-user-' + outlet.id" name="user" [(ngModel)]="adminUser">
-                            <option value="">Choose a sign-in</option>
+                            <option value="">{{ i18n.t('Choose a sign-in') }}</option>
                             @for (user of availableUsers(outlet); track user.id) {
                               <option [value]="user.id">{{ user.name }} · {{ user.email }} · {{ roleLabel(user.role) }}</option>
                             }
@@ -197,24 +198,24 @@ const ROLES = [
                         <div>
                           <label [for]="'a-role-' + outlet.id">Role in {{ outlet.name }}</label>
                           <select [id]="'a-role-' + outlet.id" name="role" [(ngModel)]="adminRole">
-                            <option value="">Same as their sign-in</option>
-                            @for (role of roles; track role.id) { <option [value]="role.id">{{ role.label }}</option> }
+                            <option value="">{{ i18n.t('Same as their sign-in') }}</option>
+                            @for (role of roles; track role.id) { <option [value]="role.id">{{ i18n.t(role.label) }}</option> }
                           </select>
                         </div>
                         <div class="outlet-inline-actions">
-                          <button type="submit" class="btn btn-gold btn-sm" [disabled]="busy || !adminUser">Add</button>
-                          <button type="button" class="btn btn-ghost btn-sm" (click)="adminFor = ''">Done</button>
+                          <button type="submit" class="btn btn-gold btn-sm" [disabled]="busy || !adminUser">{{ i18n.t('Add') }}</button>
+                          <button type="button" class="btn btn-ghost btn-sm" (click)="adminFor = ''">{{ i18n.t('Done') }}</button>
                         </div>
                       } @else {
                         <p class="banner outlet-note"><i class="bi bi-info-circle"></i>
                           @if (allUsersAreMaster()) {
-                            Every sign-in is a master, so they already open every outlet. Turn Master off for someone under Master access if they should only work in one branch — then add them here.
+                            {{ i18n.t('Every sign-in is a master, so they already open every outlet. Turn Master off for someone under Master access if they should only work in one branch — then add them here.') }}
                           } @else {
-                            Every non-master sign-in is already linked to this outlet.
+                            {{ i18n.t('Every non-master sign-in is already linked to this outlet.') }}
                           }
                         </p>
                         <div class="outlet-inline-actions">
-                          <button type="button" class="btn btn-ghost btn-sm" (click)="adminFor = ''">Done</button>
+                          <button type="button" class="btn btn-ghost btn-sm" (click)="adminFor = ''">{{ i18n.t('Done') }}</button>
                         </div>
                       }
                     </form>
@@ -224,23 +225,23 @@ const ROLES = [
                   <div class="outlet-panel">
                     <div class="outlet-panel-head">
                       <strong>Copy setup into {{ outlet.name }}</strong>
-                      <p class="muted">Brings lists from another outlet. Names that already exist here are left alone — nothing is overwritten.</p>
+                      <p class="muted">{{ i18n.t('Brings lists from another outlet. Names that already exist here are left alone — nothing is overwritten.') }}</p>
                     </div>
                     <form class="outlet-inline" (ngSubmit)="copy(outlet)">
-                      <div><label [for]="'c-from-' + outlet.id">Copy from</label>
+                      <div><label [for]="'c-from-' + outlet.id">{{ i18n.t('Copy from') }}</label>
                         <select [id]="'c-from-' + outlet.id" name="from" [(ngModel)]="copyFrom">
                           @for (other of board.outlets; track other.id) { @if (other.id !== outlet.id) { <option [value]="other.id">{{ other.name }}</option> } }
                         </select>
                       </div>
                       <fieldset class="outlet-parts">
-                        <legend>What to copy</legend>
+                        <legend>{{ i18n.t('What to copy') }}</legend>
                         @for (part of parts; track part.id) {
-                          <label class="check"><input type="checkbox" [name]="'p-' + part.id" [(ngModel)]="copyParts[part.id]"> {{ part.label }}</label>
+                          <label class="check"><input type="checkbox" [name]="'p-' + part.id" [(ngModel)]="copyParts[part.id]"> {{ i18n.t(part.label) }}</label>
                         }
                       </fieldset>
                       <div class="outlet-inline-actions">
-                        <button type="submit" class="btn btn-gold btn-sm" [disabled]="busy || !copyFrom">Copy</button>
-                        <button type="button" class="btn btn-ghost btn-sm" (click)="copyFor = ''">Cancel</button>
+                        <button type="submit" class="btn btn-gold btn-sm" [disabled]="busy || !copyFrom">{{ i18n.t('Copy') }}</button>
+                        <button type="button" class="btn btn-ghost btn-sm" (click)="copyFor = ''">{{ i18n.t('Cancel') }}</button>
                       </div>
                     </form>
                   </div>
@@ -254,16 +255,16 @@ const ROLES = [
         <header class="settings-card-head">
           <span class="settings-icon"><i class="bi bi-shield-check"></i></span>
           <div>
-            <h2>Master access</h2>
-            <p>Masters see every outlet, choose “All outlets”, and manage this page. Non-masters only open outlets listed under Who can work here (or where their employee record sits).</p>
+            <h2>{{ i18n.t('Master access') }}</h2>
+            <p>{{ i18n.t('Masters see every outlet, choose “All outlets”, and manage this page. Non-masters only open outlets listed under Who can work here (or where their employee record sits).') }}</p>
           </div>
         </header>
         <div class="settings-card-body">
-          <p class="field-hint">Your own Master switch stays on so you cannot lock yourself out. Ask another master if you need yours removed.</p>
+          <p class="field-hint">{{ i18n.t('Your own Master switch stays on so you cannot lock yourself out. Ask another master if you need yours removed.') }}</p>
           @for (user of board.users; track user.id) {
             <div class="outlet-unit">
               <span><strong>{{ user.name }}</strong><small>{{ user.email }} · {{ roleLabel(user.role) }}</small></span>
-              <label class="check"><input type="checkbox" [checked]="user.master" [disabled]="busy || user.id === me?.id" (change)="setMaster(user, $any($event.target).checked)"> Master</label>
+              <label class="check"><input type="checkbox" [checked]="user.master" [disabled]="busy || user.id === me?.id" (change)="setMaster(user, $any($event.target).checked)"> {{ i18n.t('Master') }}</label>
             </div>
           }
         </div>
@@ -273,6 +274,7 @@ const ROLES = [
   `,
 })
 export class OutletSettingsComponent implements OnInit {
+  readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   private readonly store = inject(SessionStore);
   private readonly sweet = inject(Sweet);

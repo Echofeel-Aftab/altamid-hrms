@@ -2,6 +2,7 @@ import { PhotoComponent } from '../shared/photo.component';
 import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../core/api.service';
+import { I18n } from '../core/i18n';
 import { BoardRow, clock, PunchState } from '../core/models';
 import { SessionStore } from '../core/session.store';
 import { DataColumn, DataTableComponent } from '../shared/data-table.component';
@@ -59,33 +60,33 @@ type DeskTab = 'today' | 'month' | 'team' | 'holidays' | 'devices';
     <div class="page-head att-head">
       <div>
         <span class="page-mark" aria-hidden="true"><i class="bi bi-clock"></i></span>
-        <p class="eyebrow">Time</p>
-        <h1>Attendance</h1>
+        <p class="eyebrow">{{ i18n.t('Time') }}</p>
+        <h1>{{ i18n.t('Attendance') }}</h1>
         <p class="lede">{{ tabLede }}</p>
       </div>
     </div>
     @if (error) { <p class="form-error">{{ error }}</p> }
     @if (ok) { <p class="form-ok">{{ ok }}</p> }
 
-    <div class="seg-tabs att-tabs" role="tablist" aria-label="Attendance sections">
+    <div class="seg-tabs att-tabs" role="tablist" [attr.aria-label]="i18n.t('Attendance sections')">
       <button type="button" role="tab" [attr.aria-selected]="tab === 'today'" [class.is-on]="tab === 'today'" (click)="setTab('today')">
-        <i class="bi bi-sun"></i> Today
+        <i class="bi bi-sun"></i> {{ i18n.t('Today') }}
       </button>
       <button type="button" role="tab" [attr.aria-selected]="tab === 'month'" [class.is-on]="tab === 'month'" (click)="setTab('month')">
-        <i class="bi bi-calendar3"></i> My month
+        <i class="bi bi-calendar3"></i> {{ i18n.t('My month') }}
         @if (picked.length) { <span class="chip is-warn">{{ picked.length }}</span> }
       </button>
       <button type="button" role="tab" [attr.aria-selected]="tab === 'team'" [class.is-on]="tab === 'team'" (click)="setTab('team')">
-        <i class="bi bi-people"></i> Who's in
+        <i class="bi bi-people"></i> {{ i18n.t("Who's in") }}
         @if (inNow) { <span class="chip">{{ inNow }}</span> }
       </button>
       <button type="button" role="tab" [attr.aria-selected]="tab === 'holidays'" [class.is-on]="tab === 'holidays'" (click)="setTab('holidays')">
-        <i class="bi bi-balloon"></i> Holidays
+        <i class="bi bi-balloon"></i> {{ i18n.t('Holidays') }}
         @if (calendar?.holidays?.length) { <span class="chip">{{ calendar!.holidays.length }}</span> }
       </button>
       @if (canConnect) {
         <button type="button" role="tab" [attr.aria-selected]="tab === 'devices'" [class.is-on]="tab === 'devices'" (click)="setTab('devices')">
-          <i class="bi bi-fingerprint"></i> Devices
+          <i class="bi bi-fingerprint"></i> {{ i18n.t('Devices') }}
           @if (readers.length) { <span class="chip">{{ readers.length }}</span> }
         </button>
       }
@@ -98,50 +99,50 @@ type DeskTab = 'today' | 'month' | 'team' | 'holidays' | 'devices';
             <app-punch-clock [state]="mine" (changed)="punched($event)" />
           } @else {
             <section class="card clock-card is-empty">
-              <strong>No punch clock yet</strong>
-              <p class="muted">Ask HR to link this sign-in to a person.</p>
+              <strong>{{ i18n.t('No punch clock yet') }}</strong>
+              <p class="muted">{{ i18n.t('Ask HR to link this sign-in to a person.') }}</p>
             </section>
           }
         </div>
         <div class="desk-tile">
           <section class="card att-snap">
             <div class="card-head">
-              <h2><i class="bi bi-activity"></i> Right now</h2>
-              <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('team')">Open board</button>
+              <h2><i class="bi bi-activity"></i> {{ i18n.t('Right now') }}</h2>
+              <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('team')">{{ i18n.t('Open board') }}</button>
             </div>
             <div class="att-kpis">
               <button type="button" class="att-kpi" (click)="setTab('team')">
                 <strong>{{ inNow }}</strong>
-                <span>Checked in</span>
+                <span>{{ i18n.t('Checked in') }}</span>
               </button>
               <button type="button" class="att-kpi" (click)="setTab('team')">
                 <strong>{{ outNow }}</strong>
-                <span>Checked out</span>
+                <span>{{ i18n.t('Checked out') }}</span>
               </button>
               <button type="button" class="att-kpi" (click)="setTab('month')">
                 <strong>{{ monthPresent }}</strong>
-                <span>Present · {{ monthShort }}</span>
+                <span>{{ i18n.t('Present') }} · {{ monthShort }}</span>
               </button>
               <button type="button" class="att-kpi" (click)="setTab('month')">
                 <strong>{{ monthAbsent }}</strong>
-                <span>Absent · {{ monthShort }}</span>
+                <span>{{ i18n.t('Absent') }} · {{ monthShort }}</span>
               </button>
             </div>
             <div class="att-quick">
-              <button type="button" class="btn btn-primary btn-sm" (click)="jumpMonth('leave')"><i class="bi bi-calendar-plus"></i> Apply leave</button>
-              <button type="button" class="btn btn-secondary btn-sm" (click)="jumpMonth('regularization')"><i class="bi bi-arrow-repeat"></i> Regularize</button>
-              <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('month')"><i class="bi bi-calendar3"></i> Open calendar</button>
+              <button type="button" class="btn btn-primary btn-sm" (click)="jumpMonth('leave')"><i class="bi bi-calendar-plus"></i> {{ i18n.t('Apply leave') }}</button>
+              <button type="button" class="btn btn-secondary btn-sm" (click)="jumpMonth('regularization')"><i class="bi bi-arrow-repeat"></i> {{ i18n.t('Regularize') }}</button>
+              <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('month')"><i class="bi bi-calendar3"></i> {{ i18n.t('Open calendar') }}</button>
             </div>
           </section>
         </div>
         <div class="desk-tile">
           <section class="card att-live-card">
             <div class="card-head">
-              <h2><i class="bi bi-broadcast"></i> Latest punches</h2>
-              @if (canConnect) { <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('devices')">Devices</button> }
+              <h2><i class="bi bi-broadcast"></i> {{ i18n.t('Latest punches') }}</h2>
+              @if (canConnect) { <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('devices')">{{ i18n.t('Devices') }}</button> }
             </div>
             @if (!livePreview.length) {
-              <p class="muted">No recent punches to show.</p>
+              <p class="muted">{{ i18n.t('No recent punches to show.') }}</p>
             } @else {
               <ul class="att-live">
                 @for (row of livePreview; track row.id) {
@@ -150,7 +151,7 @@ type DeskTab = 'today' | 'month' | 'team' | 'holidays' | 'devices';
                       <app-photo size="xs" [code]="row.code" [name]="row.name" />
                       <span><strong>{{ row.name }}</strong><small class="muted">{{ row.code }}{{ row.reader ? ' · ' + row.reader : '' }}</small></span>
                     </span>
-                    <strong class="att-live-when">{{ row.kind === 'in' ? 'In' : 'Out' }} · {{ row.at }}</strong>
+                    <strong class="att-live-when">{{ row.kind === 'in' ? i18n.t('In') : i18n.t('Out') }} · {{ row.at }}</strong>
                   </li>
                 }
               </ul>
@@ -160,11 +161,11 @@ type DeskTab = 'today' | 'month' | 'team' | 'holidays' | 'devices';
         <div class="desk-tile">
           <section class="card att-preview">
             <div class="card-head">
-              <h2><i class="bi bi-people"></i> Who's in</h2>
-              <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('team')">See all</button>
+              <h2><i class="bi bi-people"></i> {{ i18n.t("Who's in") }}</h2>
+              <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('team')">{{ i18n.t('See all') }}</button>
             </div>
-            @if (loadingBoard) { <p class="muted">Loading…</p> }
-            @else if (!boardPreview.length) { <p class="muted">No one has punched yet today.</p> }
+            @if (loadingBoard) { <p class="muted">{{ i18n.t('Loading…') }}</p> }
+            @else if (!boardPreview.length) { <p class="muted">{{ i18n.t('No one has punched yet today.') }}</p> }
             @else {
               <ul class="att-live">
                 @for (row of boardPreview; track row.code) {
@@ -173,7 +174,7 @@ type DeskTab = 'today' | 'month' | 'team' | 'holidays' | 'devices';
                       <app-photo size="xs" [code]="row.code" [name]="row.name" />
                       <span><strong>{{ row.name }}</strong><small class="muted">{{ row.code }}</small></span>
                     </span>
-                    <span class="pill" [class.is-ok]="row.state === 'in'">{{ row.state === 'in' ? 'In' : 'Out' }}</span>
+                    <span class="pill" [class.is-ok]="row.state === 'in'">{{ row.state === 'in' ? i18n.t('In') : i18n.t('Out') }}</span>
                   </li>
                 }
               </ul>
@@ -187,13 +188,13 @@ type DeskTab = 'today' | 'month' | 'team' | 'holidays' | 'devices';
       <div class="page-split att-month-split">
         <section class="card">
           <div class="cal-head card-head">
-            <button type="button" class="btn btn-ghost btn-sm" (click)="move(-1)" aria-label="Previous month"><i class="bi bi-chevron-left"></i></button>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="move(-1)" [attr.aria-label]="i18n.t('Previous month')"><i class="bi bi-chevron-left"></i></button>
             <h2>{{ monthLabel }}</h2>
-            <button type="button" class="btn btn-ghost btn-sm" (click)="move(1)" aria-label="Next month"><i class="bi bi-chevron-right"></i></button>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="move(1)" [attr.aria-label]="i18n.t('Next month')"><i class="bi bi-chevron-right"></i></button>
           </div>
-          <p class="muted">Shift {{ calendar.shiftStart }}–{{ calendar.shiftEnd }}. Select one day or several, then use the actions on the right.</p>
-          <div class="cal-grid" aria-label="Attendance calendar">
-            @for (name of dow; track name) { <div class="cal-dow">{{ name }}</div> }
+          <p class="muted">{{ i18n.t('Shift') }} {{ calendar.shiftStart }}–{{ calendar.shiftEnd }}. {{ i18n.t('Select one day or several, then use the actions on the right.') }}</p>
+          <div class="cal-grid" [attr.aria-label]="i18n.t('Attendance calendar')">
+            @for (name of dowNames; track $index) { <div class="cal-dow">{{ name }}</div> }
             @for (blank of blanks; track blank) { <div class="cal-day is-pad"></div> }
             @for (day of calendar.days; track day.day; let index = $index) {
               <div
@@ -222,7 +223,7 @@ type DeskTab = 'today' | 'month' | 'team' | 'holidays' | 'devices';
                     <strong>{{ day.label || day.day }}</strong>
                     <dl>
                       @for (row of tipRows(day); track row.label) {
-                        <dt>{{ row.label }}</dt>
+                        <dt>{{ i18n.t(row.label) }}</dt>
                         <dd>{{ row.value }}</dd>
                       }
                     </dl>
@@ -232,28 +233,28 @@ type DeskTab = 'today' | 'month' | 'team' | 'holidays' | 'devices';
             }
           </div>
           <ul class="cal-legend">
-            <li><i class="is-present"></i> Present</li>
-            <li><i class="is-missed"></i> Missed</li>
-            <li><i class="is-absent"></i> Absent</li>
-            <li><i class="is-leave"></i> Leave</li>
-            <li><i class="is-onduty"></i> On duty</li>
-            <li><i class="is-wfh"></i> WFH</li>
-            <li><i class="is-pending"></i> Waiting</li>
-            <li><i class="is-regpending"></i> Reg applied</li>
-            <li><i class="is-holiday"></i> Holiday</li>
+            <li><i class="is-present"></i> {{ i18n.t('Present') }}</li>
+            <li><i class="is-missed"></i> {{ i18n.t('Missed') }}</li>
+            <li><i class="is-absent"></i> {{ i18n.t('Absent') }}</li>
+            <li><i class="is-leave"></i> {{ i18n.t('Leave') }}</li>
+            <li><i class="is-onduty"></i> {{ i18n.t('On duty') }}</li>
+            <li><i class="is-wfh"></i> {{ i18n.t('WFH') }}</li>
+            <li><i class="is-pending"></i> {{ i18n.t('Waiting') }}</li>
+            <li><i class="is-regpending"></i> {{ i18n.t('Reg applied') }}</li>
+            <li><i class="is-holiday"></i> {{ i18n.t('Holiday') }}</li>
           </ul>
         </section>
         <section class="card day-panel card-scroll-pane">
           @if (!picked.length) {
-            <h2><i class="bi bi-calendar-range"></i> Choose days</h2>
-            <p class="muted">Past days can be regularized. Future days can be leave, work from home, or on duty.</p>
+            <h2><i class="bi bi-calendar-range"></i> {{ i18n.t('Choose days') }}</h2>
+            <p class="muted">{{ i18n.t('Past days can be regularized. Future days can be leave, work from home, or on duty.') }}</p>
             @if (todayDay) {
-              <button type="button" class="btn btn-secondary btn-sm" (click)="choose(todayDay)">Select today</button>
+              <button type="button" class="btn btn-secondary btn-sm" (click)="choose(todayDay)">{{ i18n.t('Select today') }}</button>
             }
           } @else {
             <div class="card-head">
               <h2>{{ selectionLabel }}</h2>
-              <button type="button" class="btn btn-ghost btn-sm" (click)="clearDays()">Clear</button>
+              <button type="button" class="btn btn-ghost btn-sm" (click)="clearDays()">{{ i18n.t('Clear') }}</button>
             </div>
             <div class="day-picks">
               @for (day of picked; track day) {
@@ -261,37 +262,37 @@ type DeskTab = 'today' | 'month' | 'team' | 'holidays' | 'devices';
               }
             </div>
             @if (selected) {
-              @if (!selected.punches.length) { <p class="muted">No punches on {{ selected.day }}.</p> }
+              @if (!selected.punches.length) { <p class="muted">{{ i18n.t('No punches on') }} {{ selected.day }}.</p> }
               <ul class="plain-list">
                 @for (item of selected.punches; track item.at + item.kind) {
-                  <li><strong>{{ item.kind === 'in' ? 'In' : 'Out' }}</strong> {{ item.at }} <span class="muted">{{ item.note }}</span></li>
+                  <li><strong>{{ item.kind === 'in' ? i18n.t('In') : i18n.t('Out') }}</strong> {{ item.at }} <span class="muted">{{ item.note }}</span></li>
                 }
               </ul>
               @if (selected.request) { <p>{{ requestLine }}</p> }
             }
             @if (store.me?.employeeId) {
               <div class="actions">
-                <button type="button" class="btn btn-primary btn-sm" (click)="panel = 'leave'">Apply leave</button>
+                <button type="button" class="btn btn-primary btn-sm" (click)="panel = 'leave'">{{ i18n.t('Apply leave') }}</button>
                 @if (pastOnly) {
-                  <button type="button" class="btn btn-secondary btn-sm" (click)="panel = 'regularization'">Regularize</button>
-                  <button type="button" class="btn btn-ghost btn-sm" (click)="panel = 'extratime'">Extra time</button>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="panel = 'regularization'">{{ i18n.t('Regularize') }}</button>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="panel = 'extratime'">{{ i18n.t('Extra time') }}</button>
                 }
-                <button type="button" class="btn btn-ghost btn-sm" (click)="panel = 'wfh'">Work from home</button>
-                <button type="button" class="btn btn-ghost btn-sm" (click)="panel = 'onduty'">On duty</button>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="panel = 'wfh'">{{ i18n.t('Work from home') }}</button>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="panel = 'onduty'">{{ i18n.t('On duty') }}</button>
               </div>
-              @if (!pastOnly) { <p class="muted">Regularization and extra time stay off while a future day is selected.</p> }
+              @if (!pastOnly) { <p class="muted">{{ i18n.t('Regularization and extra time stay off while a future day is selected.') }}</p> }
               @if (pastOnly && holidayPicked) {
-                <p class="muted fine">Extra time on a company holiday can earn fixed comp-off days and a payroll pay-multiplier hint when Rules → Holiday work is on.</p>
+                <p class="muted fine">{{ i18n.t('Extra time on a company holiday can earn fixed comp-off days and a payroll pay-multiplier hint when Rules → Holiday work is on.') }}</p>
               }
             }
             @if (panel === 'leave') {
               <form class="day-form" (ngSubmit)="applyLeave()">
-                <label for="cal-type">Leave type</label>
+                <label for="cal-type">{{ i18n.t('Leave type') }}</label>
                 <app-leave-type-pick controlId="cal-type" [types]="calendar.leaveTypes" [(value)]="leaveTypeId"></app-leave-type-pick>
                 @if (picked.length === 1) {
-                  <label class="check" for="cal-half"><input id="cal-half" name="half" type="checkbox" [(ngModel)]="halfDay"> Half day</label>
+                  <label class="check" for="cal-half"><input id="cal-half" name="half" type="checkbox" [(ngModel)]="halfDay"> {{ i18n.t('Half day') }}</label>
                 }
-                <label for="cal-reason">Reason</label>
+                <label for="cal-reason">{{ i18n.t('Reason') }}</label>
                 <textarea id="cal-reason" name="reason" rows="2" [(ngModel)]="leaveReason"></textarea>
                 <div class="actions"><button class="btn btn-primary" type="submit" [disabled]="busy">{{ submitLabel('Submit leave') }}</button></div>
               </form>
@@ -299,10 +300,10 @@ type DeskTab = 'today' | 'month' | 'team' | 'holidays' | 'devices';
             @if (panel === 'regularization') {
               <form class="day-form" (ngSubmit)="regularize()">
                 <div class="split">
-                  <div><label for="reg-in">In</label><input id="reg-in" name="inTime" type="time" [(ngModel)]="inTime" required></div>
-                  <div><label for="reg-out">Out</label><input id="reg-out" name="outTime" type="time" [(ngModel)]="outTime" required></div>
+                  <div><label for="reg-in">{{ i18n.t('In') }}</label><input id="reg-in" name="inTime" type="time" [(ngModel)]="inTime" required></div>
+                  <div><label for="reg-out">{{ i18n.t('Out') }}</label><input id="reg-out" name="outTime" type="time" [(ngModel)]="outTime" required></div>
                 </div>
-                <label for="reg-reason">Reason</label>
+                <label for="reg-reason">{{ i18n.t('Reason') }}</label>
                 <textarea id="reg-reason" name="regReason" rows="2" [(ngModel)]="regReason" required></textarea>
                 <div class="actions"><button class="btn btn-primary" type="submit" [disabled]="busy">{{ submitLabel('Send for approval') }}</button></div>
               </form>
@@ -310,38 +311,38 @@ type DeskTab = 'today' | 'month' | 'team' | 'holidays' | 'devices';
             @if (panel === 'wfh') {
               <form class="day-form" (ngSubmit)="workFromHome()">
                 <div class="split">
-                  <div><label for="wfh-in">In</label><input id="wfh-in" name="wfhIn" type="time" [(ngModel)]="inTime" required></div>
-                  <div><label for="wfh-out">Out</label><input id="wfh-out" name="wfhOut" type="time" [(ngModel)]="outTime" required></div>
+                  <div><label for="wfh-in">{{ i18n.t('In') }}</label><input id="wfh-in" name="wfhIn" type="time" [(ngModel)]="inTime" required></div>
+                  <div><label for="wfh-out">{{ i18n.t('Out') }}</label><input id="wfh-out" name="wfhOut" type="time" [(ngModel)]="outTime" required></div>
                 </div>
-                <label for="wfh-reason">Reason</label>
+                <label for="wfh-reason">{{ i18n.t('Reason') }}</label>
                 <textarea id="wfh-reason" name="wfhReason" rows="2" [(ngModel)]="wfhReason" required></textarea>
                 <div class="actions"><button class="btn btn-primary" type="submit" [disabled]="busy">{{ submitLabel('Send for approval') }}</button></div>
               </form>
             }
             @if (panel === 'extratime') {
               <form class="day-form" (ngSubmit)="extraTime()">
-                <label for="extra-hours">Hours</label>
+                <label for="extra-hours">{{ i18n.t('Hours') }}</label>
                 <input id="extra-hours" name="hours" type="number" min="0.5" max="12" step="0.5" [(ngModel)]="extraHours" required>
-                <label for="extra-reason">Reason</label>
+                <label for="extra-reason">{{ i18n.t('Reason') }}</label>
                 <textarea id="extra-reason" name="extraReason" rows="2" [(ngModel)]="extraReason" required></textarea>
                 <div class="actions"><button class="btn btn-primary" type="submit" [disabled]="busy">{{ submitLabel('Send for approval') }}</button></div>
               </form>
             }
             @if (panel === 'onduty') {
               <form class="day-form" (ngSubmit)="onDuty()">
-                <label for="duty-place">Where you will be</label>
+                <label for="duty-place">{{ i18n.t('Where you will be') }}</label>
                 <input id="duty-place" name="place" [(ngModel)]="place" required>
-                <label for="duty-reason">Reason</label>
+                <label for="duty-reason">{{ i18n.t('Reason') }}</label>
                 <textarea id="duty-reason" name="dutyReason" rows="2" [(ngModel)]="dutyReason" required></textarea>
                 <div class="actions"><button class="btn btn-primary" type="submit" [disabled]="busy">{{ submitLabel('Send for approval') }}</button></div>
               </form>
             }
             @if (team.length) {
               <div class="team-block">
-                <h3>Team on {{ selected?.day }}</h3>
+                <h3>{{ i18n.t('Team on') }} {{ selected?.day }}</h3>
                 <ul class="plain">
                   @for (person of team; track person.code) {
-                    <li><span class="li-person"><app-photo size="xs" [code]="person.code" [name]="person.name" /><span><strong>{{ person.name }}</strong><span class="muted"> · {{ person.code }} · {{ person.label || 'Scheduled' }}</span></span></span></li>
+                    <li><span class="li-person"><app-photo size="xs" [code]="person.code" [name]="person.name" /><span><strong>{{ person.name }}</strong><span class="muted"> · {{ person.code }} · {{ person.label || i18n.t('Scheduled') }}</span></span></span></li>
                   }
                 </ul>
               </div>
@@ -358,17 +359,17 @@ type DeskTab = 'today' | 'month' | 'team' | 'holidays' | 'devices';
     @if (tab === 'holidays' && calendar) {
       <section class="card att-holidays">
         <div class="card-head">
-          <h2><i class="bi bi-balloon"></i> Company holidays · {{ calendar.year }}</h2>
+          <h2><i class="bi bi-balloon"></i> {{ i18n.t('Company holidays') }} · {{ calendar.year }}</h2>
         </div>
-        <p class="muted">These days are off for everyone. They show on the calendar and are not counted as leave.</p>
+        <p class="muted">{{ i18n.t('These days are off for everyone. They show on the calendar and are not counted as leave.') }}</p>
         @if (calendar.canEditHolidays) {
           <form class="inline-add" (ngSubmit)="addHoliday()">
-            <div><label for="hol-day">Date</label><input id="hol-day" name="holidayDay" type="date" [(ngModel)]="holidayDay" required></div>
-            <div><label for="hol-name">Name</label><input id="hol-name" name="holidayName" [(ngModel)]="holidayName" maxlength="80" required></div>
-            <button class="btn btn-primary" type="submit" [disabled]="busy">Add holiday</button>
+            <div><label for="hol-day">{{ i18n.t('Date') }}</label><input id="hol-day" name="holidayDay" type="date" [(ngModel)]="holidayDay" required></div>
+            <div><label for="hol-name">{{ i18n.t('Name') }}</label><input id="hol-name" name="holidayName" [(ngModel)]="holidayName" maxlength="80" required></div>
+            <button class="btn btn-primary" type="submit" [disabled]="busy">{{ i18n.t('Add holiday') }}</button>
           </form>
         }
-        @if (!calendar.holidays.length) { <p class="muted">No company holidays in {{ calendar.year }} yet.</p> }
+        @if (!calendar.holidays.length) { <p class="muted">{{ i18n.t('No company holidays in') }} {{ calendar.year }}.</p> }
         <div class="holiday-year">
           @for (group of holidayGroups; track group.key) {
             <section class="holiday-month">
@@ -383,10 +384,10 @@ type DeskTab = 'today' | 'month' | 'team' | 'holidays' | 'devices';
                     </time>
                     <div class="holiday-meta">
                       <strong class="holiday-name">{{ item.name }}</strong>
-                      <small>For everyone · not leave</small>
+                      <small>{{ i18n.t('For everyone · not leave') }}</small>
                     </div>
                     @if (calendar.canEditHolidays) {
-                      <button type="button" class="btn btn-ghost btn-sm holiday-remove" (click)="removeHoliday(item)">Remove</button>
+                      <button type="button" class="btn btn-ghost btn-sm holiday-remove" (click)="removeHoliday(item)">{{ i18n.t('Remove') }}</button>
                     }
                   </li>
                 }
@@ -401,22 +402,22 @@ type DeskTab = 'today' | 'month' | 'team' | 'holidays' | 'devices';
       <div class="desk-board att-devices">
         <div class="desk-tile is-hero">
         <section class="card">
-          <h2><i class="bi bi-fingerprint"></i> Readers</h2>
-          <p class="muted">There is no database connection string into vendor software. The reader (or a bridge PC / middleware) <strong>POSTs</strong> each punch to the address below. Match the machine user id to <strong>Biometric / badge ID</strong> on the person, or use the EMP code. Altamid does not store the finger, face, or card.</p>
+          <h2><i class="bi bi-fingerprint"></i> {{ i18n.t('Readers') }}</h2>
+          <p class="muted">{{ i18n.t('There is no database connection string into vendor software. The reader (or a bridge PC / middleware) POSTs each punch to the address below. Match the machine user id to Biometric / badge ID on the person, or use the EMP code. Altamid does not store the finger, face, or card.') }}</p>
           <form class="reader-add" (ngSubmit)="addReader()">
-            <label class="sr" for="reader-name">Reader name</label>
-            <input id="reader-name" name="readerName" [(ngModel)]="readerName" placeholder="Gate reader" required>
-            <label class="sr" for="reader-kind">Kind</label>
+            <label class="sr" for="reader-name">{{ i18n.t('Reader name') }}</label>
+            <input id="reader-name" name="readerName" [(ngModel)]="readerName" [placeholder]="i18n.t('Gate reader')" required>
+            <label class="sr" for="reader-kind">{{ i18n.t('Kind') }}</label>
             <select id="reader-kind" name="readerKind" [(ngModel)]="readerKind">
-              <option value="fingerprint">Fingerprint</option>
-              <option value="face">Face</option>
-              <option value="card">Card</option>
+              <option value="fingerprint">{{ i18n.t('Fingerprint') }}</option>
+              <option value="face">{{ i18n.t('Face') }}</option>
+              <option value="card">{{ i18n.t('Card') }}</option>
             </select>
-            <label class="sr" for="reader-place">Location</label>
-            <input id="reader-place" name="readerPlace" [(ngModel)]="readerPlace" placeholder="Location">
-            <button class="btn btn-secondary" type="submit" [disabled]="busy">Connect</button>
+            <label class="sr" for="reader-place">{{ i18n.t('Location') }}</label>
+            <input id="reader-place" name="readerPlace" [(ngModel)]="readerPlace" [placeholder]="i18n.t('Location')">
+            <button class="btn btn-secondary" type="submit" [disabled]="busy">{{ i18n.t('Connect') }}</button>
           </form>
-          @if (!readers.length) { <p class="muted">No reader is connected yet.</p> }
+          @if (!readers.length) { <p class="muted">{{ i18n.t('No reader is connected yet.') }}</p> }
           <div class="att-reader-grid">
             @for (reader of readers; track reader.id) {
               <article class="feed-item">
@@ -424,13 +425,13 @@ type DeskTab = 'today' | 'month' | 'team' | 'holidays' | 'devices';
                   <h3>{{ reader.name }}</h3>
                   <span class="pill">{{ reader.kind }}</span>
                 </div>
-                <p class="muted">{{ reader.location || 'No location' }} · {{ reader.lastSeen ? 'Last punch ' + reader.lastSeen : 'Waiting for the first punch' }}</p>
-                <label class="sr" [for]="'reader-url-' + reader.id">Post address</label>
+                <p class="muted">{{ reader.location || i18n.t('No location') }} · {{ reader.lastSeen ? i18n.t('Last punch') + ' ' + reader.lastSeen : i18n.t('Waiting for the first punch') }}</p>
+                <label class="sr" [for]="'reader-url-' + reader.id">{{ i18n.t('Post address') }}</label>
                 <input [id]="'reader-url-' + reader.id" [value]="readerUrl(reader)" readonly>
-                <p class="muted">{{ reader.hint || 'Configure vendor software or a bridge to HTTP POST here when a punch lands.' }}</p>
-                <p class="muted">Sample JSON <span class="mono">{{ reader.sample || samplePunch }}</span></p>
-                <p class="muted fine">Also accepted: <span class="mono">userId</span>, <span class="mono">empCode</span>, <span class="mono">badgeId</span>, <span class="mono">deviceCode</span>; times as <span class="mono">at</span> / <span class="mono">timestamp</span> / <span class="mono">punchedAt</span>.</p>
-                <div class="actions"><button type="button" class="btn btn-ghost" (click)="removeReader(reader.id)">Remove</button></div>
+                <p class="muted">{{ reader.hint || i18n.t('Configure vendor software or a bridge to HTTP POST here when a punch lands.') }}</p>
+                <p class="muted">{{ i18n.t('Sample JSON') }} <span class="mono">{{ reader.sample || samplePunch }}</span></p>
+                <p class="muted fine">{{ i18n.t('Also accepted:') }} <span class="mono">userId</span>, <span class="mono">empCode</span>, <span class="mono">badgeId</span>, <span class="mono">deviceCode</span>; {{ i18n.t('times as') }} <span class="mono">at</span> / <span class="mono">timestamp</span> / <span class="mono">punchedAt</span>.</p>
+                <div class="actions"><button type="button" class="btn btn-ghost" (click)="removeReader(reader.id)">{{ i18n.t('Remove') }}</button></div>
               </article>
             }
           </div>
@@ -438,11 +439,11 @@ type DeskTab = 'today' | 'month' | 'team' | 'holidays' | 'devices';
         </div>
         <div class="desk-tile">
         <section class="card">
-          <h2><i class="bi bi-broadcast"></i> Live punches</h2>
-          @if (!live.length) { <p class="muted">No punches in the last few hours.</p> }
+          <h2><i class="bi bi-broadcast"></i> {{ i18n.t('Live punches') }}</h2>
+          @if (!live.length) { <p class="muted">{{ i18n.t('No punches in the last few hours.') }}</p> }
           <ul class="plain att-live">
             @for (row of live; track row.id) {
-              <li><span class="li-person"><app-photo size="xs" [code]="row.code" [name]="row.name" /><span><strong>{{ row.name }}</strong> <span class="muted">{{ row.code }} · {{ row.reader }}</span></span></span><strong>{{ row.kind === 'in' ? 'In' : 'Out' }} · {{ row.at }}</strong></li>
+              <li><span class="li-person"><app-photo size="xs" [code]="row.code" [name]="row.name" /><span><strong>{{ row.name }}</strong> <span class="muted">{{ row.code }} · {{ row.reader }}</span></span></span><strong>{{ row.kind === 'in' ? i18n.t('In') : i18n.t('Out') }} · {{ row.at }}</strong></li>
             }
           </ul>
         </section>
@@ -454,6 +455,7 @@ type DeskTab = 'today' | 'month' | 'team' | 'holidays' | 'devices';
 export class AttendanceComponent implements OnInit, OnDestroy {
   private readonly api = inject(ApiService);
   private readonly sweet = inject(Sweet);
+  readonly i18n = inject(I18n);
   readonly store = inject(SessionStore);
   readonly dow = DOW;
   tab: DeskTab = 'today';
@@ -491,13 +493,18 @@ export class AttendanceComponent implements OnInit, OnDestroy {
   tipDay = '';
   tipAbove = false;
   tipAlign: 'center' | 'start' | 'end' = 'center';
+  get dowNames(): string[] {
+    const fmt = new Intl.DateTimeFormat(this.i18n.locale(), { weekday: 'short', timeZone: 'UTC' });
+    return DOW.map((_, index) => fmt.format(new Date(Date.UTC(2024, 0, 1 + index))));
+  }
+
   readonly samplePunch = '{ "code": "EMP005", "kind": "in" }';
   private liveTimer = 0;
   private readonly tabKey = 'altamid.attendance.tab';
   readonly boardColumns: DataColumn<BoardRow>[] = [
     { key: 'name', label: 'Person', text: (row) => row.name, person: (row) => ({ code: row.code, name: row.name }) },
     { key: 'code', label: 'Code', text: (row) => row.code },
-    { key: 'state', label: 'Now', text: (row) => (row.state === 'in' ? 'In' : 'Out'), pill: true },
+    { key: 'state', label: 'Now', text: (row) => (row.state === 'in' ? this.i18n.t('In') : this.i18n.t('Out')), pill: true },
     { key: 'at', label: 'Last punch', text: (row) => clock(row.at) },
     { key: 'where', label: 'Where', text: (row) => row.where || '—' },
   ];
@@ -505,10 +512,9 @@ export class AttendanceComponent implements OnInit, OnDestroy {
   get requestLine(): string {
     const item = this.selected?.request;
     if (!item) return '';
-    const names: Record<string, string> = { onduty: 'On duty', wfh: 'Work from home', extratime: 'Extra time', regularization: 'Regularization' };
-    const name = names[item.kind] || 'Request';
+    const name = this.requestKindLabel(item.kind) || this.i18n.t('Request');
     const when = item.hours ? ` · ${item.hours} h` : item.inTime ? ` · ${item.inTime}–${item.outTime}` : item.place ? ` · ${item.place}` : '';
-    return `${name} is ${item.status}${when}.`;
+    return `${name} · ${item.status}${when}.`;
   }
 
   @HostListener('document:keydown.escape')
@@ -541,33 +547,34 @@ export class AttendanceComponent implements OnInit, OnDestroy {
 
   tipRows(day: CalDay): TipRow[] {
     const cal = this.calendar;
-    const none = 'None';
+    const t = (text: string) => this.i18n.t(text);
+    const none = t('None');
     const shift = cal?.shiftStart && cal?.shiftEnd ? `${cal.shiftStart}–${cal.shiftEnd}` : none;
     const actual = day.firstIn || day.lastOut
-      ? `${day.firstIn || '—'} to ${day.lastOut || '—'}`
+      ? `${day.firstIn || '—'} ${t('to')} ${day.lastOut || '—'}`
       : none;
     const app = day.request
       ? `${this.requestKindLabel(day.request.kind)} · ${day.request.status}`
       : none;
     const reason =
       (day.request?.reason || '').trim() ||
-      (day.leave ? day.leave.name + (day.leave.portion === 'half' ? ' · half' : '') : '') ||
+      (day.leave ? day.leave.name + (day.leave.portion === 'half' ? ' · ' + t('half') : '') : '') ||
       none;
     const leaveStatus = day.leave?.status
       ? day.leave.status === 'approved'
-        ? 'Approved'
+        ? t('Approved')
         : day.leave.status === 'pending'
-          ? 'Pending'
+          ? t('Pending')
           : day.leave.status
       : none;
     const regLabel =
       day.status === 'regpending' || (day.request?.kind === 'regularization' && day.request.status === 'pending')
-        ? 'Pending approval'
+        ? t('Pending approval')
         : day.regularized
-          ? 'Yes'
+          ? t('Yes')
           : none;
     const swipes = day.punches?.length
-      ? day.punches.map((row) => row.at + (row.kind === 'out' ? ' out' : ' in')).join(', ')
+      ? day.punches.map((row) => row.at + ' ' + (row.kind === 'out' ? t('out') : t('in'))).join(', ')
       : none;
     return [
       { label: 'Day type', value: day.label || day.status || none },
@@ -583,10 +590,10 @@ export class AttendanceComponent implements OnInit, OnDestroy {
   }
 
   private requestKindLabel(kind: string): string {
-    if (kind === 'wfh') return 'Work from home';
-    if (kind === 'onduty') return 'On duty';
-    if (kind === 'extratime') return 'Extra time';
-    if (kind === 'regularization') return 'Regularization';
+    if (kind === 'wfh') return this.i18n.t('Work from home');
+    if (kind === 'onduty') return this.i18n.t('On duty');
+    if (kind === 'extratime') return this.i18n.t('Extra time');
+    if (kind === 'regularization') return this.i18n.t('Regularization');
     return kind;
   }
 
@@ -604,19 +611,19 @@ export class AttendanceComponent implements OnInit, OnDestroy {
       const label = this.selected?.day === this.picked[0] ? this.selected.label : '';
       return this.picked[0] + (label ? ' · ' + label : '');
     }
-    return this.picked.length + ' days selected';
+    return this.picked.length + ' ' + this.i18n.t('days selected');
   }
 
   get monthLabel(): string {
     if (!this.calendar) return '';
     const [year, month] = this.calendar.month.split('-').map(Number);
-    return new Date(Date.UTC(year, month - 1, 1)).toLocaleString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    return new Date(Date.UTC(year, month - 1, 1)).toLocaleString(this.i18n.locale(), { month: 'long', year: 'numeric', timeZone: 'UTC' });
   }
 
   get monthShort(): string {
     if (!this.calendar) return '';
     const [year, month] = this.calendar.month.split('-').map(Number);
-    return new Date(Date.UTC(year, month - 1, 1)).toLocaleString('en-IN', { month: 'short', timeZone: 'UTC' });
+    return new Date(Date.UTC(year, month - 1, 1)).toLocaleString(this.i18n.locale(), { month: 'short', timeZone: 'UTC' });
   }
 
   get canConnect(): boolean {
@@ -628,12 +635,13 @@ export class AttendanceComponent implements OnInit, OnDestroy {
   }
 
   get tabLede(): string {
+    const t = (text: string) => this.i18n.t(text);
     const lines: Record<DeskTab, string> = {
-      today: 'Check in, see who is around, and jump into leave or regularization without scrolling the whole desk.',
-      month: 'Select one day or several, then apply leave, regularize, work from home, extra time, or on duty.',
-      team: 'Everyone who has punched today, with their last punch and where they checked in.',
-      holidays: 'Company holidays for everyone. They show on the calendar and are not counted as leave.',
-      devices: 'Connect fingerprint, face, or card readers and watch live punches as they arrive.',
+      today: t('Check in, see who is around, and jump into leave or regularization without scrolling the whole desk.'),
+      month: t('Select one day or several, then apply leave, regularize, work from home, extra time, or on duty.'),
+      team: t('Everyone who has punched today, with their last punch and where they checked in.'),
+      holidays: t('Company holidays for everyone. They show on the calendar and are not counted as leave.'),
+      devices: t('Connect fingerprint, face, or card readers and watch live punches as they arrive.'),
     };
     return lines[this.tab];
   }
@@ -716,10 +724,10 @@ export class AttendanceComponent implements OnInit, OnDestroy {
       await this.api.post('/v1/attendance/devices', { name: this.readerName, kind: this.readerKind, location: this.readerPlace });
       this.readerName = '';
       this.readerPlace = this.store.me?.company.city || '';
-      this.ok = 'Reader connected. Paste its address into the device software.';
+      this.ok = this.i18n.t('Reader connected. Paste its address into the device software.');
       await this.loadReaders();
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not connect that reader.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not connect that reader.');
     } finally {
       this.busy = false;
     }
@@ -728,9 +736,9 @@ export class AttendanceComponent implements OnInit, OnDestroy {
   async removeReader(id: string): Promise<void> {
     const reader = this.readers.find((row) => row.id === id);
     const yes = await this.sweet.confirm({
-      title: reader ? `Remove ${reader.name}?` : 'Remove this reader?',
-      text: 'Punches from this device will no longer be accepted until it is connected again.',
-      confirmText: 'Remove',
+      title: reader ? `${this.i18n.t('Remove')} ${reader.name}?` : this.i18n.t('Remove this reader?'),
+      text: this.i18n.t('Punches from this device will no longer be accepted until it is connected again.'),
+      confirmText: this.i18n.t('Remove'),
       danger: true,
     });
     if (!yes) return;
@@ -739,7 +747,7 @@ export class AttendanceComponent implements OnInit, OnDestroy {
       await this.api.post('/v1/attendance/devices/remove', { id });
       await this.loadReaders();
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not remove that reader.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not remove that reader.');
     }
   }
 
@@ -749,7 +757,7 @@ export class AttendanceComponent implements OnInit, OnDestroy {
       this.readers = await this.api.get<ReaderRow[]>('/v1/attendance/devices');
       await this.loadLive();
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not load readers.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not load readers.');
     }
   }
 
@@ -776,7 +784,8 @@ export class AttendanceComponent implements OnInit, OnDestroy {
   }
 
   submitLabel(single: string): string {
-    return this.picked.length > 1 ? single + ' · ' + this.picked.length + ' days' : single;
+    const label = this.i18n.t(single);
+    return this.picked.length > 1 ? label + ' · ' + this.picked.length + ' ' + this.i18n.t('days') : label;
   }
 
   clearDays(): void {
@@ -822,7 +831,7 @@ export class AttendanceComponent implements OnInit, OnDestroy {
         endsOn: days[days.length - 1],
         portion: this.halfDay && days.length === 1 ? 'half' : 'full',
         reason: this.leaveReason,
-      }, days.length === 1 ? 'Leave request sent.' : 'Leave sent for those days.', true);
+      }, days.length === 1 ? this.i18n.t('Leave request sent.') : this.i18n.t('Leave sent for those days.'), true);
       return;
     }
     await this.sendSeparateLeave(days);
@@ -853,20 +862,20 @@ export class AttendanceComponent implements OnInit, OnDestroy {
   }
 
   async addHoliday(): Promise<void> {
-    await this.send('/v1/attendance/holidays', { day: this.holidayDay, name: this.holidayName }, 'Holiday added.');
+    await this.send('/v1/attendance/holidays', { day: this.holidayDay, name: this.holidayName }, this.i18n.t('Holiday added.'));
     this.holidayName = '';
   }
 
   async removeHoliday(item: { id: string; day: string; name: string }): Promise<void> {
     const when = this.holidayWhen(item.day);
     const yes = await this.sweet.confirm({
-      title: `Remove “${item.name}”?`,
-      text: `${when} will no longer be a company holiday.`,
-      confirmText: 'Remove',
+      title: `${this.i18n.t('Remove')} “${item.name}”?`,
+      text: `${when} ${this.i18n.t('will no longer be a company holiday.')}`,
+      confirmText: this.i18n.t('Remove'),
       danger: true,
     });
     if (!yes) return;
-    await this.send('/v1/attendance/holidays/delete', { id: item.id }, 'Holiday removed.');
+    await this.send('/v1/attendance/holidays/delete', { id: item.id }, this.i18n.t('Holiday removed.'));
   }
 
   get holidayGroups(): Array<{ key: string; label: string; items: Array<{ id: string; day: string; name: string }> }> {
@@ -879,21 +888,21 @@ export class AttendanceComponent implements OnInit, OnDestroy {
     }
     return [...groups.entries()].map(([key, items]) => ({
       key,
-      label: new Date(key + '-01T00:00:00Z').toLocaleString('en-IN', { month: 'long', timeZone: 'UTC' }),
+      label: new Date(key + '-01T00:00:00Z').toLocaleString(this.i18n.locale(), { month: 'long', timeZone: 'UTC' }),
       items,
     }));
   }
 
   holidayWhen(day: string): string {
-    return new Date(day + 'T12:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
+    return new Date(day + 'T12:00:00+05:30').toLocaleDateString(this.i18n.locale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
   }
 
   holidayDow(day: string): string {
-    return new Date(day + 'T12:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'Asia/Kolkata' });
+    return new Date(day + 'T12:00:00+05:30').toLocaleDateString(this.i18n.locale(), { weekday: 'short', timeZone: 'Asia/Kolkata' });
   }
 
   holidayMon(day: string): string {
-    return new Date(day + 'T12:00:00+05:30').toLocaleDateString('en-IN', { month: 'short', timeZone: 'Asia/Kolkata' });
+    return new Date(day + 'T12:00:00+05:30').toLocaleDateString(this.i18n.locale(), { month: 'short', timeZone: 'Asia/Kolkata' });
   }
 
   dateNumber(day: string): string {
@@ -906,7 +915,10 @@ export class AttendanceComponent implements OnInit, OnDestroy {
   }
 
   private sent(name: string): string {
-    return this.picked.length > 1 ? name + ' sent for ' + this.picked.length + ' days.' : name + ' sent for approval.';
+    const label = this.i18n.t(name);
+    return this.picked.length > 1
+      ? label + ' ' + this.i18n.t('sent for') + ' ' + this.picked.length + ' ' + this.i18n.t('days') + '.'
+      : label + ' ' + this.i18n.t('sent for approval.');
   }
 
   private timeBody(kind: string, extra: Record<string, unknown>): Record<string, unknown> | null {
@@ -936,13 +948,13 @@ export class AttendanceComponent implements OnInit, OnDestroy {
       for (const day of days) {
         await this.api.post('/v1/leave', { leaveTypeId: this.leaveTypeId, startsOn: day, endsOn: day, portion: 'full', reason: this.leaveReason });
       }
-      this.ok = 'Leave sent for those days.';
+      this.ok = this.i18n.t('Leave sent for those days.');
       this.panel = '';
       this.leaveReason = '';
       this.picked = [];
       await this.loadCalendar();
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not save that.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not save that.');
       await this.loadCalendar();
     } finally {
       this.busy = false;
@@ -967,7 +979,7 @@ export class AttendanceComponent implements OnInit, OnDestroy {
       await this.loadCalendar();
       await this.loadTeam();
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not save that.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not save that.');
     } finally {
       this.busy = false;
     }
@@ -999,7 +1011,7 @@ export class AttendanceComponent implements OnInit, OnDestroy {
       this.mine = data.mine;
       this.board = data.board;
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not load attendance.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not load attendance.');
     } finally {
       this.loadingBoard = false;
     }
@@ -1023,7 +1035,7 @@ export class AttendanceComponent implements OnInit, OnDestroy {
       }
       if (this.selected) await this.loadTeam();
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not load the calendar.';
+      this.error = error instanceof Error ? error.message : this.i18n.t('Could not load the calendar.');
     }
   }
 }
